@@ -73,7 +73,10 @@ export async function POST(request: NextRequest) {
     })
     .select("*")
     .single();
-  if (error) return jsonError("Report generated but could not be saved.", 500);
+  if (error) {
+    console.error("Report insert failed", error.code, error.message, error.details);
+    return jsonError("Report generated but could not be saved.", 500);
+  }
 
   return NextResponse.json({ report: saved as Report });
 }
