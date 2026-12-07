@@ -92,7 +92,7 @@ export const aiIdea = z.object({
 });
 
 export const aiIdeas = z.object({
-  ideas: z.array(aiIdea).length(5),
+  ideas: z.array(aiIdea).min(3).max(6),
 });
 
 export const aiReport = z.object({
