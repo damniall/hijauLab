@@ -1,5 +1,7 @@
 import { Hand, Lightbulb } from "lucide-react";
 import { StreamIcon } from "@/components/StreamIcon";
+import { LiveIdeaCard, type LiveCounts } from "@/components/landing/LiveIdeaCard";
+import { createAdminClient } from "@/lib/supabase/admin";
 import Link from "next/link";
 import { ConceptCardView, type CardData } from "@/components/ConceptCardView";
 import { HeroParallax, Reveal, ScrambleNumber, VerdictPicker, type Verdict } from "@/components/landing/Motion";
@@ -62,6 +64,23 @@ export default async function LandingPage() {
   ]);
   const streamList = (streams ?? []) as WasteStream[];
   const featured = ((concepts ?? []) as Concept[]).map((c) => toDeckCard(c, streamList, lang));
+  // Live vote totals for the featured public cards (counts only, never voter identity).
+  const counts = new Map<string, LiveCounts>(featured.map((c) => [c.id, { votes: 0, yes: 0 }]));
+  if (featured.length > 0) {
+    const { data: voteRows } = await createAdminClient()
+      .from("votes")
+      .select("concept_id, would_buy")
+      .in("concept_id", featured.map((c) => c.id))
+      .limit(5000);
+    for (const v of (voteRows ?? []) as { concept_id: string; would_buy: boolean }[]) {
+      const c = counts.get(v.concept_id);
+      if (c) {
+        c.votes += 1;
+        if (v.would_buy) c.yes += 1;
+      }
+    }
+  }
+  const liveLabels = { live: t("land.live"), wouldBuy: t("land.wouldBuy"), votes: t("lb.votes"), firstVote: t("land.firstVote"), cta: t("land.voteCta") };
   const heroCard = featured[0] ?? SAMPLE_CARD;
   const swipeCard = featured[1] ?? featured[0] ?? SAMPLE_CARD;
   const startHref = user ? "/dashboard" : "/login";
@@ -222,15 +241,21 @@ export default async function LandingPage() {
         <section aria-labelledby="featured" className="px-4 py-24">
           <div className="mx-auto max-w-6xl">
             <Reveal>
-              <h2 id="featured" className="mb-10 text-4xl font-black tracking-tight sm:text-5xl">{t("landing.featured")}</h2>
+              <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+                <div>
+                  <h2 id="featured" className="text-4xl font-black tracking-tight sm:text-5xl">{t("landing.featured")}</h2>
+                  <p className="mt-3 max-w-xl text-white/55">{t("land.liveSub")}</p>
+                </div>
+                <Link href="/validate" className="rounded-full border border-white/20 px-5 py-2.5 text-sm font-bold text-white transition hover:border-emerald-300 hover:text-emerald-300">
+                  {t("landing.ctaSwipe")} →
+                </Link>
+              </div>
             </Reveal>
             <ul className="grid gap-6 md:grid-cols-3">
               {featured.map((c, i) => (
                 <li key={c.id}>
-                  <Reveal delay={i * 120}>
-                    <Link href={`/validate/${c.id}`} className="block text-ink transition hover:-translate-y-1.5">
-                      <ConceptCardView card={c} />
-                    </Link>
+                  <Reveal delay={i * 120} className="h-full">
+                    <LiveIdeaCard card={c} counts={counts.get(c.id) ?? { votes: 0, yes: 0 }} labels={liveLabels} />
                   </Reveal>
                 </li>
               ))}

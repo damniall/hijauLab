@@ -1,4 +1,5 @@
 import { StreamIcon } from "./StreamIcon";
+import { StreamCover } from "./StreamCover";
 import type { Canvas } from "@/lib/types";
 
 export type CardData = {
@@ -35,9 +36,7 @@ export function ConceptCardView({ card, showCanvas = false }: { card: CardData; 
         {card.image_url ? (
           <img src={card.image_url} alt="" className="h-full w-full object-cover" draggable={false} />
         ) : (
-          <div className="flex h-full items-center justify-center text-white/85" aria-hidden="true">
-            <StreamIcon slug={card.streamSlug} className="h-16 w-16" />
-          </div>
+          <StreamCover slug={card.streamSlug} />
         )}
         {card.streamName && (
           <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-canvas/80 px-2.5 py-0.5 text-xs font-semibold text-brand-dark">
