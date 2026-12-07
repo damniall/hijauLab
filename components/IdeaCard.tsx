@@ -1,0 +1,227 @@
+"use client";
+
+import Link from "next/link";
+import { useState, useTransition } from "react";
+import { moveIdea, setIdeaStatus, updateIdea } from "@/lib/actions/ideas";
+import { SCAMPER, type ScamperTechnique } from "@/lib/config";
+import type { Idea } from "@/lib/types";
+import { useT } from "./LangProvider";
+
+const SCAMPER_LABEL: Record<ScamperTechnique, string> = {
+  substitute: "Substitute",
+  combine: "Combine",
+  adapt: "Adapt",
+  modify: "Modify",
+  put_to_other_use: "Put to other use",
+  eliminate: "Eliminate",
+  reverse: "Reverse",
+};
+
+type Props = {
+  idea: Idea;
+  streamIcon?: string;
+  /** Show rank controls (shortlist section). */
+  rankable?: { isFirst: boolean; isLast: boolean; position: number };
+  /** Called with the new idea when a SCAMPER remix succeeds. */
+  onRemixed?: (idea: Idea) => void;
+  /** Called after status changes (used on the generator page). */
+  onStatus?: (idea: Idea) => void;
+};
+
+export function IdeaCard({ idea, streamIcon, rankable, onRemixed, onStatus }: Props) {
+  const { t } = useT();
+  const [pending, start] = useTransition();
+  const [editing, setEditing] = useState(false);
+  const [remixing, setRemixing] = useState<ScamperTechnique | null>(null);
+  const [showRemix, setShowRemix] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  function changeStatus(status: Idea["status"]) {
+    start(async () => {
+      const res = await setIdeaStatus(idea.id, status);
+      if (res.error) setError(res.error);
+      else onStatus?.({ ...idea, status });
+    });
+  }
+
+  async function remix(technique: ScamperTechnique) {
+    setRemixing(technique);
+    setError(null);
+    try {
+      const res = await fetch("/api/ai/remix", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ideaId: idea.id, technique }),
+      });
+      const body = (await res.json()) as { idea?: Idea; error?: string };
+      if (!res.ok || !body.idea) setError(body.error ?? t("common.error"));
+      else {
+        onRemixed?.(body.idea);
+        setShowRemix(false);
+      }
+    } catch {
+      setError(t("common.error"));
+    } finally {
+      setRemixing(null);
+    }
+  }
+
+  if (editing) {
+    return (
+      <IdeaEditor
+        idea={idea}
+        onCancel={() => setEditing(false)}
+        onSave={(values) =>
+          start(async () => {
+            const res = await updateIdea(idea.id, values);
+            if (res.error) setError(res.error);
+            else setEditing(false);
+          })
+        }
+        pending={pending}
+        error={error}
+      />
+    );
+  }
+
+  return (
+    <article className={`card space-y-2 ${idea.status === "archived" ? "opacity-70" : ""}`}>
+      <div className="flex items-start gap-2">
+        {rankable && (
+          <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand text-xs font-bold text-white">
+            {rankable.position}
+          </span>
+        )}
+        <h3 className="flex-1 font-semibold leading-snug">
+          {streamIcon && <span aria-hidden="true">{streamIcon} </span>}
+          {idea.title}
+        </h3>
+        {idea.source !== "manual" && (
+          <span className="rounded-full bg-brand-light px-2 py-0.5 text-[10px] font-semibold uppercase text-brand-dark">
+            {idea.source === "ai" ? "AI" : "Remix"}
+          </span>
+        )}
+      </div>
+      {idea.concept && <p className="text-sm text-ink">{idea.concept}</p>}
+      <dl className="grid gap-1 text-xs text-muted">
+        {idea.customer && <div><dt className="inline font-semibold text-ink">Customer: </dt><dd className="inline">{idea.customer}</dd></div>}
+        {idea.revenue_model && <div><dt className="inline font-semibold text-ink">Revenue: </dt><dd className="inline">{idea.revenue_model}</dd></div>}
+        {idea.impact && <div><dt className="inline font-semibold text-ink">Impact: </dt><dd className="inline">{idea.impact}</dd></div>}
+      </dl>
+
+      {error && <p role="alert" className="text-xs text-red-700">{error}</p>}
+
+      <div className="flex flex-wrap gap-2 pt-1">
+        {idea.status === "shortlisted" ? (
+          <>
+            <Link href={`/concepts/new?idea=${idea.id}`} className="btn-primary px-3 py-1.5 text-xs">{t("ideas.build")}</Link>
+            <button type="button" disabled={pending} onClick={() => changeStatus("saved")} className="btn-ghost px-3 py-1.5 text-xs">
+              ☆ {t("ideas.unshortlist")}
+            </button>
+          </>
+        ) : idea.status === "saved" ? (
+          <button type="button" disabled={pending} onClick={() => changeStatus("shortlisted")} className="btn-outline px-3 py-1.5 text-xs">
+            ★ {t("ideas.shortlist")}
+          </button>
+        ) : (
+          <button type="button" disabled={pending} onClick={() => changeStatus("saved")} className="btn-outline px-3 py-1.5 text-xs">
+            {t("ideas.restore")}
+          </button>
+        )}
+        {rankable && (
+          <>
+            <button type="button" aria-label="Move up" disabled={pending || rankable.isFirst} onClick={() => start(async () => { await moveIdea(idea.id, "up"); })} className="btn-ghost px-2 py-1.5 text-xs">▲</button>
+            <button type="button" aria-label="Move down" disabled={pending || rankable.isLast} onClick={() => start(async () => { await moveIdea(idea.id, "down"); })} className="btn-ghost px-2 py-1.5 text-xs">▼</button>
+          </>
+        )}
+        {idea.status !== "archived" && (
+          <>
+            <button type="button" onClick={() => setEditing(true)} className="btn-ghost px-3 py-1.5 text-xs">{t("ideas.edit")}</button>
+            <button type="button" disabled={pending} onClick={() => changeStatus("archived")} className="btn-ghost px-3 py-1.5 text-xs">{t("ideas.archive")}</button>
+          </>
+        )}
+        {onRemixed && idea.status !== "archived" && (
+          <button type="button" aria-expanded={showRemix} onClick={() => setShowRemix((v) => !v)} className="btn-ghost px-3 py-1.5 text-xs">
+            🔀 {t("gen.remix")}
+          </button>
+        )}
+      </div>
+
+      {showRemix && onRemixed && (
+        <div className="flex flex-wrap gap-1.5 rounded-lg bg-brand-light p-2" role="group" aria-label={t("gen.remix")}>
+          {SCAMPER.map((tech) => (
+            <button
+              key={tech}
+              type="button"
+              disabled={remixing !== null}
+              onClick={() => remix(tech)}
+              className="rounded-full border border-brand bg-white px-2.5 py-1 text-xs font-medium text-brand hover:bg-brand hover:text-white disabled:opacity-60"
+            >
+              {remixing === tech ? t("gen.remixing") : SCAMPER_LABEL[tech]}
+            </button>
+          ))}
+        </div>
+      )}
+    </article>
+  );
+}
+
+type IdeaValues = { title: string; concept: string; customer: string; revenue_model: string; impact: string };
+
+export function IdeaEditor({
+  idea,
+  onSave,
+  onCancel,
+  pending,
+  error,
+}: {
+  idea?: Partial<IdeaValues>;
+  onSave: (values: IdeaValues) => void;
+  onCancel?: () => void;
+  pending: boolean;
+  error: string | null;
+}) {
+  const { t } = useT();
+  const fields: { key: keyof IdeaValues; label: string; rows: number; max: number }[] = [
+    { key: "title", label: "Title", rows: 1, max: 120 },
+    { key: "concept", label: "Concept", rows: 3, max: 1500 },
+    { key: "customer", label: "Customer", rows: 2, max: 500 },
+    { key: "revenue_model", label: "Revenue model", rows: 2, max: 500 },
+    { key: "impact", label: "Impact", rows: 2, max: 500 },
+  ];
+  return (
+    <form
+      className="card space-y-3"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const fd = new FormData(e.currentTarget);
+        onSave({
+          title: String(fd.get("title") ?? ""),
+          concept: String(fd.get("concept") ?? ""),
+          customer: String(fd.get("customer") ?? ""),
+          revenue_model: String(fd.get("revenue_model") ?? ""),
+          impact: String(fd.get("impact") ?? ""),
+        });
+      }}
+    >
+      {fields.map((f) => {
+        const id = `idea-${f.key}-${idea?.title ?? "new"}`;
+        return (
+          <div key={f.key}>
+            <label htmlFor={id} className="label">{f.label}</label>
+            {f.rows === 1 ? (
+              <input id={id} name={f.key} required maxLength={f.max} defaultValue={idea?.[f.key] ?? ""} className="input" />
+            ) : (
+              <textarea id={id} name={f.key} rows={f.rows} maxLength={f.max} defaultValue={idea?.[f.key] ?? ""} className="input" />
+            )}
+          </div>
+        );
+      })}
+      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+      <div className="flex gap-2">
+        <button type="submit" disabled={pending} className="btn-primary">{pending ? t("common.loading") : t("ideas.save")}</button>
+        {onCancel && <button type="button" onClick={onCancel} className="btn-ghost">{t("ideas.cancel")}</button>}
+      </div>
+    </form>
+  );
+}

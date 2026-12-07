@@ -1,0 +1,87 @@
+import type { Canvas } from "@/lib/types";
+
+export type CardData = {
+  title: string;
+  image_url: string | null;
+  problem: string;
+  solution: string;
+  price_min: number;
+  price_max: number;
+  impact: string;
+  canvas?: Canvas | null;
+  streamIcon?: string;
+  streamName?: string;
+};
+
+function formatRM(n: number) {
+  return `RM${Number(n).toLocaleString("en-MY", { maximumFractionDigits: 2 })}`;
+}
+
+/** Visual concept card used in the builder preview, the swipe feed and shared links. */
+export function ConceptCardView({ card, showCanvas = false }: { card: CardData; showCanvas?: boolean }) {
+  const canvasRows: [string, string | undefined][] = card.canvas
+    ? [
+        ["Inputs", card.canvas.inputs],
+        ["Waste reused", card.canvas.waste_reused],
+        ["Customers", card.canvas.customers],
+        ["Revenue", card.canvas.revenue],
+        ["Cost", card.canvas.cost],
+      ]
+    : [];
+  return (
+    <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-md">
+      <div className="relative aspect-[16/9] w-full bg-gradient-to-br from-brand to-emerald-400">
+        {card.image_url ? (
+          <img src={card.image_url} alt="" className="h-full w-full object-cover" draggable={false} />
+        ) : (
+          <div className="flex h-full items-center justify-center text-6xl" aria-hidden="true">
+            {card.streamIcon ?? "🌱"}
+          </div>
+        )}
+        {card.streamName && (
+          <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-0.5 text-xs font-semibold text-brand-dark">
+            {card.streamIcon} {card.streamName}
+          </span>
+        )}
+        <span className="absolute bottom-3 right-3 rounded-full bg-white px-3 py-1 text-sm font-bold text-brand-dark shadow">
+          {formatRM(card.price_min)}
+          {card.price_max > card.price_min ? ` to ${formatRM(card.price_max)}` : ""}
+        </span>
+      </div>
+      <div className="space-y-3 p-4">
+        <h2 className="text-xl font-bold leading-tight">{card.title || "Untitled concept"}</h2>
+        {card.problem && (
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wide text-muted">Problem</p>
+            <p className="text-sm">{card.problem}</p>
+          </div>
+        )}
+        {card.solution && (
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wide text-muted">Solution</p>
+            <p className="text-sm">{card.solution}</p>
+          </div>
+        )}
+        {card.impact && (
+          <p className="rounded-lg bg-brand-light px-3 py-2 text-sm text-brand-dark">
+            <span aria-hidden="true">🌍 </span>
+            {card.impact}
+          </p>
+        )}
+        {showCanvas && canvasRows.some(([, v]) => v) && (
+          <div>
+            <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted">Circular canvas</p>
+            <dl className="grid grid-cols-2 gap-2 text-xs">
+              {canvasRows.filter(([, v]) => v).map(([k, v]) => (
+                <div key={k} className="rounded-lg border border-gray-200 p-2">
+                  <dt className="font-semibold text-brand">{k}</dt>
+                  <dd className="text-ink">{v}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
