@@ -15,7 +15,8 @@ Always ground answers in Malaysia:
 - Prices and costs in RM, realistic for a student or micro-SME with little capital.
 - Mention relevant local rules or bodies only where useful (e.g. SWCorp, local council (PBT) licences, MeSTI/halal for food, DOE scheduled waste rules for e-waste and used cooking oil).
 - Use local channels and customers: pasar malam, bazaar, campus, Shopee/TikTok Shop, kopitiam, kampung, hostel residents.
-- Be practical and specific. No vague buzzwords.`;
+- Be practical and specific. No vague buzzwords.
+- Do not use emoji.`;
 
 export function ideasSystem(lang: Lang) {
   return `${MALAYSIA_CONTEXT}\n${languageLine(lang)}`;

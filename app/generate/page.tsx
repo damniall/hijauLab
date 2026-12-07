@@ -15,7 +15,7 @@ export default async function GeneratePage() {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="text-3xl font-black tracking-tight sm:text-4xl">✨ {t("gen.title")}</h1>
+        <h1 className="text-3xl font-black tracking-tight sm:text-4xl">{t("gen.title")}</h1>
         <p className="text-sm text-muted">{t("gen.sub")}</p>
       </header>
       <GenerateForm streams={streams} lang={lang} defaultState={profile.state ?? ""} defaultSkills={profile.skills ?? ""} />

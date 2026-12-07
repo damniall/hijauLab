@@ -14,7 +14,7 @@ export function toDeckCard(c: Concept, streams: WasteStream[], lang: Lang): Deck
     price_max: Number(c.price_max),
     impact: c.impact,
     canvas: c.canvas,
-    streamIcon: s?.icon,
+    streamSlug: s?.slug,
     streamName: s ? (lang === "ms" ? s.name_ms : s.name_en) : undefined,
   };
 }

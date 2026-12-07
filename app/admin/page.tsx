@@ -1,3 +1,4 @@
+import { StreamIcon } from "@/components/StreamIcon";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AdminButton, StreamForm } from "./AdminControls";
@@ -36,7 +37,7 @@ export default async function AdminPage() {
 
   return (
     <div className="space-y-8">
-      <h1 className="text-3xl font-black tracking-tight sm:text-4xl">🛡️ {t("admin.title")}</h1>
+      <h1 className="text-3xl font-black tracking-tight sm:text-4xl">{t("admin.title")}</h1>
 
       <section aria-labelledby="stats" className="space-y-2">
         <h2 id="stats" className="text-lg font-bold">{t("admin.stats")}</h2>
@@ -85,7 +86,7 @@ export default async function AdminPage() {
         <ul className="divide-y divide-line rounded-2xl border border-line bg-surface">
           {((streamRows.data ?? []) as (WasteStream & { active: boolean })[]).map((s) => (
             <li key={s.id} className="flex flex-wrap items-center gap-2 p-3 text-sm">
-              <span aria-hidden="true">{s.icon}</span>
+              <StreamIcon slug={s.slug} className="h-4 w-4 text-brand" />
               <span className={`min-w-0 flex-1 break-words ${s.active ? "" : "text-muted line-through"}`}>{s.name_en} / {s.name_ms}</span>
               <AdminButton kind="stream" id={String(s.id)} flag="active" value={!s.active} label={s.active ? "Disable" : "Enable"} />
             </li>

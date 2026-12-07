@@ -64,25 +64,25 @@ export async function getActivity(userId: string, points: number): Promise<Activ
   };
 }
 
-export type Badge = { id: string; icon: string; en: string; ms: string; hintEn: string; hintMs: string; earned: (a: Activity) => boolean };
+export type Badge = { id: string; en: string; ms: string; hintEn: string; hintMs: string; earned: (a: Activity) => boolean };
 
 export const BADGES: Badge[] = [
-  { id: "first-swipe", icon: "🌱", en: "First Swipe", ms: "Leretan Pertama", hintEn: "Vote on 1 idea", hintMs: "Undi 1 idea", earned: (a) => a.votes >= 1 },
-  { id: "validator", icon: "🌿", en: "Validator", ms: "Pengesah", hintEn: "Vote on 10 ideas", hintMs: "Undi 10 idea", earned: (a) => a.votes >= 10 },
-  { id: "super-validator", icon: "🌳", en: "Super Validator", ms: "Pengesah Super", hintEn: "Vote on 50 ideas", hintMs: "Undi 50 idea", earned: (a) => a.votes >= 50 },
-  { id: "insight", icon: "📝", en: "Insight Giver", ms: "Pemberi Pandangan", hintEn: "Answer 10 surveys", hintMs: "Jawab 10 tinjauan", earned: (a) => a.surveys >= 10 },
-  { id: "voice", icon: "💬", en: "Community Voice", ms: "Suara Komuniti", hintEn: "Post 1 comment", hintMs: "Hantar 1 komen", earned: (a) => a.comments >= 1 },
-  { id: "founder", icon: "💡", en: "Founder", ms: "Pengasas", hintEn: "Publish a concept card", hintMs: "Terbitkan kad konsep", earned: (a) => a.conceptsPublished >= 1 },
-  { id: "data-driven", icon: "📄", en: "Data-Driven", ms: "Berpandukan Data", hintEn: "Get a viability report", hintMs: "Dapatkan laporan daya maju", earned: (a) => a.reports >= 1 },
-  { id: "champion", icon: "🏆", en: "Community Champion", ms: "Juara Komuniti", hintEn: "Reach 1,000 points", hintMs: "Capai 1,000 mata", earned: (a) => a.points >= 1000 },
+  { id: "first-swipe", en: "First Swipe", ms: "Leretan Pertama", hintEn: "Vote on 1 idea", hintMs: "Undi 1 idea", earned: (a) => a.votes >= 1 },
+  { id: "validator", en: "Validator", ms: "Pengesah", hintEn: "Vote on 10 ideas", hintMs: "Undi 10 idea", earned: (a) => a.votes >= 10 },
+  { id: "super-validator", en: "Super Validator", ms: "Pengesah Super", hintEn: "Vote on 50 ideas", hintMs: "Undi 50 idea", earned: (a) => a.votes >= 50 },
+  { id: "insight", en: "Insight Giver", ms: "Pemberi Pandangan", hintEn: "Answer 10 surveys", hintMs: "Jawab 10 tinjauan", earned: (a) => a.surveys >= 10 },
+  { id: "voice", en: "Community Voice", ms: "Suara Komuniti", hintEn: "Post 1 comment", hintMs: "Hantar 1 komen", earned: (a) => a.comments >= 1 },
+  { id: "founder", en: "Founder", ms: "Pengasas", hintEn: "Publish a concept card", hintMs: "Terbitkan kad konsep", earned: (a) => a.conceptsPublished >= 1 },
+  { id: "data-driven", en: "Data-Driven", ms: "Berpandukan Data", hintEn: "Get a viability report", hintMs: "Dapatkan laporan daya maju", earned: (a) => a.reports >= 1 },
+  { id: "champion", en: "Community Champion", ms: "Juara Komuniti", hintEn: "Reach 1,000 points", hintMs: "Capai 1,000 mata", earned: (a) => a.points >= 1000 },
 ];
 
-export type Challenge = { id: string; icon: string; en: string; ms: string; target: number; progress: (a: Activity) => number };
+export type Challenge = { id: string; en: string; ms: string; target: number; progress: (a: Activity) => number };
 
 export const WEEKLY_CHALLENGES: Challenge[] = [
-  { id: "swipe-10", icon: "👆", en: "Vote on 10 ideas", ms: "Undi 10 idea", target: 10, progress: (a) => a.votesWeek },
-  { id: "survey-5", icon: "📝", en: "Answer 5 micro-surveys", ms: "Jawab 5 tinjauan mikro", target: 5, progress: (a) => a.surveysWeek },
-  { id: "comment-3", icon: "💬", en: "Leave 3 helpful comments", ms: "Tinggalkan 3 komen berguna", target: 3, progress: (a) => a.commentsWeek },
+  { id: "swipe-10", en: "Vote on 10 ideas", ms: "Undi 10 idea", target: 10, progress: (a) => a.votesWeek },
+  { id: "survey-5", en: "Answer 5 micro-surveys", ms: "Jawab 5 tinjauan mikro", target: 5, progress: (a) => a.surveysWeek },
+  { id: "comment-3", en: "Leave 3 helpful comments", ms: "Tinggalkan 3 komen berguna", target: 3, progress: (a) => a.commentsWeek },
 ];
 
 export type LeaderRow = { userId: string; name: string; state: string | null; points: number; votes?: number };

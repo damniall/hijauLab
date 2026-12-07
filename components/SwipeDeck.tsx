@@ -1,5 +1,7 @@
 "use client";
 
+import { PartyPopper } from "lucide-react";
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import { castVote } from "@/lib/actions/votes";
 import { ConceptCardView, type CardData } from "./ConceptCardView";
@@ -75,7 +77,7 @@ export function SwipeDeck({ cards, userEmail }: { cards: DeckCard[]; userEmail: 
   if (!card) {
     return (
       <div className="card py-12 text-center">
-        <p className="text-4xl" aria-hidden="true">🎉</p>
+        <PartyPopper className="mx-auto h-10 w-10 text-brand" aria-hidden="true" />
         <p className="mt-2 font-semibold">{t("val.empty")}</p>
         {toast && <p role="status" className="mt-2 text-sm text-brand">{toast}</p>}
       </div>

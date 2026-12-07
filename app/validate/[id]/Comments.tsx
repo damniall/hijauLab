@@ -12,7 +12,7 @@ export function Comments({ conceptId, comments, canPost }: { conceptId: string; 
 
   return (
     <section aria-labelledby="comments-title" className="card space-y-3">
-      <h2 id="comments-title" className="font-bold">💬 Comments ({comments.length})</h2>
+      <h2 id="comments-title" className="font-bold">Comments ({comments.length})</h2>
       {canPost && (
         <form
           className="space-y-2"

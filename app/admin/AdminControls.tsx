@@ -40,11 +40,7 @@ export function AdminButton({
 export function StreamForm() {
   const [state, action, pending] = useActionState(addStream, {});
   return (
-    <form action={action} className="card grid gap-2 sm:grid-cols-[80px_1fr_1fr_1fr_auto] sm:items-end">
-      <div>
-        <label htmlFor="s-icon" className="label">Icon</label>
-        <input id="s-icon" name="icon" required maxLength={8} placeholder="🪵" className="input" />
-      </div>
+    <form action={action} className="card grid gap-2 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end">
       <div>
         <label htmlFor="s-slug" className="label">Slug</label>
         <input id="s-slug" name="slug" required placeholder="wood" className="input" />
@@ -58,7 +54,7 @@ export function StreamForm() {
         <input id="s-ms" name="name_ms" required className="input" />
       </div>
       <button type="submit" disabled={pending} className="btn-primary">Add</button>
-      {state.error && <p role="alert" className="text-sm text-red-400 sm:col-span-5">{state.error}</p>}
+      {state.error && <p role="alert" className="text-sm text-red-400 sm:col-span-4">{state.error}</p>}
     </form>
   );
 }

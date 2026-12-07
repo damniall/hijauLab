@@ -1,5 +1,7 @@
 "use client";
 
+import { StreamIcon } from "@/components/StreamIcon";
+
 import Link from "next/link";
 import { useState } from "react";
 import { IdeaCard } from "@/components/IdeaCard";
@@ -26,7 +28,7 @@ export function GenerateForm({
   const [ideas, setIdeas] = useState<Idea[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const iconFor = (id: number | null) => streams.find((s) => s.id === id)?.icon;
+  const slugFor = (id: number | null) => streams.find((s) => s.id === id)?.slug;
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -68,7 +70,7 @@ export function GenerateForm({
                 className="flex cursor-pointer items-center gap-2 rounded-xl border border-line-strong p-3 text-sm has-checked:border-brand has-checked:bg-brand-light has-checked:font-semibold has-focus-visible:ring-2 has-focus-visible:ring-brand/40"
               >
                 <input type="radio" name="stream" value={s.id} checked={streamId === s.id} onChange={() => setStreamId(s.id)} className="sr-only" />
-                <span aria-hidden="true" className="text-xl">{s.icon}</span>
+                <StreamIcon slug={s.slug} className="h-5 w-5 shrink-0 text-brand" />
                 {lang === "ms" ? s.name_ms : s.name_en}
               </label>
             ))}
@@ -100,7 +102,7 @@ export function GenerateForm({
         </fieldset>
 
         <button type="submit" disabled={loading || !streamId} className="btn-primary w-full sm:w-auto">
-          {loading ? t("common.loading") : `✨ ${t("gen.submit")}`}
+          {loading ? t("common.loading") : t("gen.submit")}
         </button>
         {loading && (
           <p role="status" className="animate-pulse text-sm text-brand">{t("gen.loading")}</p>
@@ -119,7 +121,7 @@ export function GenerateForm({
               <IdeaCard
                 key={idea.id}
                 idea={idea}
-                streamIcon={iconFor(idea.stream_id)}
+                streamSlug={slugFor(idea.stream_id)}
                 onRemixed={(n) => setIdeas((list) => [n, ...list])}
                 onStatus={(u) => setIdeas((list) => list.map((x) => (x.id === u.id ? u : x)))}
               />

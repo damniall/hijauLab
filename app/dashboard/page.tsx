@@ -1,3 +1,4 @@
+import { Hand, Sparkles } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ScrambleNumber } from "@/components/landing/Motion";
@@ -33,20 +34,20 @@ export default async function DashboardPage() {
   return (
     <div className="space-y-6">
       <header>
-        <p className="text-sm text-muted">Hi {profile.name ?? "there"} 👋</p>
+        <p className="text-sm text-muted">Hi {profile.name ?? "there"}</p>
         <h1 className="text-3xl font-black tracking-tight sm:text-4xl">{t("home.title")}</h1>
       </header>
 
       <div className="grid gap-3 sm:grid-cols-2">
         <Link href="/generate" className="card flex items-center gap-3 border-brand bg-brand text-on-brand hover:bg-brand-dark">
-          <span className="text-3xl" aria-hidden="true">✨</span>
+          <Sparkles className="h-8 w-8 shrink-0" aria-hidden="true" />
           <span>
             <span className="block font-bold">{t("home.startGenerate")}</span>
             <span className="block text-sm text-on-brand/80">{t("landing.step1d")}</span>
           </span>
         </Link>
         <Link href="/validate" className="card flex items-center gap-3 hover:border-brand">
-          <span className="text-3xl" aria-hidden="true">👆</span>
+          <Hand className="h-8 w-8 shrink-0 text-brand" aria-hidden="true" />
           <span>
             <span className="block font-bold text-brand">{t("home.goValidate")}</span>
             <span className="block text-sm text-muted">{profile.points} {t("profile.points").toLowerCase()}</span>

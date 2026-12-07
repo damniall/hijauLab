@@ -1,3 +1,4 @@
+import { ArrowUpRight } from "lucide-react";
 import type { Metadata } from "next";
 import { getT } from "@/lib/i18n/server";
 
@@ -36,7 +37,7 @@ export default async function ResourcesPage() {
   const { t } = await getT();
   return (
     <div className="space-y-6">
-      <h1 className="text-3xl font-black tracking-tight sm:text-4xl">📚 {t("nav.resources")}</h1>
+      <h1 className="text-3xl font-black tracking-tight sm:text-4xl">{t("nav.resources")}</h1>
       {GROUPS.map((g) => (
         <section key={g.title} className="space-y-2">
           <h2 className="text-lg font-bold text-brand">{g.title}</h2>
@@ -44,7 +45,7 @@ export default async function ResourcesPage() {
             {g.items.map((i) => (
               <li key={i.url}>
                 <a href={i.url} target="_blank" rel="noreferrer" className="card block hover:border-brand">
-                  <span className="font-semibold">{i.name} ↗</span>
+                  <span className="inline-flex items-center gap-1 font-semibold">{i.name} <ArrowUpRight className="h-4 w-4 text-muted" aria-hidden="true" /></span>
                   <span className="block text-sm text-muted">{i.desc}</span>
                 </a>
               </li>

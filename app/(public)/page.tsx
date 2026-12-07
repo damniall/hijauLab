@@ -1,3 +1,5 @@
+import { Hand, Lightbulb } from "lucide-react";
+import { StreamIcon } from "@/components/StreamIcon";
 import Link from "next/link";
 import { ConceptCardView, type CardData } from "@/components/ConceptCardView";
 import { HeroParallax, Reveal, ScrambleNumber, VerdictPicker, type Verdict } from "@/components/landing/Motion";
@@ -15,16 +17,16 @@ const SAMPLE_CARD: CardData = {
   price_min: 6,
   price_max: 10,
   impact: "Keeps oil out of rivers and drains.",
-  streamIcon: "🍳",
+  streamSlug: "used-cooking-oil",
   streamName: "Used cooking oil",
 };
 
 const SAMPLE_IDEAS = [
-  { icon: "🍳", title: "Kampung soap from used cooking oil", price: "RM6–10" },
-  { icon: "👕", title: "Upcycled baju kurung tote bags", price: "RM25–45" },
-  { icon: "🥬", title: "Food-waste compost kits for condos", price: "RM39–59" },
-  { icon: "📱", title: "Refurbished phone chargers and cables", price: "RM12–20" },
-  { icon: "🌾", title: "Rice-husk plant pots for nurseries", price: "RM8–15" },
+  { slug: "used-cooking-oil", title: "Kampung soap from used cooking oil", price: "RM6–10" },
+  { slug: "textile", title: "Upcycled baju kurung tote bags", price: "RM25–45" },
+  { slug: "food", title: "Food-waste compost kits for condos", price: "RM39–59" },
+  { slug: "e-waste", title: "Refurbished phone chargers and cables", price: "RM12–20" },
+  { slug: "agri-waste", title: "Rice-husk plant pots for nurseries", price: "RM8–15" },
 ];
 
 /** CSS-only phone frame used as the hero "product". */
@@ -137,7 +139,7 @@ export default async function LandingPage() {
                   style={{ marginLeft: `${(i % 2) * 1.5}rem` }}
                 >
                   <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-400/15 text-xl" aria-hidden="true">
-                    {idea.icon}
+                    <StreamIcon slug={idea.slug} className="h-5 w-5 text-emerald-300" />
                   </span>
                   <span className="min-w-0 flex-1 font-semibold">{idea.title}</span>
                   <span className="shrink-0 rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-emerald-300">{idea.price}</span>
@@ -206,7 +208,7 @@ export default async function LandingPage() {
                   aria-hidden={i >= streamList.length ? true : undefined}
                   className="flex shrink-0 items-center gap-3 rounded-full border border-white/10 bg-white/[0.04] px-6 py-3 text-lg font-semibold"
                 >
-                  <span aria-hidden="true">{s.icon}</span>
+                  <StreamIcon slug={s.slug} className="h-5 w-5 text-emerald-300" />
                   {lang === "ms" ? s.name_ms : s.name_en}
                 </li>
               ))}
@@ -248,7 +250,7 @@ export default async function LandingPage() {
           <div className="mx-auto mt-12 grid max-w-3xl gap-4 sm:grid-cols-2">
             <Reveal>
               <Link href={startHref} className="group block h-full rounded-3xl border border-white/10 bg-white/[0.04] p-6 transition hover:border-emerald-400/60 hover:bg-white/[0.07]">
-                <span className="text-3xl" aria-hidden="true">💡</span>
+                <Lightbulb className="h-8 w-8 text-emerald-300" aria-hidden="true" />
                 <h3 className="mt-3 text-2xl font-black">{t("land.founder")}</h3>
                 <p className="mt-2 text-sm text-white/60">{t("land.founderD")}</p>
                 <span className="mt-5 inline-block font-bold text-emerald-300 transition group-hover:translate-x-1">{t("landing.cta")} →</span>
@@ -256,7 +258,7 @@ export default async function LandingPage() {
             </Reveal>
             <Reveal delay={120}>
               <Link href="/validate" className="group block h-full rounded-3xl border border-white/10 bg-white/[0.04] p-6 transition hover:border-emerald-400/60 hover:bg-white/[0.07]">
-                <span className="text-3xl" aria-hidden="true">👆</span>
+                <Hand className="h-8 w-8 text-emerald-300" aria-hidden="true" />
                 <h3 className="mt-3 text-2xl font-black">{t("land.validator")}</h3>
                 <p className="mt-2 text-sm text-white/60">{t("land.validatorD")}</p>
                 <span className="mt-5 inline-block font-bold text-emerald-300 transition group-hover:translate-x-1">{t("landing.ctaSwipe")} →</span>

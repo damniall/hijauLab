@@ -23,7 +23,7 @@ export function ConceptActions({ id, published }: { id: string; published: boole
           })
         }
       >
-        {published ? "Unpublish" : `🚀 Publish`}
+        {published ? "Unpublish" : "Publish"}
       </button>
       <Link href={`/validate/${id}`} className="btn-ghost px-3 py-1.5 text-xs">{t("concept.preview")}</Link>
       {error && <p role="alert" className="text-xs text-red-400">{error}</p>}
@@ -39,7 +39,7 @@ export function SharePanel({ url, qr }: { url: string; qr: string }) {
     <section aria-labelledby="share-title" className="card flex flex-col items-center gap-4 sm:flex-row">
       <img src={qr} alt="QR code linking to this concept card" width={140} height={140} className="rounded-lg border border-line" />
       <div className="w-full min-w-0 space-y-2">
-        <h2 id="share-title" className="font-bold">📣 {t("dash.share")}</h2>
+        <h2 id="share-title" className="font-bold">{t("dash.share")}</h2>
         <p className="truncate rounded-lg bg-surface-2 px-2 py-1 font-mono text-xs">{url}</p>
         <div className="flex flex-wrap gap-2">
           <button

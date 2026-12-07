@@ -1,5 +1,7 @@
 "use client";
 
+import { MessageCircle, Sprout, X } from "lucide-react";
+
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useT } from "./LangProvider";
 
@@ -91,7 +93,7 @@ export function ChatWidget() {
           className="fixed bottom-[calc(9.5rem+env(safe-area-inset-bottom))] right-3 z-40 flex h-[min(34rem,calc(100svh-12rem))] w-[min(24rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-3xl border border-line-strong bg-surface shadow-2xl shadow-black/60 lg:bottom-24 lg:right-6"
         >
           <header className="flex items-start gap-3 border-b border-line bg-gradient-to-r from-emerald-900/60 to-transparent px-4 py-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand text-lg text-on-brand" aria-hidden="true">🌱</span>
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand text-on-brand" aria-hidden="true"><Sprout className="h-5 w-5" /></span>
             <div className="min-w-0 flex-1">
               <h2 id="chat-title" className="font-black tracking-tight">{t("chat.title")}</h2>
               <p className="text-xs text-muted">{t("chat.sub")}</p>
@@ -179,7 +181,7 @@ export function ChatWidget() {
         aria-label={t("chat.open")}
         className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] right-3 z-40 flex h-14 items-center gap-2 rounded-full bg-brand pl-4 pr-5 font-bold text-on-brand shadow-xl shadow-emerald-900/50 transition hover:bg-brand-dark lg:bottom-6 lg:right-6"
       >
-        <span className="text-xl" aria-hidden="true">{open ? "×" : "💬"}</span>
+        {open ? <X className="h-5 w-5" aria-hidden="true" /> : <MessageCircle className="h-5 w-5" aria-hidden="true" />}
         <span className="hidden sm:inline">{t("chat.open")}</span>
       </button>
     </div>

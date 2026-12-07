@@ -1,5 +1,7 @@
 "use client";
 
+import { Hand, Lightbulb, Repeat, type LucideIcon } from "lucide-react";
+
 import { useActionState } from "react";
 import { saveProfile, type FormState } from "@/lib/actions/profile";
 import { INTEREST_OPTIONS, MALAYSIAN_STATES } from "@/lib/config";
@@ -9,10 +11,10 @@ import { useT } from "./LangProvider";
 export function ProfileForm({ profile, from }: { profile: Profile; from: "onboarding" | "profile" }) {
   const { t } = useT();
   const [state, action, pending] = useActionState<FormState, FormData>(saveProfile, {});
-  const roles: { value: Role; label: string; desc: string; icon: string }[] = [
-    { value: "founder", label: t("onb.founder"), desc: t("onb.founderD"), icon: "💡" },
-    { value: "validator", label: t("onb.validator"), desc: t("onb.validatorD"), icon: "👆" },
-    { value: "both", label: t("onb.both"), desc: t("onb.bothD"), icon: "🔁" },
+  const roles: { value: Role; label: string; desc: string; Icon: LucideIcon }[] = [
+    { value: "founder", label: t("onb.founder"), desc: t("onb.founderD"), Icon: Lightbulb },
+    { value: "validator", label: t("onb.validator"), desc: t("onb.validatorD"), Icon: Hand },
+    { value: "both", label: t("onb.both"), desc: t("onb.bothD"), Icon: Repeat },
   ];
 
   return (
@@ -30,7 +32,7 @@ export function ProfileForm({ profile, from }: { profile: Profile; from: "onboar
             <label key={r.value} className="flex cursor-pointer items-start gap-3 rounded-xl border border-line-strong p-3 has-checked:border-brand has-checked:bg-brand-light">
               <input type="radio" name="role" value={r.value} required defaultChecked={(profile.role ?? "both") === r.value} className="mt-1 accent-brand" />
               <span>
-                <span className="block font-semibold"><span aria-hidden="true">{r.icon} </span>{r.label}</span>
+                <span className="flex items-center gap-1.5 font-semibold"><r.Icon className="h-4 w-4 text-brand" aria-hidden="true" />{r.label}</span>
                 <span className="block text-xs text-muted">{r.desc}</span>
               </span>
             </label>

@@ -1,3 +1,4 @@
+import { StreamIcon } from "./StreamIcon";
 import type { Canvas } from "@/lib/types";
 
 export type CardData = {
@@ -9,7 +10,7 @@ export type CardData = {
   price_max: number;
   impact: string;
   canvas?: Canvas | null;
-  streamIcon?: string;
+  streamSlug?: string;
   streamName?: string;
 };
 
@@ -34,13 +35,13 @@ export function ConceptCardView({ card, showCanvas = false }: { card: CardData; 
         {card.image_url ? (
           <img src={card.image_url} alt="" className="h-full w-full object-cover" draggable={false} />
         ) : (
-          <div className="flex h-full items-center justify-center text-6xl" aria-hidden="true">
-            {card.streamIcon ?? "🌱"}
+          <div className="flex h-full items-center justify-center text-white/85" aria-hidden="true">
+            <StreamIcon slug={card.streamSlug} className="h-16 w-16" />
           </div>
         )}
         {card.streamName && (
-          <span className="absolute left-3 top-3 rounded-full bg-canvas/80 px-2.5 py-0.5 text-xs font-semibold text-brand-dark">
-            {card.streamIcon} {card.streamName}
+          <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-canvas/80 px-2.5 py-0.5 text-xs font-semibold text-brand-dark">
+            <StreamIcon slug={card.streamSlug} className="h-3.5 w-3.5" /> {card.streamName}
           </span>
         )}
         <span className="absolute bottom-3 right-3 rounded-full bg-surface px-3 py-1 text-sm font-bold text-brand-dark shadow">
@@ -64,7 +65,6 @@ export function ConceptCardView({ card, showCanvas = false }: { card: CardData; 
         )}
         {card.impact && (
           <p className="rounded-lg bg-brand-light px-3 py-2 text-sm text-brand-dark">
-            <span aria-hidden="true">🌍 </span>
             {card.impact}
           </p>
         )}

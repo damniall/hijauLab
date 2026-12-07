@@ -1,15 +1,17 @@
 "use client";
 
+import { ClipboardList, Hand, House, Sparkles, User } from "lucide-react";
+
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useT } from "./LangProvider";
 
 const ITEMS = [
-  { href: "/dashboard", key: "nav.home", icon: "🏠" },
-  { href: "/generate", key: "nav.generate", icon: "✨" },
-  { href: "/ideas", key: "nav.ideas", icon: "📋" },
-  { href: "/validate", key: "nav.validate", icon: "👆" },
-  { href: "/profile", key: "nav.profile", icon: "👤" },
+  { href: "/dashboard", key: "nav.home", Icon: House },
+  { href: "/generate", key: "nav.generate", Icon: Sparkles },
+  { href: "/ideas", key: "nav.ideas", Icon: ClipboardList },
+  { href: "/validate", key: "nav.validate", Icon: Hand },
+  { href: "/profile", key: "nav.profile", Icon: User },
 ] as const;
 
 /** Phone and tablet tab bar for signed-in users (hidden from lg up). */
@@ -28,7 +30,7 @@ export function BottomNav() {
                 aria-current={active ? "page" : undefined}
                 className={`flex flex-col items-center gap-0.5 py-2 text-[11px] ${active ? "font-semibold text-brand" : "text-muted"}`}
               >
-                <span aria-hidden="true" className="text-lg leading-none">{item.icon}</span>
+                <item.Icon className="h-5 w-5" aria-hidden="true" strokeWidth={active ? 2.5 : 2} />
                 {t(item.key)}
               </Link>
             </li>

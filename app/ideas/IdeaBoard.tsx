@@ -6,7 +6,7 @@ import { useT } from "@/components/LangProvider";
 import { createIdea } from "@/lib/actions/ideas";
 import type { Idea } from "@/lib/types";
 
-export function IdeaBoard({ ideas, icons }: { ideas: Idea[]; icons: Record<number, string> }) {
+export function IdeaBoard({ ideas, slugs }: { ideas: Idea[]; slugs: Record<number, string> }) {
   const { t } = useT();
   const [adding, setAdding] = useState(false);
   const [pending, start] = useTransition();
@@ -17,7 +17,7 @@ export function IdeaBoard({ ideas, icons }: { ideas: Idea[]; icons: Record<numbe
   const shortlisted = all.filter((i) => i.status === "shortlisted").sort((a, b) => a.rank - b.rank);
   const saved = all.filter((i) => i.status === "saved");
   const archived = all.filter((i) => i.status === "archived");
-  const icon = (i: Idea) => (i.stream_id ? icons[i.stream_id] : undefined);
+  const slug = (i: Idea) => (i.stream_id ? slugs[i.stream_id] : undefined);
 
   return (
     <div className="space-y-8">
@@ -51,7 +51,7 @@ export function IdeaBoard({ ideas, icons }: { ideas: Idea[]; icons: Record<numbe
               <IdeaCard
                 key={idea.id}
                 idea={idea}
-                streamIcon={icon(idea)}
+                streamSlug={slug(idea)}
                 rankable={{ position: idx + 1, isFirst: idx === 0, isLast: idx === shortlisted.length - 1 }}
                 onRemixed={(n) => setExtra((l) => [n, ...l])}
               />
@@ -65,7 +65,7 @@ export function IdeaBoard({ ideas, icons }: { ideas: Idea[]; icons: Record<numbe
           <h2 id="saved" className="text-lg font-bold">{t("ideas.saved")} ({saved.length})</h2>
           <div className="grid gap-3 md:grid-cols-2">
             {saved.map((idea) => (
-              <IdeaCard key={idea.id} idea={idea} streamIcon={icon(idea)} onRemixed={(n) => setExtra((l) => [n, ...l])} />
+              <IdeaCard key={idea.id} idea={idea} streamSlug={slug(idea)} onRemixed={(n) => setExtra((l) => [n, ...l])} />
             ))}
           </div>
         </section>
@@ -76,7 +76,7 @@ export function IdeaBoard({ ideas, icons }: { ideas: Idea[]; icons: Record<numbe
           <summary className="cursor-pointer text-sm font-semibold text-muted">{t("ideas.archived")} ({archived.length})</summary>
           <div className="mt-3 grid gap-3 md:grid-cols-2">
             {archived.map((idea) => (
-              <IdeaCard key={idea.id} idea={idea} streamIcon={icon(idea)} />
+              <IdeaCard key={idea.id} idea={idea} streamSlug={slug(idea)} />
             ))}
           </div>
         </details>

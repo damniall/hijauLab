@@ -14,17 +14,17 @@ export default async function IdeasPage() {
     supabase.from("ideas").select("*").order("rank", { ascending: true }).order("created_at", { ascending: false }),
     supabase.from("waste_streams").select("*"),
   ]);
-  const icons = Object.fromEntries(((streams ?? []) as WasteStream[]).map((s) => [s.id, s.icon]));
+  const slugs = Object.fromEntries(((streams ?? []) as WasteStream[]).map((s) => [s.id, s.slug]));
 
   return (
     <div className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-black tracking-tight sm:text-4xl">📋 {t("ideas.title")}</h1>
+          <h1 className="text-3xl font-black tracking-tight sm:text-4xl">{t("ideas.title")}</h1>
         </div>
-        <Link href="/generate" className="btn-primary">✨ {t("home.startGenerate")}</Link>
+        <Link href="/generate" className="btn-primary">{t("home.startGenerate")}</Link>
       </header>
-      <IdeaBoard ideas={(ideas ?? []) as Idea[]} icons={icons} />
+      <IdeaBoard ideas={(ideas ?? []) as Idea[]} slugs={slugs} />
     </div>
   );
 }

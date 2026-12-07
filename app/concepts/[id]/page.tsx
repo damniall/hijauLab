@@ -67,7 +67,7 @@ export default async function ConceptDashboardPage({ params }: PageProps<"/conce
 
       <section className={`card flex flex-wrap items-center justify-between gap-3 ${unlocked ? "border-brand bg-brand-light" : ""}`}>
         <div className="min-w-0 flex-1 basis-64">
-          <h2 className="font-bold">📄 {t("dash.report")}</h2>
+          <h2 className="font-bold">{t("dash.report")}</h2>
           <p className="text-sm text-muted">
             {unlocked ? "Enough votes collected. Get a go, pivot or stop recommendation." : format(t("dash.locked"), { n: MIN_VOTES, v: stats.total_votes })}
           </p>
@@ -83,7 +83,7 @@ export default async function ConceptDashboardPage({ params }: PageProps<"/conce
           </Link>
           {unlocked && (
             <Link href={`/concepts/${id}/certificate`} className="btn-outline">
-              📜 {t("cert.link")}
+              {t("cert.link")}
             </Link>
           )}
         </div>

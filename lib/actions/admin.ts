@@ -36,7 +36,6 @@ const streamSchema = z.object({
   slug: z.string().trim().toLowerCase().regex(/^[a-z0-9-]{2,40}$/, "Slug: lowercase letters, numbers, dashes"),
   name_en: z.string().trim().min(1).max(60),
   name_ms: z.string().trim().min(1).max(60),
-  icon: z.string().trim().min(1).max(8),
 });
 
 export async function addStream(_prev: { error?: string }, formData: FormData): Promise<{ error?: string }> {

@@ -1,3 +1,4 @@
+import { StreamIcon } from "@/components/StreamIcon";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -41,7 +42,7 @@ export default async function CertificatePage({ params }: PageProps<"/concepts/[
     return (
       <div className="mx-auto max-w-xl space-y-4">
         <Link href={`/concepts/${id}`} className="text-sm text-muted hover:text-brand">← {t("dash.title")}</Link>
-        <p className="card">🔒 {format(t("cert.locked"), { n: MIN_VOTES, v: stats.total_votes })}</p>
+        <p className="card">{format(t("cert.locked"), { n: MIN_VOTES, v: stats.total_votes })}</p>
       </div>
     );
   }
@@ -79,7 +80,7 @@ export default async function CertificatePage({ params }: PageProps<"/concepts/[
             <p className="mt-3 text-sm text-zinc-600">{t("cert.intro")}</p>
             <dl className="mt-4 flex flex-wrap gap-x-8 gap-y-2 text-sm">
               <div><dt className="text-xs text-zinc-500">{t("cert.founder")}</dt><dd className="font-semibold">{profile.name ?? "–"}</dd></div>
-              {stream && <div><dt className="text-xs text-zinc-500">{t("cert.stream")}</dt><dd className="font-semibold">{stream.icon} {lang === "ms" ? stream.name_ms : stream.name_en}</dd></div>}
+              {stream && <div><dt className="text-xs text-zinc-500">{t("cert.stream")}</dt><dd className="inline-flex items-center gap-1 font-semibold"><StreamIcon slug={stream.slug} className="h-4 w-4 text-emerald-700" /> {lang === "ms" ? stream.name_ms : stream.name_en}</dd></div>}
               <div><dt className="text-xs text-zinc-500">{t("cert.issued")}</dt><dd className="font-semibold">{issued.toLocaleDateString(lang === "ms" ? "ms-MY" : "en-MY", { day: "numeric", month: "long", year: "numeric" })}</dd></div>
             </dl>
           </header>
@@ -112,7 +113,7 @@ export default async function CertificatePage({ params }: PageProps<"/concepts/[
 
           {impact.unitsPerYear > 0 && (
             <section className="rounded-xl border border-zinc-200 p-4">
-              <p className="text-xs font-bold uppercase tracking-wider text-zinc-500">🌍 {t("impact.title")}</p>
+              <p className="text-xs font-bold uppercase tracking-wider text-zinc-500">{t("impact.title")}</p>
               <dl className="mt-2 grid grid-cols-3 gap-3">
                 <div><dt className="text-[11px] text-zinc-500">{energy ? t("impact.energy") : t("impact.waste")}</dt><dd className="text-xl font-black text-emerald-800">{formatAmount(impact.amount)} {impact.factor.measure}</dd></div>
                 <div><dt className="text-[11px] text-zinc-500">{t("impact.co2")}</dt><dd className="text-xl font-black text-emerald-800">{formatAmount(impact.co2Kg)} kg</dd></div>

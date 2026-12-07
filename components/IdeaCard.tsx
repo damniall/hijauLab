@@ -1,5 +1,8 @@
 "use client";
 
+import { Shuffle } from "lucide-react";
+import { StreamIcon } from "./StreamIcon";
+
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { moveIdea, setIdeaStatus, updateIdea } from "@/lib/actions/ideas";
@@ -19,7 +22,7 @@ const SCAMPER_LABEL: Record<ScamperTechnique, string> = {
 
 type Props = {
   idea: Idea;
-  streamIcon?: string;
+  streamSlug?: string;
   /** Show rank controls (shortlist section). */
   rankable?: { isFirst: boolean; isLast: boolean; position: number };
   /** Called with the new idea when a SCAMPER remix succeeds. */
@@ -28,7 +31,7 @@ type Props = {
   onStatus?: (idea: Idea) => void;
 };
 
-export function IdeaCard({ idea, streamIcon, rankable, onRemixed, onStatus }: Props) {
+export function IdeaCard({ idea, streamSlug, rankable, onRemixed, onStatus }: Props) {
   const { t } = useT();
   const [pending, start] = useTransition();
   const [editing, setEditing] = useState(false);
@@ -93,7 +96,7 @@ export function IdeaCard({ idea, streamIcon, rankable, onRemixed, onStatus }: Pr
           </span>
         )}
         <h3 className="flex-1 font-semibold leading-snug">
-          {streamIcon && <span aria-hidden="true">{streamIcon} </span>}
+          {streamSlug && <StreamIcon slug={streamSlug} className="mr-1.5 inline h-4 w-4 -translate-y-px text-brand" />}
           {idea.title}
         </h3>
         {idea.source !== "manual" && (
@@ -142,7 +145,7 @@ export function IdeaCard({ idea, streamIcon, rankable, onRemixed, onStatus }: Pr
         )}
         {onRemixed && idea.status !== "archived" && (
           <button type="button" aria-expanded={showRemix} onClick={() => setShowRemix((v) => !v)} className="btn-ghost px-3 py-1.5 text-xs">
-            🔀 {t("gen.remix")}
+            <Shuffle className="h-3.5 w-3.5" aria-hidden="true" /> {t("gen.remix")}
           </button>
         )}
       </div>

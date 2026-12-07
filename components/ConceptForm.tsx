@@ -112,7 +112,7 @@ export function ConceptForm({
           >
             <option value="">—</option>
             {streams.map((s) => (
-              <option key={s.id} value={s.id}>{s.icon} {lang === "ms" ? s.name_ms : s.name_en}</option>
+              <option key={s.id} value={s.id}>{lang === "ms" ? s.name_ms : s.name_en}</option>
             ))}
           </select>
         </div>
@@ -144,7 +144,7 @@ export function ConceptForm({
           <div className="flex flex-wrap items-center gap-2">
             <label className="btn-outline cursor-pointer has-focus-visible:ring-2 has-focus-visible:ring-brand/40">
               <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => onImage(e.target.files?.[0])} />
-              {busy === "upload" ? t("common.loading") : "📷 Upload"}
+              {busy === "upload" ? t("common.loading") : "Upload"}
             </label>
             {draft.image_url && (
               <button type="button" className="btn-ghost" onClick={() => set("image_url", null)}>Use placeholder</button>
@@ -154,7 +154,7 @@ export function ConceptForm({
         </div>
 
         <fieldset className="space-y-3 rounded-xl border border-line p-3">
-          <legend className="px-1 text-sm font-semibold text-brand">♻️ {t("concept.canvas")}</legend>
+          <legend className="px-1 text-sm font-semibold text-brand">{t("concept.canvas")}</legend>
           {canvasFields.map((f) => (
             <div key={f.key}>
               <label htmlFor={`cv-${f.key}`} className="label">{f.label}</label>
@@ -166,7 +166,7 @@ export function ConceptForm({
         {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
         <div className="flex flex-wrap gap-2">
           <button type="submit" disabled={busy !== null} className="btn-primary">
-            {busy === "publish" ? t("common.loading") : `🚀 ${t("concept.publish")}`}
+            {busy === "publish" ? t("common.loading") : t("concept.publish")}
           </button>
           <button type="button" disabled={busy !== null} onClick={() => submit(false)} className="btn-outline">
             {busy === "draft" ? t("common.loading") : t("concept.saveDraft")}
@@ -180,7 +180,7 @@ export function ConceptForm({
           showCanvas
           card={{
             ...draft,
-            streamIcon: stream?.icon,
+            streamSlug: stream?.slug,
             streamName: stream ? (lang === "ms" ? stream.name_ms : stream.name_en) : undefined,
           }}
         />

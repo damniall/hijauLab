@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Medal } from "lucide-react";
 import { ScrambleNumber } from "@/components/landing/Motion";
 import { requireProfile } from "@/lib/server/auth";
 import { getLeaderboard, type LeaderRow } from "@/lib/server/gamification";
@@ -7,7 +8,7 @@ import { getT } from "@/lib/i18n/server";
 
 export const metadata: Metadata = { title: "Leaderboard" };
 
-const MEDALS = ["🥇", "🥈", "🥉"];
+const MEDAL_COLOURS = ["text-yellow-300", "text-zinc-300", "text-amber-600"];
 
 function Board({ title, rows, me, unit, empty }: { title: string; rows: LeaderRow[]; me: string; unit: string; empty: string }) {
   return (
@@ -25,7 +26,7 @@ function Board({ title, rows, me, unit, empty }: { title: string; rows: LeaderRo
                 className={`flex items-center gap-3 rounded-xl px-3 py-2 ${mine ? "border border-brand/60 bg-brand-light" : i < 3 ? "bg-surface-2" : ""}`}
               >
                 <span className="w-7 text-center text-lg font-black text-muted" aria-label={`Rank ${i + 1}`}>
-                  {MEDALS[i] ?? i + 1}
+                  {i < 3 ? <Medal className={`mx-auto h-5 w-5 ${MEDAL_COLOURS[i]}`} aria-hidden="true" /> : i + 1}
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-semibold">{r.name}</span>
@@ -55,7 +56,7 @@ export default async function LeaderboardPage() {
     <div className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-black tracking-tight sm:text-4xl">🏆 {t("lb.title")}</h1>
+          <h1 className="text-3xl font-black tracking-tight sm:text-4xl">{t("lb.title")}</h1>
           <p className="mt-1 text-sm text-muted">{t("lb.weekNote")}</p>
         </div>
         <div className="card flex items-center gap-4 py-3">
@@ -78,7 +79,7 @@ export default async function LeaderboardPage() {
       </div>
 
       <section className="space-y-3" aria-labelledby="top-ideas">
-        <h2 id="top-ideas" className="text-2xl font-black tracking-tight">🔥 {t("lb.ideas")}</h2>
+        <h2 id="top-ideas" className="text-2xl font-black tracking-tight">{t("lb.ideas")}</h2>
         {ideas.length === 0 ? (
           <p className="card text-sm text-muted">{t("lb.empty")}</p>
         ) : (
