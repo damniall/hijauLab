@@ -5,14 +5,16 @@ import nextTs from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
-  // Override default ignores of eslint-config-next.
-  globalIgnores([
-    // Default ignores of eslint-config-next:
-    ".next/**",
-    "out/**",
-    "build/**",
-    "next-env.d.ts",
-  ]),
+  {
+    rules: {
+      // Uploaded images are already compressed client-side; we skip next/image
+      // optimisation to stay well inside Vercel Hobby limits.
+      "@next/next/no-img-element": "off",
+      "@typescript-eslint/no-explicit-any": "error",
+      "no-console": ["warn", { allow: ["error"] }],
+    },
+  },
+  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts"]),
 ]);
 
 export default eslintConfig;
