@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ScrambleNumber } from "@/components/landing/Motion";
 import { requireProfile } from "@/lib/server/auth";
 import { getT } from "@/lib/i18n/server";
 import type { Concept } from "@/lib/types";
@@ -33,15 +34,15 @@ export default async function DashboardPage() {
     <div className="space-y-6">
       <header>
         <p className="text-sm text-muted">Hi {profile.name ?? "there"} 👋</p>
-        <h1 className="text-2xl font-bold">{t("home.title")}</h1>
+        <h1 className="text-3xl font-black tracking-tight sm:text-4xl">{t("home.title")}</h1>
       </header>
 
       <div className="grid gap-3 sm:grid-cols-2">
-        <Link href="/generate" className="card flex items-center gap-3 border-brand bg-brand text-white hover:bg-brand-dark">
+        <Link href="/generate" className="card flex items-center gap-3 border-brand bg-brand text-on-brand hover:bg-brand-dark">
           <span className="text-3xl" aria-hidden="true">✨</span>
           <span>
             <span className="block font-bold">{t("home.startGenerate")}</span>
-            <span className="block text-sm text-white/90">{t("landing.step1d")}</span>
+            <span className="block text-sm text-on-brand/80">{t("landing.step1d")}</span>
           </span>
         </Link>
         <Link href="/validate" className="card flex items-center gap-3 hover:border-brand">
@@ -57,7 +58,7 @@ export default async function DashboardPage() {
         {tiles.map((tile) => (
           <Link key={tile.label} href={tile.href} className="card hover:border-brand">
             <p className="text-xs text-muted">{tile.label}</p>
-            <p className="text-2xl font-extrabold">{tile.value}</p>
+            <p className="text-4xl font-black tracking-tighter"><ScrambleNumber value={tile.value} /></p>
           </Link>
         ))}
       </section>
@@ -81,12 +82,12 @@ export default async function DashboardPage() {
                   <Link href={`/concepts/${c.id}`} className="card block space-y-2 hover:border-brand">
                     <div className="flex items-start justify-between gap-2">
                       <h3 className="font-semibold">{c.title}</h3>
-                      <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${c.hidden ? "bg-red-100 text-red-800" : c.published ? "bg-brand-light text-brand-dark" : "bg-gray-100 text-muted"}`}>
+                      <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${c.hidden ? "bg-red-500/15 text-red-300" : c.published ? "bg-brand-light text-brand-dark" : "bg-surface-2 text-muted"}`}>
                         {c.hidden ? t("concept.hidden") : c.published ? t("concept.published") : t("concept.draft")}
                       </span>
                     </div>
                     <div className="flex items-center gap-2 text-xs text-muted">
-                      <span className="h-2 flex-1 rounded bg-gray-100">
+                      <span className="h-2 flex-1 rounded bg-surface-2">
                         <span className="block h-2 rounded bg-brand" style={{ width: `${pct}%` }} />
                       </span>
                       <span>{pct}% · {total} votes</span>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AdminButton, StreamForm } from "./AdminControls";
+import { ScrambleNumber } from "@/components/landing/Motion";
 import { requireAdmin } from "@/lib/server/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getT } from "@/lib/i18n/server";
@@ -35,7 +36,7 @@ export default async function AdminPage() {
 
   return (
     <div className="space-y-8">
-      <h1 className="text-2xl font-bold">🛡️ {t("admin.title")}</h1>
+      <h1 className="text-3xl font-black tracking-tight sm:text-4xl">🛡️ {t("admin.title")}</h1>
 
       <section aria-labelledby="stats" className="space-y-2">
         <h2 id="stats" className="text-lg font-bold">{t("admin.stats")}</h2>
@@ -43,7 +44,7 @@ export default async function AdminPage() {
           {stats.map((s) => (
             <div key={s.label} className="card">
               <p className="text-xs text-muted">{s.label}</p>
-              <p className="text-2xl font-extrabold">{s.value}</p>
+              <p className="text-4xl font-black tracking-tighter"><ScrambleNumber value={s.value} /></p>
             </div>
           ))}
         </div>
@@ -51,12 +52,12 @@ export default async function AdminPage() {
 
       <section aria-labelledby="mod" className="space-y-2">
         <h2 id="mod" className="text-lg font-bold">{t("admin.moderation")}: concept cards</h2>
-        <ul className="divide-y divide-gray-100 rounded-2xl border border-gray-200 bg-white">
+        <ul className="divide-y divide-line rounded-2xl border border-line bg-surface">
           {((conceptRows.data ?? []) as Concept[]).map((c) => (
             <li key={c.id} className="flex flex-wrap items-center gap-2 p-3 text-sm">
               <Link href={`/validate/${c.id}`} className="min-w-0 flex-1 basis-48 break-words font-medium hover:text-brand">
-                {c.hidden && <span className="mr-1 rounded bg-red-100 px-1.5 text-xs text-red-800">hidden</span>}
-                {c.featured && <span className="mr-1 rounded bg-amber-100 px-1.5 text-xs text-amber-900">featured</span>}
+                {c.hidden && <span className="mr-1 rounded bg-red-500/15 px-1.5 text-xs text-red-300">hidden</span>}
+                {c.featured && <span className="mr-1 rounded bg-amber-400/15 px-1.5 text-xs text-amber-200">featured</span>}
                 {c.title}
               </Link>
               <AdminButton kind="concept" id={c.id} flag="featured" value={!c.featured} label={c.featured ? t("admin.unfeature") : t("admin.feature")} />
@@ -68,7 +69,7 @@ export default async function AdminPage() {
 
       <section aria-labelledby="comments" className="space-y-2">
         <h2 id="comments" className="text-lg font-bold">{t("admin.moderation")}: comments</h2>
-        <ul className="divide-y divide-gray-100 rounded-2xl border border-gray-200 bg-white">
+        <ul className="divide-y divide-line rounded-2xl border border-line bg-surface">
           {((commentRows.data ?? []) as Comment[]).length === 0 && <li className="p-3 text-sm text-muted">No comments.</li>}
           {((commentRows.data ?? []) as Comment[]).map((c) => (
             <li key={c.id} className="flex flex-wrap items-center gap-2 p-3 text-sm">
@@ -81,7 +82,7 @@ export default async function AdminPage() {
 
       <section aria-labelledby="streams" className="space-y-2">
         <h2 id="streams" className="text-lg font-bold">{t("admin.streams")}</h2>
-        <ul className="divide-y divide-gray-100 rounded-2xl border border-gray-200 bg-white">
+        <ul className="divide-y divide-line rounded-2xl border border-line bg-surface">
           {((streamRows.data ?? []) as (WasteStream & { active: boolean })[]).map((s) => (
             <li key={s.id} className="flex flex-wrap items-center gap-2 p-3 text-sm">
               <span aria-hidden="true">{s.icon}</span>

@@ -16,7 +16,7 @@ export default async function OnboardingPage() {
   return (
     <div className="mx-auto max-w-xl">
       <div className="card p-6">
-        <h1 className="mb-1 text-2xl font-bold">{t("onb.title")}</h1>
+        <h1 className="mb-1 text-3xl font-black tracking-tight sm:text-4xl">{t("onb.title")}</h1>
         <p className="mb-5 text-sm text-muted">{t("tagline")}</p>
         <ProfileForm profile={profile} from="onboarding" />
       </div>

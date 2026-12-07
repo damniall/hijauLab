@@ -30,13 +30,13 @@ export function Comments({ conceptId, comments, canPost }: { conceptId: string; 
         >
           <label htmlFor="comment" className="sr-only">Add a comment</label>
           <textarea id="comment" rows={2} maxLength={500} required value={body} onChange={(e) => setBody(e.target.value)} placeholder="Constructive feedback helps the founder…" className="input" />
-          {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+          {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
           <button type="submit" disabled={pending || !body.trim()} className="btn-primary px-3 py-1.5 text-xs">Post</button>
         </form>
       )}
       <ul className="space-y-2">
         {comments.map((c) => (
-          <li key={c.id} className="rounded-lg bg-gray-50 p-2 text-sm">
+          <li key={c.id} className="rounded-lg bg-surface-2 p-2 text-sm">
             <p>{c.body}</p>
             <p className="text-[11px] text-muted">{new Date(c.created_at).toLocaleDateString("en-MY")}</p>
           </li>

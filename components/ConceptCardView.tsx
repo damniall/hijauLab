@@ -29,8 +29,8 @@ export function ConceptCardView({ card, showCanvas = false }: { card: CardData; 
       ]
     : [];
   return (
-    <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-md">
-      <div className="relative aspect-[16/9] w-full bg-gradient-to-br from-brand to-emerald-400">
+    <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-md">
+      <div className="relative aspect-[16/9] w-full bg-gradient-to-br from-emerald-900 via-emerald-700 to-emerald-500">
         {card.image_url ? (
           <img src={card.image_url} alt="" className="h-full w-full object-cover" draggable={false} />
         ) : (
@@ -39,11 +39,11 @@ export function ConceptCardView({ card, showCanvas = false }: { card: CardData; 
           </div>
         )}
         {card.streamName && (
-          <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-0.5 text-xs font-semibold text-brand-dark">
+          <span className="absolute left-3 top-3 rounded-full bg-canvas/80 px-2.5 py-0.5 text-xs font-semibold text-brand-dark">
             {card.streamIcon} {card.streamName}
           </span>
         )}
-        <span className="absolute bottom-3 right-3 rounded-full bg-white px-3 py-1 text-sm font-bold text-brand-dark shadow">
+        <span className="absolute bottom-3 right-3 rounded-full bg-surface px-3 py-1 text-sm font-bold text-brand-dark shadow">
           {formatRM(card.price_min)}
           {card.price_max > card.price_min ? ` to ${formatRM(card.price_max)}` : ""}
         </span>
@@ -73,7 +73,7 @@ export function ConceptCardView({ card, showCanvas = false }: { card: CardData; 
             <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted">Circular canvas</p>
             <dl className="grid grid-cols-2 gap-2 text-xs">
               {canvasRows.filter(([, v]) => v).map(([k, v]) => (
-                <div key={k} className="rounded-lg border border-gray-200 p-2">
+                <div key={k} className="rounded-lg border border-line p-2">
                   <dt className="font-semibold text-brand">{k}</dt>
                   <dd className="text-ink">{v}</dd>
                 </div>

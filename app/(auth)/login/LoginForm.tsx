@@ -78,9 +78,9 @@ export function LoginForm({ next, authError }: { next: string; authError: boolea
         </button>
 
         <div className="flex items-center gap-3 text-xs text-muted">
-          <span className="h-px flex-1 bg-gray-200" />
+          <span className="h-px flex-1 bg-track" />
           {t("auth.or")}
-          <span className="h-px flex-1 bg-gray-200" />
+          <span className="h-px flex-1 bg-track" />
         </div>
 
         <form onSubmit={onSubmit} className="space-y-3">
@@ -101,7 +101,7 @@ export function LoginForm({ next, authError }: { next: string; authError: boolea
               onChange={(e) => setPassword(e.target.value)}
             />
           </div>
-          {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+          {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
           {info && <p role="status" className="rounded-lg bg-brand-light p-2 text-sm text-brand-dark">{info}</p>}
           <button type="submit" disabled={busy} className="btn-primary w-full">
             {busy ? t("common.loading") : mode === "login" ? t("auth.login") : t("auth.signup")}

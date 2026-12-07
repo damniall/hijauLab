@@ -36,7 +36,7 @@ export default async function ResourcesPage() {
   const { t } = await getT();
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">📚 {t("nav.resources")}</h1>
+      <h1 className="text-3xl font-black tracking-tight sm:text-4xl">📚 {t("nav.resources")}</h1>
       {GROUPS.map((g) => (
         <section key={g.title} className="space-y-2">
           <h2 className="text-lg font-bold text-brand">{g.title}</h2>

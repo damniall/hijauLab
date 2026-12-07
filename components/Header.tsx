@@ -37,7 +37,7 @@ export function Header({ profile, lang, t }: { profile: Profile | null; lang: La
             <input type="hidden" name="lang" value={lang === "en" ? "ms" : "en"} />
             <button
               type="submit"
-              className="rounded-md border border-gray-300 px-2 py-1 text-xs font-semibold text-muted hover:border-brand hover:text-brand group-data-dark:border-white/20 group-data-dark:text-white/70 group-data-dark:hover:border-emerald-400 group-data-dark:hover:text-emerald-300"
+              className="rounded-md border border-line-strong px-2 py-1 text-xs font-semibold text-muted hover:border-brand hover:text-brand group-data-dark:border-white/20 group-data-dark:text-white/70 group-data-dark:hover:border-emerald-400 group-data-dark:hover:text-emerald-300"
               aria-label={lang === "en" ? "Tukar ke Bahasa Melayu" : "Switch to English"}
             >
               {t["lang.switch"]}

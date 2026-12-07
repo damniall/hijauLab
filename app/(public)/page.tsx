@@ -31,7 +31,7 @@ const SAMPLE_IDEAS = [
 function Phone({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return (
     <div className={`relative w-[min(17rem,72vw)] rounded-[2.8rem] border border-white/15 bg-gradient-to-b from-zinc-700 to-zinc-900 p-[7px] shadow-[0_40px_120px_-20px_rgba(0,0,0,0.9)] ${className}`}>
-      <div className="relative overflow-hidden rounded-[2.35rem] bg-[#f7faf8] text-ink">
+      <div className="relative overflow-hidden rounded-[2.35rem] bg-canvas text-ink">
         <div className="absolute left-1/2 top-2 z-10 h-5 w-20 -translate-x-1/2 rounded-full bg-black" aria-hidden="true" />
         <div className="flex items-center justify-between px-5 pb-1 pt-2.5 text-[10px] font-semibold text-ink">
           <span>9:41</span>

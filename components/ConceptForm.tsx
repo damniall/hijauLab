@@ -153,7 +153,7 @@ export function ConceptForm({
           </div>
         </div>
 
-        <fieldset className="space-y-3 rounded-xl border border-gray-200 p-3">
+        <fieldset className="space-y-3 rounded-xl border border-line p-3">
           <legend className="px-1 text-sm font-semibold text-brand">♻️ {t("concept.canvas")}</legend>
           {canvasFields.map((f) => (
             <div key={f.key}>
@@ -163,7 +163,7 @@ export function ConceptForm({
           ))}
         </fieldset>
 
-        {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+        {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
         <div className="flex flex-wrap gap-2">
           <button type="submit" disabled={busy !== null} className="btn-primary">
             {busy === "publish" ? t("common.loading") : `🚀 ${t("concept.publish")}`}

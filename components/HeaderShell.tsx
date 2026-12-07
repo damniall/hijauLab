@@ -3,14 +3,14 @@
 import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
 
-/** Header wrapper: dark and see-through on the landing page, light everywhere else. */
+/** Header wrapper: fully opaque on the landing page, slightly see-through elsewhere. */
 export function HeaderShell({ children }: { children: ReactNode }) {
-  const dark = usePathname() === "/";
+  const landing = usePathname() === "/";
   return (
     <header
-      data-dark={dark ? "" : undefined}
-      className={`group sticky top-0 z-30 border-b pt-[env(safe-area-inset-top)] backdrop-blur ${
-        dark ? "border-white/10 bg-[#050806]/95" : "border-gray-200 bg-white/95"
+      data-dark=""
+      className={`group sticky top-0 z-30 border-b border-white/10 pt-[env(safe-area-inset-top)] backdrop-blur ${
+        landing ? "bg-canvas/95" : "bg-canvas/80"
       }`}
     >
       {children}

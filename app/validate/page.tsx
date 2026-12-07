@@ -33,7 +33,7 @@ export default async function ValidatePage() {
   return (
     <div className="space-y-4">
       <header className="text-center">
-        <h1 className="text-2xl font-bold">👆 {t("val.title")}</h1>
+        <h1 className="text-3xl font-black tracking-tight sm:text-4xl">👆 {t("val.title")}</h1>
         <p className="text-sm text-muted">{t("val.sub")}</p>
       </header>
       <SwipeDeck cards={cards} userEmail={user.email ?? ""} />

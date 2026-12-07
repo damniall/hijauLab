@@ -1,13 +1,19 @@
 "use client";
 
-import { Bar, BarChart, CartesianGrid, ReferenceArea, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, ReferenceArea, Tooltip, XAxis, YAxis } from "recharts";
 import type { ConceptStats } from "@/lib/types";
 import { FREQUENCIES } from "@/lib/config";
 import { useT } from "./LangProvider";
 
-const BRAND = "#1f6f4a";
-const GRID = "#e5e7eb";
-const AXIS = "#55635c";
+const BRAND = "#34d399";
+const GRID = "#1f2e26";
+const AXIS = "#94a89c";
+const CURSOR = { fill: "rgba(255,255,255,0.04)" };
+const TOOLTIP = {
+  contentStyle: { background: "#0d1511", border: "1px solid #2d4136", borderRadius: 12, color: "#e7f0ea" },
+  itemStyle: { color: "#e7f0ea" },
+  labelStyle: { color: "#94a89c" },
+};
 
 /** Group prices into ~6 even RM buckets for the histogram. */
 function priceBuckets(prices: number[]) {
@@ -35,11 +41,11 @@ function TableToggle({ caption, head, rows }: { caption: string; head: [string, 
       <table className="mt-1 w-full text-left">
         <caption className="sr-only">{caption}</caption>
         <thead>
-          <tr className="border-b border-gray-200"><th className="py-1">{head[0]}</th><th className="py-1">{head[1]}</th></tr>
+          <tr className="border-b border-line"><th className="py-1">{head[0]}</th><th className="py-1">{head[1]}</th></tr>
         </thead>
         <tbody>
           {rows.map(([a, b]) => (
-            <tr key={a} className="border-b border-gray-100"><td className="py-1">{a}</td><td className="py-1">{b}</td></tr>
+            <tr key={a} className="border-b border-line"><td className="py-1">{a}</td><td className="py-1">{b}</td></tr>
           ))}
         </tbody>
       </table>
@@ -63,11 +69,11 @@ export function InsightCharts({ stats, priceMin, priceMax }: { stats: ConceptSta
         <h2 id="split-title" className="mb-2 font-semibold">{t("val.yes")} vs {t("val.no")}</h2>
         <div className="flex h-6 w-full gap-0.5 overflow-hidden rounded" role="img" aria-label={`${stats.yes_votes} would buy, ${no} not for me`}>
           {stats.yes_votes > 0 && <div className="rounded-l bg-brand" style={{ width: `${yesPct}%` }} />}
-          {no > 0 && <div className="rounded-r bg-gray-300" style={{ width: `${100 - yesPct}%` }} />}
+          {no > 0 && <div className="rounded-r bg-track" style={{ width: `${100 - yesPct}%` }} />}
         </div>
         <div className="mt-1 flex justify-between text-xs text-ink">
           <span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-brand" />{t("val.yes")}: {stats.yes_votes}</span>
-          <span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-gray-300" />{t("val.no")}: {no}</span>
+          <span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-track" />{t("val.no")}: {no}</span>
         </div>
       </section>
 
@@ -79,18 +85,16 @@ export function InsightCharts({ stats, priceMin, priceMax }: { stats: ConceptSta
         ) : (
           <>
             <div className="h-56">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={buckets} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
+                <BarChart responsive style={{ width: "100%", height: "100%" }} data={buckets} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
                   <CartesianGrid vertical={false} stroke={GRID} />
                   {planned.length > 0 && (
                     <ReferenceArea x1={planned[0].label} x2={planned[planned.length - 1].label} fill={BRAND} fillOpacity={0.08} />
                   )}
                   <XAxis dataKey="label" tick={{ fontSize: 10, fill: AXIS }} tickLine={false} axisLine={{ stroke: GRID }} interval={0} />
                   <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: AXIS }} tickLine={false} axisLine={false} />
-                  <Tooltip cursor={{ fill: "#f3f4f6" }} formatter={(v) => [v, "People"]} />
+                  <Tooltip {...TOOLTIP} cursor={CURSOR} formatter={(v) => [v, "People"]} />
                   <Bar dataKey="people" fill={BRAND} radius={[4, 4, 0, 0]} maxBarSize={36} />
                 </BarChart>
-              </ResponsiveContainer>
             </div>
             <TableToggle caption={t("dash.priceChart")} head={["Price", "People"]} rows={buckets.map((b) => [b.label, b.people])} />
           </>
@@ -104,18 +108,17 @@ export function InsightCharts({ stats, priceMin, priceMax }: { stats: ConceptSta
         ) : (
           <>
             <div className="h-56">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={states} layout="vertical" margin={{ top: 0, right: 16, left: 8, bottom: 0 }}>
+                <BarChart responsive style={{ width: "100%", height: "100%" }} data={states} layout="vertical" margin={{ top: 0, right: 16, left: 8, bottom: 0 }}>
                   <CartesianGrid horizontal={false} stroke={GRID} />
                   <XAxis type="number" allowDecimals={false} tick={{ fontSize: 11, fill: AXIS }} tickLine={false} axisLine={false} />
                   <YAxis type="category" dataKey="state" width={96} tick={{ fontSize: 11, fill: AXIS }} tickLine={false} axisLine={false} />
                   <Tooltip
-                    cursor={{ fill: "#f3f4f6" }}
+                    {...TOOLTIP}
+                    cursor={CURSOR}
                     formatter={(v, _n, item) => [`${v} votes (${(item.payload as { pct: number }).pct}% would buy)`, ""]}
                   />
                   <Bar dataKey="votes" fill={BRAND} radius={[0, 4, 4, 0]} maxBarSize={18} />
                 </BarChart>
-              </ResponsiveContainer>
             </div>
             <TableToggle caption={t("dash.stateChart")} head={["State", "Votes (% would buy)"]} rows={states.map((s) => [s.state, `${s.votes} (${s.pct}%)`])} />
           </>
@@ -131,7 +134,7 @@ export function InsightCharts({ stats, priceMin, priceMax }: { stats: ConceptSta
             return (
               <li key={f} className="grid grid-cols-[72px_1fr_48px] items-center gap-2 text-sm">
                 <span>{t(`val.freq.${f}`)}</span>
-                <span className="h-3 rounded bg-gray-100">
+                <span className="h-3 rounded bg-surface-2">
                   <span className="block h-3 rounded bg-brand" style={{ width: `${pct}%` }} />
                 </span>
                 <span className="text-right text-xs text-muted">{n} ({pct}%)</span>
@@ -148,7 +151,7 @@ export function InsightCharts({ stats, priceMin, priceMax }: { stats: ConceptSta
         ) : (
           <ul className="max-h-56 space-y-1.5 overflow-y-auto text-sm">
             {stats.reasons.slice(0, 20).map((r, i) => (
-              <li key={i} className="rounded-lg bg-gray-50 px-2 py-1">“{r}”</li>
+              <li key={i} className="rounded-lg bg-surface-2 px-2 py-1">“{r}”</li>
             ))}
           </ul>
         )}

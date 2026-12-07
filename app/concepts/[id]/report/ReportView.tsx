@@ -6,9 +6,9 @@ import { format } from "@/lib/i18n/dictionaries";
 import type { Report, Verdict } from "@/lib/types";
 
 const VERDICT_STYLE: Record<Verdict, { cls: string; icon: string }> = {
-  go: { cls: "bg-brand text-white", icon: "✅" },
-  pivot: { cls: "bg-amber-100 text-amber-900 border border-amber-400", icon: "🔄" },
-  stop: { cls: "bg-red-100 text-red-900 border border-red-400", icon: "⛔" },
+  go: { cls: "bg-brand text-on-brand", icon: "✅" },
+  pivot: { cls: "bg-amber-400/15 text-amber-200 border border-amber-400", icon: "🔄" },
+  stop: { cls: "bg-red-500/15 text-red-300 border border-red-400", icon: "⛔" },
 };
 
 export function ReportView({ conceptId, initial, votes, minVotes }: { conceptId: string; initial: Report | null; votes: number; minVotes: number }) {
@@ -54,9 +54,9 @@ export function ReportView({ conceptId, initial, votes, minVotes }: { conceptId:
           </div>
 
           <dl className="grid grid-cols-3 gap-2 text-center">
-            <div className="rounded-lg bg-gray-50 p-2"><dt className="text-xs text-muted">{t("dash.demand")}</dt><dd className="text-lg font-bold">{Number(report.demand_score).toFixed(0)}%</dd></div>
-            <div className="rounded-lg bg-gray-50 p-2"><dt className="text-xs text-muted">{t("dash.votes")}</dt><dd className="text-lg font-bold">{report.vote_count}</dd></div>
-            <div className="rounded-lg bg-gray-50 p-2"><dt className="text-xs text-muted">{t("dash.median")}</dt><dd className="text-lg font-bold">{report.median_price === null ? "–" : `RM${Number(report.median_price).toFixed(2)}`}</dd></div>
+            <div className="rounded-lg bg-surface-2 p-2"><dt className="text-xs text-muted">{t("dash.demand")}</dt><dd className="text-lg font-bold">{Number(report.demand_score).toFixed(0)}%</dd></div>
+            <div className="rounded-lg bg-surface-2 p-2"><dt className="text-xs text-muted">{t("dash.votes")}</dt><dd className="text-lg font-bold">{report.vote_count}</dd></div>
+            <div className="rounded-lg bg-surface-2 p-2"><dt className="text-xs text-muted">{t("dash.median")}</dt><dd className="text-lg font-bold">{report.median_price === null ? "–" : `RM${Number(report.median_price).toFixed(2)}`}</dd></div>
           </dl>
 
           <p className="text-sm leading-relaxed">{report.summary}</p>
@@ -87,7 +87,7 @@ export function ReportView({ conceptId, initial, votes, minVotes }: { conceptId:
           {loading ? t("report.generating") : report ? t("report.regenerate") : `✨ ${t("report.generate")}`}
         </button>
       )}
-      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+      {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
     </div>
   );
 }

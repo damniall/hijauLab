@@ -16,7 +16,7 @@ function Stat({ label, value, sub }: { label: string; value: string; sub?: strin
   return (
     <div className="card">
       <p className="text-xs font-medium text-muted">{label}</p>
-      <p className="text-2xl font-extrabold text-ink">{value}</p>
+      <p className="text-3xl font-black tracking-tighter text-ink">{value}</p>
       {sub && <p className="text-xs text-muted">{sub}</p>}
     </div>
   );
@@ -43,8 +43,8 @@ export default async function ConceptDashboardPage({ params }: PageProps<"/conce
       <header className="space-y-2">
         <Link href="/dashboard" className="text-sm text-muted hover:text-brand">← {t("common.back")}</Link>
         <div className="flex flex-wrap items-center gap-2">
-          <h1 className="text-2xl font-bold">{concept.title}</h1>
-          <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${concept.hidden ? "bg-red-100 text-red-800" : concept.published ? "bg-brand-light text-brand-dark" : "bg-gray-100 text-muted"}`}>
+          <h1 className="text-3xl font-black tracking-tight sm:text-4xl">{concept.title}</h1>
+          <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${concept.hidden ? "bg-red-500/15 text-red-300" : concept.published ? "bg-brand-light text-brand-dark" : "bg-surface-2 text-muted"}`}>
             {concept.hidden ? t("concept.hidden") : concept.published ? t("concept.published") : t("concept.draft")}
           </span>
         </div>
@@ -65,7 +65,7 @@ export default async function ConceptDashboardPage({ params }: PageProps<"/conce
             {unlocked ? "Enough votes collected. Get a go, pivot or stop recommendation." : format(t("dash.locked"), { n: MIN_VOTES, v: stats.total_votes })}
           </p>
           {!unlocked && (
-            <div className="mt-2 h-2 w-full max-w-56 rounded bg-gray-200" role="progressbar" aria-valuemin={0} aria-valuemax={MIN_VOTES} aria-valuenow={stats.total_votes} aria-label="Votes collected">
+            <div className="mt-2 h-2 w-full max-w-56 rounded bg-track" role="progressbar" aria-valuemin={0} aria-valuemax={MIN_VOTES} aria-valuenow={stats.total_votes} aria-label="Votes collected">
               <div className="h-2 rounded bg-brand" style={{ width: `${Math.min(100, (100 * stats.total_votes) / MIN_VOTES)}%` }} />
             </div>
           )}

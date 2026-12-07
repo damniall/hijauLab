@@ -88,7 +88,7 @@ export function IdeaCard({ idea, streamIcon, rankable, onRemixed, onStatus }: Pr
     <article className={`card space-y-2 ${idea.status === "archived" ? "opacity-70" : ""}`}>
       <div className="flex items-start gap-2">
         {rankable && (
-          <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand text-xs font-bold text-white">
+          <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand text-xs font-bold text-on-brand">
             {rankable.position}
           </span>
         )}
@@ -109,7 +109,7 @@ export function IdeaCard({ idea, streamIcon, rankable, onRemixed, onStatus }: Pr
         {idea.impact && <div><dt className="inline font-semibold text-ink">Impact: </dt><dd className="inline">{idea.impact}</dd></div>}
       </dl>
 
-      {error && <p role="alert" className="text-xs text-red-700">{error}</p>}
+      {error && <p role="alert" className="text-xs text-red-400">{error}</p>}
 
       <div className="flex flex-wrap gap-2 pt-1">
         {idea.status === "shortlisted" ? (
@@ -155,7 +155,7 @@ export function IdeaCard({ idea, streamIcon, rankable, onRemixed, onStatus }: Pr
               type="button"
               disabled={remixing !== null}
               onClick={() => remix(tech)}
-              className="rounded-full border border-brand bg-white px-2.5 py-1 text-xs font-medium text-brand hover:bg-brand hover:text-white disabled:opacity-60"
+              className="rounded-full border border-brand bg-surface px-2.5 py-1 text-xs font-medium text-brand hover:bg-brand hover:text-on-brand disabled:opacity-60"
             >
               {remixing === tech ? t("gen.remixing") : SCAMPER_LABEL[tech]}
             </button>
@@ -217,7 +217,7 @@ export function IdeaEditor({
           </div>
         );
       })}
-      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+      {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
       <div className="flex gap-2">
         <button type="submit" disabled={pending} className="btn-primary">{pending ? t("common.loading") : t("ideas.save")}</button>
         {onCancel && <button type="button" onClick={onCancel} className="btn-ghost">{t("ideas.cancel")}</button>}

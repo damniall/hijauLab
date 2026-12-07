@@ -20,7 +20,7 @@ export default async function EditConceptPage({ params }: PageProps<"/concepts/[
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold">{t("concept.edit")}</h1>
+      <h1 className="text-3xl font-black tracking-tight sm:text-4xl">{t("concept.edit")}</h1>
       <ConceptForm
         conceptId={c.id}
         streams={(streams ?? []) as WasteStream[]}

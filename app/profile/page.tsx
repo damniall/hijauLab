@@ -33,7 +33,7 @@ export default async function ProfilePage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">👤 {t("profile.title")}</h1>
+      <h1 className="text-3xl font-black tracking-tight sm:text-4xl">👤 {t("profile.title")}</h1>
 
       <section className="grid gap-3 sm:grid-cols-[200px_1fr]">
         <div className="card text-center">
@@ -46,7 +46,7 @@ export default async function ProfilePage() {
             {BADGES.map((b) => {
               const earned = profile.points >= b.min;
               return (
-                <li key={b.name} className={`rounded-xl border px-3 py-2 text-center text-xs ${earned ? "border-brand bg-brand-light" : "border-dashed border-gray-300 opacity-60"}`}>
+                <li key={b.name} className={`rounded-xl border px-3 py-2 text-center text-xs ${earned ? "border-brand bg-brand-light" : "border-dashed border-line-strong opacity-60"}`}>
                   <span className="block text-2xl" aria-hidden="true">{b.icon}</span>
                   {b.name}
                   <span className="sr-only">{earned ? " (earned)" : ` (locked, needs ${b.min} points)`}</span>
@@ -68,11 +68,11 @@ export default async function ProfilePage() {
         {history.length === 0 ? (
           <p className="text-sm text-muted">No votes yet. <Link href="/validate" className="text-brand underline">{t("home.goValidate")}</Link></p>
         ) : (
-          <ul className="divide-y divide-gray-100 text-sm">
+          <ul className="divide-y divide-line text-sm">
             {history.map((v) => (
               <li key={v.id} className="flex items-center justify-between gap-2 py-2">
                 <Link href={`/validate/${v.concept_id}`} className="hover:text-brand">{v.concepts?.title ?? "Concept"}</Link>
-                <span className={v.would_buy ? "text-brand" : "text-red-700"}>{v.would_buy ? `✓ ${t("val.yes")}` : `✕ ${t("val.no")}`}</span>
+                <span className={v.would_buy ? "text-brand" : "text-red-400"}>{v.would_buy ? `✓ ${t("val.yes")}` : `✕ ${t("val.no")}`}</span>
               </li>
             ))}
           </ul>

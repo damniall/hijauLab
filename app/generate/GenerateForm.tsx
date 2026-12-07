@@ -65,7 +65,7 @@ export function GenerateForm({
             {streams.map((s) => (
               <label
                 key={s.id}
-                className="flex cursor-pointer items-center gap-2 rounded-xl border border-gray-300 p-3 text-sm has-checked:border-brand has-checked:bg-brand-light has-checked:font-semibold has-focus-visible:ring-2 has-focus-visible:ring-brand/40"
+                className="flex cursor-pointer items-center gap-2 rounded-xl border border-line-strong p-3 text-sm has-checked:border-brand has-checked:bg-brand-light has-checked:font-semibold has-focus-visible:ring-2 has-focus-visible:ring-brand/40"
               >
                 <input type="radio" name="stream" value={s.id} checked={streamId === s.id} onChange={() => setStreamId(s.id)} className="sr-only" />
                 <span aria-hidden="true" className="text-xl">{s.icon}</span>
@@ -105,7 +105,7 @@ export function GenerateForm({
         {loading && (
           <p role="status" className="animate-pulse text-sm text-brand">{t("gen.loading")}</p>
         )}
-        {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+        {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
       </form>
 
       {ideas.length > 0 && (

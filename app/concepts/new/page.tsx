@@ -41,7 +41,7 @@ export default async function NewConceptPage({ searchParams }: PageProps<"/conce
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold">🃏 {t("concept.new")}</h1>
+      <h1 className="text-3xl font-black tracking-tight sm:text-4xl">🃏 {t("concept.new")}</h1>
       <ConceptForm conceptId={null} initial={initial} streams={(streams ?? []) as WasteStream[]} userId={user.id} lang={lang} />
     </div>
   );

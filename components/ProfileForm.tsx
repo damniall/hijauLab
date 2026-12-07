@@ -27,7 +27,7 @@ export function ProfileForm({ profile, from }: { profile: Profile; from: "onboar
         <legend className="label">{t("onb.role")}</legend>
         <div className="grid gap-2 sm:grid-cols-3">
           {roles.map((r) => (
-            <label key={r.value} className="flex cursor-pointer items-start gap-3 rounded-xl border border-gray-300 p-3 has-checked:border-brand has-checked:bg-brand-light">
+            <label key={r.value} className="flex cursor-pointer items-start gap-3 rounded-xl border border-line-strong p-3 has-checked:border-brand has-checked:bg-brand-light">
               <input type="radio" name="role" value={r.value} required defaultChecked={(profile.role ?? "both") === r.value} className="mt-1 accent-brand" />
               <span>
                 <span className="block font-semibold"><span aria-hidden="true">{r.icon} </span>{r.label}</span>
@@ -52,7 +52,7 @@ export function ProfileForm({ profile, from }: { profile: Profile; from: "onboar
         <legend className="label">{t("onb.interests")}</legend>
         <div className="flex flex-wrap gap-2">
           {INTEREST_OPTIONS.map((i) => (
-            <label key={i} className="cursor-pointer rounded-full border border-gray-300 px-3 py-1 text-sm has-checked:border-brand has-checked:bg-brand has-checked:text-white has-focus-visible:ring-2 has-focus-visible:ring-brand/40">
+            <label key={i} className="cursor-pointer rounded-full border border-line-strong px-3 py-1 text-sm has-checked:border-brand has-checked:bg-brand has-checked:text-on-brand has-focus-visible:ring-2 has-focus-visible:ring-brand/40">
               <input type="checkbox" name="interests" value={i} defaultChecked={profile.interests?.includes(i)} className="sr-only" />
               {i}
             </label>
@@ -65,7 +65,7 @@ export function ProfileForm({ profile, from }: { profile: Profile; from: "onboar
         <input id="skills" name="skills" maxLength={300} defaultValue={profile.skills ?? ""} placeholder="e.g. sewing, social media, cooking" className="input" />
       </div>
 
-      {state.error && <p role="alert" className="text-sm text-red-700">{state.error}</p>}
+      {state.error && <p role="alert" className="text-sm text-red-400">{state.error}</p>}
       {state.ok && <p role="status" className="text-sm text-brand">{t("profile.saved")} ✓</p>}
       <button type="submit" disabled={pending} className="btn-primary w-full sm:w-auto">
         {pending ? t("common.loading") : from === "onboarding" ? t("onb.save") : t("profile.save")}

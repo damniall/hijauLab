@@ -1,39 +1,62 @@
 @import "tailwindcss";
 
+/* Dark green theme shared by the landing page and the whole app. */
 @theme inline {
-  --color-brand: #1f6f4a;
-  --color-brand-dark: #174f36;
-  --color-brand-light: #e8f3ed;
-  --color-ink: #1a2420;
-  --color-muted: #55635c;
+  --color-brand: #34d399;
+  --color-brand-dark: #6ee7b7;
+  --color-brand-light: #10291d;
+  --color-on-brand: #03140b;
+  --color-ink: #e7f0ea;
+  --color-muted: #94a89c;
+  --color-canvas: #060a08;
+  --color-surface: #0d1511;
+  --color-surface-2: #131e18;
+  --color-line: #1f2e26;
+  --color-line-strong: #2d4136;
+  --color-track: #1f2e26;
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
+:root {
+  color-scheme: dark;
+}
+
 body {
-  background: #f7faf8;
+  background: var(--color-canvas);
   color: var(--color-ink);
+}
+
+/* Soft green glow at the top of every app page, like the landing hero. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 32rem;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse 60% 100% at 50% 0%, rgba(52, 211, 153, 0.09), transparent 70%);
 }
 
 @layer components {
 /* Shared form styles */
 .input {
-  @apply w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-ink placeholder:text-gray-500 focus:border-brand focus:ring-2 focus:ring-brand/30 focus:outline-none;
+  @apply w-full rounded-lg border border-line-strong bg-surface-2 px-3 py-2 text-sm text-ink placeholder:text-muted/70 focus:border-brand focus:ring-2 focus:ring-brand/30 focus:outline-none;
 }
 .label {
   @apply mb-1 block text-sm font-medium text-ink;
 }
 .btn-primary {
-  @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-60 bg-brand text-white hover:bg-brand-dark;
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2 text-sm font-bold transition disabled:cursor-not-allowed disabled:opacity-60 bg-brand text-on-brand hover:bg-brand-dark;
 }
 .btn-outline {
-  @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-60 border border-brand bg-white text-brand hover:bg-brand-light;
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2 text-sm font-bold transition disabled:cursor-not-allowed disabled:opacity-60 border border-brand/60 bg-transparent text-brand hover:border-brand hover:bg-brand-light;
 }
 .btn-ghost {
-  @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-60 text-muted hover:bg-gray-100;
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-60 text-muted hover:bg-white/5 hover:text-ink;
 }
 .card {
-  @apply rounded-2xl border border-gray-200 bg-white p-4 shadow-sm;
+  @apply rounded-2xl border border-line bg-surface p-4 shadow-lg shadow-black/20;
 }
 }
 

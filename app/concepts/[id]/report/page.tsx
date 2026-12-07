@@ -27,7 +27,7 @@ export default async function ReportPage({ params }: PageProps<"/concepts/[id]/r
   return (
     <div className="mx-auto max-w-2xl space-y-4">
       <Link href={`/concepts/${id}`} className="text-sm text-muted hover:text-brand">← {t("dash.title")}</Link>
-      <h1 className="text-2xl font-bold">📄 {t("report.title")}</h1>
+      <h1 className="text-3xl font-black tracking-tight sm:text-4xl">📄 {t("report.title")}</h1>
       <p className="text-muted">{concept.title}</p>
       <ReportView
         conceptId={id}
