@@ -8,9 +8,8 @@ export function HeaderShell({ children }: { children: ReactNode }) {
   const landing = usePathname() === "/";
   return (
     <header
-      data-dark=""
-      className={`group sticky top-0 z-30 print:hidden border-b border-white/10 pt-[env(safe-area-inset-top)] backdrop-blur ${
-        landing ? "bg-canvas/95" : "bg-canvas/80"
+      className={`group sticky top-0 z-30 border-b border-line pt-[env(safe-area-inset-top)] backdrop-blur print:hidden ${
+        landing ? "bg-surface/95" : "bg-surface/85"
       }`}
     >
       {children}

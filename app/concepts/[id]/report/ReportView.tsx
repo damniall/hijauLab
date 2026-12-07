@@ -9,8 +9,8 @@ import type { Report, Verdict } from "@/lib/types";
 
 const VERDICT_STYLE: Record<Verdict, { cls: string; Icon: LucideIcon }> = {
   go: { cls: "bg-brand text-on-brand", Icon: CircleCheck },
-  pivot: { cls: "bg-amber-400/15 text-amber-200 border border-amber-400", Icon: RefreshCw },
-  stop: { cls: "bg-red-500/15 text-red-300 border border-red-400", Icon: OctagonX },
+  pivot: { cls: "bg-amber-400/15 text-amber-900 border border-amber-400", Icon: RefreshCw },
+  stop: { cls: "bg-red-500/15 text-red-800 border border-red-400", Icon: OctagonX },
 };
 
 export function ReportView({ conceptId, initial, votes, minVotes }: { conceptId: string; initial: Report | null; votes: number; minVotes: number }) {
@@ -62,7 +62,7 @@ export function ReportView({ conceptId, initial, votes, minVotes }: { conceptId:
           </dl>
 
           {report.details.source === "rules" && (
-            <p className="rounded-lg border border-amber-400/40 bg-amber-400/10 px-3 py-2 text-xs text-amber-200">{t("report.rules")}</p>
+            <p className="rounded-lg border border-amber-400/40 bg-amber-400/10 px-3 py-2 text-xs text-amber-900">{t("report.rules")}</p>
           )}
 
           <p className="text-sm leading-relaxed">{report.summary}</p>
@@ -100,7 +100,7 @@ export function ReportView({ conceptId, initial, votes, minVotes }: { conceptId:
           )}
         </div>
       )}
-      {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
+      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
     </div>
   );
 }

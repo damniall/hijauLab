@@ -130,7 +130,7 @@ export function SwipeDeck({ cards, userEmail }: { cards: DeckCard[]; userEmail: 
             <span
               aria-hidden="true"
               className={`absolute top-6 rounded-lg border-4 px-3 py-1 text-xl font-black uppercase ${
-                hint === "yes" ? "left-6 -rotate-12 border-brand bg-canvas/80 text-brand" : "right-6 rotate-12 border-red-500 bg-canvas/80 text-red-400"
+                hint === "yes" ? "left-6 -rotate-12 border-brand bg-canvas/80 text-brand" : "right-6 rotate-12 border-red-500 bg-canvas/80 text-red-700"
               }`}
             >
               {hint === "yes" ? t("val.yes") : t("val.no")}
@@ -139,7 +139,7 @@ export function SwipeDeck({ cards, userEmail }: { cards: DeckCard[]; userEmail: 
         </div>
       </div>
 
-      {error && <p role="alert" className="text-center text-sm text-red-400">{error}</p>}
+      {error && <p role="alert" className="text-center text-sm text-red-700">{error}</p>}
       {toast && <p role="status" className="text-center text-sm font-semibold text-brand">{toast}</p>}
 
       <div className="flex justify-center gap-6">
@@ -148,7 +148,7 @@ export function SwipeDeck({ cards, userEmail }: { cards: DeckCard[]; userEmail: 
           onClick={() => vote(false)}
           disabled={Boolean(leaving)}
           aria-label={t("val.no")}
-          className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-red-500 bg-surface text-2xl text-red-400 shadow hover:bg-red-500/10 disabled:opacity-50"
+          className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-red-500 bg-surface text-2xl text-red-700 shadow hover:bg-red-500/10 disabled:opacity-50"
         >
           ✕
         </button>

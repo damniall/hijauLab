@@ -5,14 +5,14 @@ import type { ConceptStats } from "@/lib/types";
 import { FREQUENCIES } from "@/lib/config";
 import { useT } from "./LangProvider";
 
-const BRAND = "#34d399";
-const GRID = "#1f2e26";
-const AXIS = "#94a89c";
-const CURSOR = { fill: "rgba(255,255,255,0.04)" };
+const BRAND = "#16a34a";
+const GRID = "#e3ebe5";
+const AXIS = "#52635a";
+const CURSOR = { fill: "rgba(16,32,26,0.04)" };
 const TOOLTIP = {
-  contentStyle: { background: "#0d1511", border: "1px solid #2d4136", borderRadius: 12, color: "#e7f0ea" },
-  itemStyle: { color: "#e7f0ea" },
-  labelStyle: { color: "#94a89c" },
+  contentStyle: { background: "#ffffff", border: "1px solid #cbd7cf", borderRadius: 12, color: "#10201a" },
+  itemStyle: { color: "#10201a" },
+  labelStyle: { color: "#52635a" },
 };
 
 /** Group prices into ~6 even RM buckets for the histogram. */

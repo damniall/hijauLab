@@ -30,7 +30,7 @@ export function Comments({ conceptId, comments, canPost }: { conceptId: string; 
         >
           <label htmlFor="comment" className="sr-only">Add a comment</label>
           <textarea id="comment" rows={2} maxLength={500} required value={body} onChange={(e) => setBody(e.target.value)} placeholder="Constructive feedback helps the founder…" className="input" />
-          {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
+          {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
           <button type="submit" disabled={pending || !body.trim()} className="btn-primary px-3 py-1.5 text-xs">Post</button>
         </form>
       )}

@@ -112,7 +112,7 @@ export function IdeaCard({ idea, streamSlug, rankable, onRemixed, onStatus }: Pr
         {idea.impact && <div><dt className="inline font-semibold text-ink">Impact: </dt><dd className="inline">{idea.impact}</dd></div>}
       </dl>
 
-      {error && <p role="alert" className="text-xs text-red-400">{error}</p>}
+      {error && <p role="alert" className="text-xs text-red-700">{error}</p>}
 
       <div className="flex flex-wrap gap-2 pt-1">
         {idea.status === "shortlisted" ? (
@@ -220,7 +220,7 @@ export function IdeaEditor({
           </div>
         );
       })}
-      {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
+      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
       <div className="flex gap-2">
         <button type="submit" disabled={pending} className="btn-primary">{pending ? t("common.loading") : t("ideas.save")}</button>
         {onCancel && <button type="button" onClick={onCancel} className="btn-ghost">{t("ideas.cancel")}</button>}

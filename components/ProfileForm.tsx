@@ -67,7 +67,7 @@ export function ProfileForm({ profile, from }: { profile: Profile; from: "onboar
         <input id="skills" name="skills" maxLength={300} defaultValue={profile.skills ?? ""} placeholder="e.g. sewing, social media, cooking" className="input" />
       </div>
 
-      {state.error && <p role="alert" className="text-sm text-red-400">{state.error}</p>}
+      {state.error && <p role="alert" className="text-sm text-red-700">{state.error}</p>}
       {state.ok && <p role="status" className="text-sm text-brand">{t("profile.saved")} ✓</p>}
       <button type="submit" disabled={pending} className="btn-primary w-full sm:w-auto">
         {pending ? t("common.loading") : from === "onboarding" ? t("onb.save") : t("profile.save")}

@@ -117,9 +117,9 @@ export function HeroParallax({ children, className = "" }: { children: ReactNode
 export type Verdict = { key: "go" | "pivot" | "stop"; label: string; desc: string; score: number };
 
 const VERDICT_STYLE = {
-  go: { swatch: "bg-emerald-500", glow: "rgba(34,197,94,0.55)", text: "text-emerald-300", ring: "ring-emerald-400" },
-  pivot: { swatch: "bg-amber-400", glow: "rgba(251,191,36,0.45)", text: "text-amber-300", ring: "ring-amber-300" },
-  stop: { swatch: "bg-rose-500", glow: "rgba(244,63,94,0.45)", text: "text-rose-300", ring: "ring-rose-400" },
+  go: { swatch: "bg-emerald-500", glow: "rgba(34,197,94,0.35)", text: "text-brand", ring: "ring-emerald-400" },
+  pivot: { swatch: "bg-amber-400", glow: "rgba(251,191,36,0.35)", text: "text-amber-600", ring: "ring-amber-300" },
+  stop: { swatch: "bg-rose-500", glow: "rgba(244,63,94,0.30)", text: "text-rose-600", ring: "ring-rose-400" },
 } as const;
 
 /** "Pick a band" style swatches: choose a verdict and the report screen changes colour. */
@@ -142,16 +142,16 @@ export function VerdictPicker({ verdicts, demandLabel }: { verdicts: Verdict[]; 
                 aria-checked={on}
                 onClick={() => setActive(x.key)}
                 className={`group rounded-2xl border p-2 text-left transition ${
-                  on ? `border-white/40 bg-white/10 ring-2 ${st.ring}` : "border-white/10 bg-white/[0.03] hover:border-white/25"
+                  on ? `border-brand/50 bg-surface-2 ring-2 ${st.ring}` : "border-line bg-surface hover:border-line-strong"
                 }`}
               >
                 <span className={`block aspect-[4/3] rounded-xl ${st.swatch} transition group-hover:scale-[1.02]`} />
-                <span className="mt-2 block text-sm font-bold text-white">{x.label}</span>
+                <span className="mt-2 block text-sm font-bold text-ink">{x.label}</span>
               </button>
             );
           })}
         </div>
-        <p className="min-h-12 text-white/70" aria-live="polite">{v.desc}</p>
+        <p className="min-h-12 text-muted" aria-live="polite">{v.desc}</p>
       </div>
 
       <div className="order-1 flex justify-center lg:order-2">
@@ -161,15 +161,15 @@ export function VerdictPicker({ verdicts, demandLabel }: { verdicts: Verdict[]; 
             className="absolute -inset-16 rounded-full blur-3xl transition-[background] duration-700"
             style={{ background: `radial-gradient(circle, ${s.glow} 0%, transparent 65%)` }}
           />
-          <div className="relative w-64 rounded-[2.2rem] border border-white/15 bg-[#0b120e] p-6 text-center shadow-2xl sm:w-72">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-white/50">{demandLabel}</p>
+          <div className="relative w-64 rounded-[2.2rem] border border-line bg-surface p-6 text-center shadow-2xl sm:w-72">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted">{demandLabel}</p>
             <p className={`mt-2 text-7xl font-black tracking-tighter ${s.text}`}>
               <ScrambleNumber value={v.score} suffix="%" />
             </p>
             <p className={`mt-4 inline-block rounded-full px-4 py-1.5 text-lg font-black uppercase tracking-wide text-black ${s.swatch}`}>
               {v.label}
             </p>
-            <div className="mt-6 h-2 overflow-hidden rounded-full bg-white/10">
+            <div className="mt-6 h-2 overflow-hidden rounded-full bg-surface-2">
               <div className={`h-full rounded-full transition-all duration-700 ${s.swatch}`} style={{ width: `${v.score}%` }} />
             </div>
           </div>

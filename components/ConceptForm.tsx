@@ -163,7 +163,7 @@ export function ConceptForm({
           ))}
         </fieldset>
 
-        {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
+        {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
         <div className="flex flex-wrap gap-2">
           <button type="submit" disabled={busy !== null} className="btn-primary">
             {busy === "publish" ? t("common.loading") : t("concept.publish")}

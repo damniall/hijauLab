@@ -26,7 +26,7 @@ export function ConceptActions({ id, published }: { id: string; published: boole
         {published ? "Unpublish" : "Publish"}
       </button>
       <Link href={`/validate/${id}`} className="btn-ghost px-3 py-1.5 text-xs">{t("concept.preview")}</Link>
-      {error && <p role="alert" className="text-xs text-red-400">{error}</p>}
+      {error && <p role="alert" className="text-xs text-red-700">{error}</p>}
     </div>
   );
 }

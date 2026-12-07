@@ -57,8 +57,8 @@ export default async function AdminPage() {
           {((conceptRows.data ?? []) as Concept[]).map((c) => (
             <li key={c.id} className="flex flex-wrap items-center gap-2 p-3 text-sm">
               <Link href={`/validate/${c.id}`} className="min-w-0 flex-1 basis-48 break-words font-medium hover:text-brand">
-                {c.hidden && <span className="mr-1 rounded bg-red-500/15 px-1.5 text-xs text-red-300">hidden</span>}
-                {c.featured && <span className="mr-1 rounded bg-amber-400/15 px-1.5 text-xs text-amber-200">featured</span>}
+                {c.hidden && <span className="mr-1 rounded bg-red-500/15 px-1.5 text-xs text-red-800">hidden</span>}
+                {c.featured && <span className="mr-1 rounded bg-amber-400/15 px-1.5 text-xs text-amber-900">featured</span>}
                 {c.title}
               </Link>
               <AdminButton kind="concept" id={c.id} flag="featured" value={!c.featured} label={c.featured ? t("admin.unfeature") : t("admin.feature")} />

@@ -107,7 +107,7 @@ export function GenerateForm({
         {loading && (
           <p role="status" className="animate-pulse text-sm text-brand">{t("gen.loading")}</p>
         )}
-        {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
+        {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
       </form>
 
       {ideas.length > 0 && (

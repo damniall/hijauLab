@@ -23,7 +23,7 @@ export function AdminButton({
     <button
       type="button"
       disabled={pending}
-      className={`rounded-lg border px-2.5 py-1 text-xs font-semibold disabled:opacity-50 ${danger ? "border-red-500 text-red-400 hover:bg-red-500/10" : "border-line-strong text-ink hover:bg-surface-2"}`}
+      className={`rounded-lg border px-2.5 py-1 text-xs font-semibold disabled:opacity-50 ${danger ? "border-red-500 text-red-700 hover:bg-red-500/10" : "border-line-strong text-ink hover:bg-surface-2"}`}
       onClick={() =>
         start(async () => {
           if (kind === "concept" && flag !== "active") await setConceptFlag(id, flag, value);
@@ -54,7 +54,7 @@ export function StreamForm() {
         <input id="s-ms" name="name_ms" required className="input" />
       </div>
       <button type="submit" disabled={pending} className="btn-primary">Add</button>
-      {state.error && <p role="alert" className="text-sm text-red-400 sm:col-span-4">{state.error}</p>}
+      {state.error && <p role="alert" className="text-sm text-red-700 sm:col-span-4">{state.error}</p>}
     </form>
   );
 }

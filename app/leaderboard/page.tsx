@@ -8,7 +8,7 @@ import { getT } from "@/lib/i18n/server";
 
 export const metadata: Metadata = { title: "Leaderboard" };
 
-const MEDAL_COLOURS = ["text-yellow-300", "text-zinc-300", "text-amber-600"];
+const MEDAL_COLOURS = ["text-yellow-500", "text-zinc-400", "text-amber-700"];
 
 function Board({ title, rows, me, unit, empty }: { title: string; rows: LeaderRow[]; me: string; unit: string; empty: string }) {
   return (

@@ -90,16 +90,16 @@ export function ChatWidget() {
           role="dialog"
           aria-modal="false"
           aria-labelledby="chat-title"
-          className="fixed bottom-[calc(9.5rem+env(safe-area-inset-bottom))] right-3 z-40 flex h-[min(34rem,calc(100svh-12rem))] w-[min(24rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-3xl border border-line-strong bg-surface shadow-2xl shadow-black/60 lg:bottom-24 lg:right-6"
+          className="fixed bottom-[calc(9.5rem+env(safe-area-inset-bottom))] right-3 z-40 flex h-[min(34rem,calc(100svh-12rem))] w-[min(24rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-3xl border border-line-strong bg-surface shadow-2xl shadow-emerald-950/15 lg:bottom-24 lg:right-6"
         >
-          <header className="flex items-start gap-3 border-b border-line bg-gradient-to-r from-emerald-900/60 to-transparent px-4 py-3">
+          <header className="flex items-start gap-3 border-b border-line bg-gradient-to-r from-brand-light to-transparent px-4 py-3">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand text-on-brand" aria-hidden="true"><Sprout className="h-5 w-5" /></span>
             <div className="min-w-0 flex-1">
               <h2 id="chat-title" className="font-black tracking-tight">{t("chat.title")}</h2>
               <p className="text-xs text-muted">{t("chat.sub")}</p>
             </div>
             {messages.length > 0 && (
-              <button type="button" onClick={() => setMessages([])} className="rounded-full px-2 py-1 text-xs text-muted hover:bg-white/5 hover:text-ink">
+              <button type="button" onClick={() => setMessages([])} className="rounded-full px-2 py-1 text-xs text-muted hover:bg-surface-2 hover:text-ink">
                 {t("chat.clear")}
               </button>
             )}
@@ -110,7 +110,7 @@ export function ChatWidget() {
                 buttonRef.current?.focus();
               }}
               aria-label={t("chat.close")}
-              className="rounded-full px-2 py-1 text-lg leading-none text-muted hover:bg-white/5 hover:text-ink"
+              className="rounded-full px-2 py-1 text-lg leading-none text-muted hover:bg-surface-2 hover:text-ink"
             >
               ×
             </button>
@@ -142,7 +142,7 @@ export function ChatWidget() {
                 {t("chat.thinking")}
               </p>
             )}
-            {error && <p role="alert" className="text-xs text-red-400">{error}</p>}
+            {error && <p role="alert" className="text-xs text-red-700">{error}</p>}
           </div>
 
           <form onSubmit={onSubmit} className="border-t border-line p-3">
@@ -179,7 +179,7 @@ export function ChatWidget() {
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-label={t("chat.open")}
-        className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] right-3 z-40 flex h-14 items-center gap-2 rounded-full bg-brand pl-4 pr-5 font-bold text-on-brand shadow-xl shadow-emerald-900/50 transition hover:bg-brand-dark lg:bottom-6 lg:right-6"
+        className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] right-3 z-40 flex h-14 items-center gap-2 rounded-full bg-brand pl-4 pr-5 font-bold text-on-brand shadow-xl shadow-emerald-900/25 transition hover:bg-brand-dark lg:bottom-6 lg:right-6"
       >
         {open ? <X className="h-5 w-5" aria-hidden="true" /> : <MessageCircle className="h-5 w-5" aria-hidden="true" />}
         <span className="hidden sm:inline">{t("chat.open")}</span>
@@ -197,7 +197,7 @@ function Bubble({ role, children, offlineLabel }: { role: Msg["role"]; children:
           mine ? "rounded-br-md bg-brand text-on-brand" : "rounded-bl-md border border-line bg-surface-2 text-ink"
         }`}
       >
-        {offlineLabel && <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-amber-300">{offlineLabel}</span>}
+        {offlineLabel && <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-amber-700">{offlineLabel}</span>}
         {typeof children === "string" && !mine ? <RichText text={children} /> : children}
       </div>
     </div>

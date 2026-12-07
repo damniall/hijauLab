@@ -111,7 +111,7 @@ export default async function ProfilePage() {
             {history.map((v) => (
               <li key={v.id} className="flex items-center justify-between gap-2 py-2">
                 <Link href={`/validate/${v.concept_id}`} className="hover:text-brand">{v.concepts?.title ?? "Concept"}</Link>
-                <span className={v.would_buy ? "text-brand" : "text-red-400"}>{v.would_buy ? `✓ ${t("val.yes")}` : `✕ ${t("val.no")}`}</span>
+                <span className={v.would_buy ? "text-brand" : "text-red-700"}>{v.would_buy ? `✓ ${t("val.yes")}` : `✕ ${t("val.no")}`}</span>
               </li>
             ))}
           </ul>

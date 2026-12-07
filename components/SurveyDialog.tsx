@@ -60,7 +60,7 @@ export function SurveyDialog({
         e.preventDefault();
         onDone(false);
       }}
-      className="m-auto w-[min(92vw,28rem)] rounded-2xl border border-line bg-surface p-0 text-ink backdrop:bg-black/70 backdrop:backdrop-blur-sm"
+      className="m-auto w-[min(92vw,28rem)] rounded-2xl border border-line bg-surface p-0 text-ink backdrop:bg-black/40 backdrop:backdrop-blur-sm"
     >
       <form onSubmit={onSubmit} className="space-y-4 p-5">
         <div>
@@ -101,7 +101,7 @@ export function SurveyDialog({
           </div>
         )}
 
-        {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
+        {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
         <div className="flex gap-2">
           <button type="submit" disabled={busy} className="btn-primary flex-1">{busy ? t("common.loading") : t("val.submit")}</button>
           <button type="button" onClick={() => onDone(false)} className="btn-ghost">{t("val.skip")}</button>

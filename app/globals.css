@@ -1,25 +1,25 @@
 @import "tailwindcss";
 
-/* Dark green theme shared by the landing page and the whole app. */
+/* Light green theme shared by the landing page and the whole app. */
 @theme inline {
-  --color-brand: #34d399;
-  --color-brand-dark: #6ee7b7;
-  --color-brand-light: #10291d;
-  --color-on-brand: #03140b;
-  --color-ink: #e7f0ea;
-  --color-muted: #94a89c;
-  --color-canvas: #060a08;
-  --color-surface: #0d1511;
-  --color-surface-2: #131e18;
-  --color-line: #1f2e26;
-  --color-line-strong: #2d4136;
-  --color-track: #1f2e26;
+  --color-brand: #15803d;
+  --color-brand-dark: #166534;
+  --color-brand-light: #e6f4ea;
+  --color-on-brand: #ffffff;
+  --color-ink: #10201a;
+  --color-muted: #52635a;
+  --color-canvas: #f6faf7;
+  --color-surface: #ffffff;
+  --color-surface-2: #f0f5f1;
+  --color-line: #e1e9e3;
+  --color-line-strong: #cbd7cf;
+  --color-track: #e3ebe5;
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 body {
@@ -35,7 +35,7 @@ body::before {
   height: 32rem;
   z-index: -1;
   pointer-events: none;
-  background: radial-gradient(ellipse 60% 100% at 50% 0%, rgba(52, 211, 153, 0.09), transparent 70%);
+  background: radial-gradient(ellipse 60% 100% at 50% 0%, rgba(34, 197, 94, 0.10), transparent 70%);
 }
 
 @layer components {
@@ -53,10 +53,10 @@ body::before {
   @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2 text-sm font-bold transition disabled:cursor-not-allowed disabled:opacity-60 border border-brand/60 bg-transparent text-brand hover:border-brand hover:bg-brand-light;
 }
 .btn-ghost {
-  @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-60 text-muted hover:bg-white/5 hover:text-ink;
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-60 text-muted hover:bg-surface-2 hover:text-ink;
 }
 .card {
-  @apply rounded-2xl border border-line bg-surface p-4 shadow-lg shadow-black/20;
+  @apply rounded-2xl border border-line bg-surface p-4 shadow-sm shadow-emerald-950/5;
 }
 }
 
@@ -82,7 +82,7 @@ body {
   inset: 0;
   transform: translate(0.06em, -0.04em);
   color: transparent;
-  -webkit-text-stroke: 1px rgba(134, 239, 172, 0.7);
+  -webkit-text-stroke: 1px rgba(21, 128, 61, 0.55);
   transition: opacity 0.4s ease;
   pointer-events: none;
 }
@@ -122,9 +122,6 @@ body {
   .reveal { opacity: 1; transform: none; filter: none; transition: none; }
   .hero-word, .hero-phone { transform: none; opacity: 1; }
   .hero-glow, .marquee, .float-slow { animation: none; }
-}
-body:has(.landing-dark) {
-  background: #050806;
 }
 
 /* ---------- Printing (validation certificate -> Save as PDF) ---------- */

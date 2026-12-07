@@ -15,8 +15,8 @@ export function HeaderNav({ links }: { links: { href: string; label: string }[] 
             key={l.href}
             href={l.href}
             aria-current={active ? "page" : undefined}
-            className={`whitespace-nowrap rounded-md px-3 py-1.5 text-sm hover:bg-brand-light hover:text-brand group-data-dark:hover:bg-white/10 group-data-dark:hover:text-white ${
-              active ? "bg-brand-light font-semibold text-brand" : "text-muted group-data-dark:text-white/70"
+            className={`whitespace-nowrap rounded-md px-3 py-1.5 text-sm hover:bg-brand-light hover:text-brand ${
+              active ? "bg-brand-light font-semibold text-brand" : "text-muted"
             }`}
           >
             {l.label}

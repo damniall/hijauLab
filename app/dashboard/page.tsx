@@ -83,7 +83,7 @@ export default async function DashboardPage() {
                   <Link href={`/concepts/${c.id}`} className="card block space-y-2 hover:border-brand">
                     <div className="flex items-start justify-between gap-2">
                       <h3 className="font-semibold">{c.title}</h3>
-                      <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${c.hidden ? "bg-red-500/15 text-red-300" : c.published ? "bg-brand-light text-brand-dark" : "bg-surface-2 text-muted"}`}>
+                      <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${c.hidden ? "bg-red-500/15 text-red-800" : c.published ? "bg-brand-light text-brand-dark" : "bg-surface-2 text-muted"}`}>
                         {c.hidden ? t("concept.hidden") : c.published ? t("concept.published") : t("concept.draft")}
                       </span>
                     </div>

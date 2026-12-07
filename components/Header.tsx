@@ -7,7 +7,7 @@ import type { Dict, Lang } from "@/lib/i18n/dictionaries";
 
 export function Logo() {
   return (
-    <span className="text-lg font-extrabold tracking-tight text-brand group-data-dark:text-emerald-400">
+    <span className="text-lg font-extrabold tracking-tight text-brand">
       <span aria-hidden="true">🌱 </span>HijauLab
     </span>
   );
@@ -38,7 +38,7 @@ export function Header({ profile, lang, t }: { profile: Profile | null; lang: La
             <input type="hidden" name="lang" value={lang === "en" ? "ms" : "en"} />
             <button
               type="submit"
-              className="rounded-md border border-line-strong px-2 py-1 text-xs font-semibold text-muted hover:border-brand hover:text-brand group-data-dark:border-white/20 group-data-dark:text-white/70 group-data-dark:hover:border-emerald-400 group-data-dark:hover:text-emerald-300"
+              className="rounded-md border border-line-strong px-2 py-1 text-xs font-semibold text-muted hover:border-brand hover:text-brand"
               aria-label={lang === "en" ? "Tukar ke Bahasa Melayu" : "Switch to English"}
             >
               {t["lang.switch"]}
@@ -46,11 +46,11 @@ export function Header({ profile, lang, t }: { profile: Profile | null; lang: La
           </form>
           {profile ? (
             <>
-              <Link href="/profile" className="hidden max-w-40 truncate text-sm text-muted hover:text-brand group-data-dark:text-white/70 group-data-dark:hover:text-emerald-300 lg:inline">
+              <Link href="/profile" className="hidden max-w-40 truncate text-sm text-muted hover:text-brand lg:inline">
                 {profile.name ?? t["nav.profile"]}
               </Link>
               <form action={signOut}>
-                <button type="submit" className="btn-ghost px-2 py-1 text-xs group-data-dark:text-white/70 group-data-dark:hover:bg-white/10">
+                <button type="submit" className="btn-ghost px-2 py-1 text-xs">
                   {t["nav.logout"]}
                 </button>
               </form>
