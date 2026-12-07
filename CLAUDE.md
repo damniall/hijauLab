@@ -1,0 +1,47 @@
+@AGENTS.md
+
+# HijauLab
+
+AI-assisted web app (PWA) for ideating and validating sustainable business ideas in Malaysia. Student project for BIK 20803 Creativity and Innovation (UTHM). Final submission: Week 13, 14 to 18 December 2026. Setup, deploy and feature list: [README.md](README.md).
+
+Flow: Jana Idea (AI ideas from a waste stream) → Idea Board → Concept Card → Uji Bersama (swipe votes + 3-question survey) → insight dashboard, impact estimate, viability report (go / pivot / stop), PDF certificate. Plus leaderboard, badges, "Tanya HijauLab" assistant and an admin panel.
+
+## Commands (Windows)
+
+`npm` is often not on PATH in these shells. Call the tools through Node directly:
+
+```bash
+export PATH="/c/Program Files/nodejs:$PATH"
+node node_modules/typescript/bin/tsc --noEmit          # typecheck
+node node_modules/eslint/bin/eslint.js .               # lint
+node node_modules/next/dist/bin/next build             # production build
+node node_modules/next/dist/bin/next dev -p 3000       # dev server
+node node_modules/next/dist/bin/next typegen           # after adding a route (PageProps<"/..."> types)
+node --env-file=.env.local scripts/seed-demo.mjs       # demo data (demo.founder@hijaulab.test / DEMO_PASSWORD)
+```
+
+Run typecheck, lint and build before every commit. `MIN_VOTES` defaults to 5 in dev and 30 in production.
+
+## Conventions
+
+- **Colours:** dark green theme from tokens in [app/globals.css](app/globals.css): `bg-canvas`, `bg-surface`, `bg-surface-2`, `border-line`, `border-line-strong`, `bg-track`, `text-ink`, `text-muted`, `brand`, `brand-light`, `text-on-brand` (text on green buttons). Never use `bg-white`, `gray-*` or `text-white` on brand in app pages. Exceptions: the landing page ([app/(public)/page.tsx](app/(public)/page.tsx)) and the printable certificate (light paper).
+- **Text:** all UI copy lives in [lib/i18n/dictionaries.ts](lib/i18n/dictionaries.ts) in both `en` and `ms`. The `Dict` type makes a missing Malay key a type error.
+- **AI:** [lib/ai/gemini.ts](lib/ai/gemini.ts) is the only file that calls the AI SDK. It tries `GEMINI_MODEL`, then each `GEMINI_FALLBACK_MODEL`, because free-tier Gemini is often overloaded (503). Every AI route goes through `aiGuard()` (login + per-user hourly limit). When all models fail, the report uses `ruleBasedReport()` and chat uses `fallbackChatReply()` ([lib/ai/fallback.ts](lib/ai/fallback.ts)). The demo must never dead-end.
+- **Numbers are never AI-made:** demand score, votes and prices come from the `concept_stats()` SQL function. Impact comes from [lib/impact.ts](lib/impact.ts), with its assumptions shown on screen. The AI only explains them.
+- **Privacy:** the service-role client ([lib/supabase/admin.ts](lib/supabase/admin.ts)) is server-only. The leaderboard and gamification code may return only counts, points and short names (`displayName()`), never who voted for what.
+- **Charts:** use the Recharts `responsive` prop with `style={{ width: "100%", height: "100%" }}`. `ResponsiveContainer` rendered the charts tiny.
+- **Lint:** only `console.error` is allowed. React-hooks rules forbid writing to refs during render.
+
+## Database
+
+Supabase (Postgres, Auth, RLS). Migrations are in [supabase/migrations/](supabase/migrations), numbered and safe to re-run. There is no Supabase connector for this project's account, so the user pastes each new migration into the SQL Editor. Say so whenever you add one, and keep the code working before it runs (for example, `frequency_yes` is optional in `ConceptStats`).
+
+## Deploy and repo
+
+- Hosted on Vercel from GitHub `damniall/hijauLab` (`main`). Env vars are in [.env.example](.env.example). Never commit `.env.local`.
+- The repo stays **private** until the final submission step; making it public is the last task.
+- Do not copy code from other repos without a licence. Reimplement ideas in our own code.
+
+## Verifying UI
+
+Pages need a Supabase session. To screenshot signed-in pages, sign in with `@supabase/ssr` in a temporary Node script under `scripts/`, set the cookies over the Chrome DevTools Protocol (`chrome --headless=new --remote-debugging-port`), and capture. Delete the script afterwards. Use `--force-prefers-reduced-motion` so scroll-reveal sections are visible. Headless windows can't go narrower than about 500 px, so test 390 px mobile inside an iframe.
