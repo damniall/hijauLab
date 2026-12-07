@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { HeaderNav } from "./HeaderNav";
 import { signOut, toggleLang } from "@/lib/actions/session";
 import type { Profile } from "@/lib/types";
 import type { Dict, Lang } from "@/lib/i18n/dictionaries";
@@ -24,19 +25,13 @@ export function Header({ profile, lang, t }: { profile: Profile | null; lang: La
     : [];
 
   return (
-    <header className="sticky top-0 z-30 border-b border-gray-200 bg-white/95 backdrop-blur">
-      <div className="mx-auto flex h-14 max-w-5xl items-center gap-4 px-4">
-        <Link href={profile?.onboarded ? "/dashboard" : "/"} aria-label="HijauLab home">
+    <header className="sticky top-0 z-30 border-b border-gray-200 bg-white/95 pt-[env(safe-area-inset-top)] backdrop-blur">
+      <div className="mx-auto flex h-14 max-w-6xl items-center gap-4 px-4 sm:px-6">
+        <Link href={profile?.onboarded ? "/dashboard" : "/"} aria-label="HijauLab home" className="shrink-0">
           <Logo />
         </Link>
-        <nav aria-label="Main" className="hidden flex-1 gap-1 md:flex">
-          {links.map((l) => (
-            <Link key={l.href} href={l.href} className="rounded-md px-3 py-1.5 text-sm text-muted hover:bg-brand-light hover:text-brand">
-              {l.label}
-            </Link>
-          ))}
-        </nav>
-        <div className="ml-auto flex items-center gap-2">
+        <HeaderNav links={links} />
+        <div className="ml-auto flex shrink-0 items-center gap-2">
           <form action={toggleLang}>
             <input type="hidden" name="lang" value={lang === "en" ? "ms" : "en"} />
             <button
@@ -49,7 +44,7 @@ export function Header({ profile, lang, t }: { profile: Profile | null; lang: La
           </form>
           {profile ? (
             <>
-              <Link href="/profile" className="hidden text-sm text-muted hover:text-brand md:inline">
+              <Link href="/profile" className="hidden max-w-40 truncate text-sm text-muted hover:text-brand lg:inline">
                 {profile.name ?? t["nav.profile"]}
               </Link>
               <form action={signOut}>

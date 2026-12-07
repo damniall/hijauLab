@@ -23,6 +23,7 @@ export const viewport: Viewport = {
   themeColor: "#1f6f4a",
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
@@ -36,7 +37,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col font-sans">
         <LangProvider lang={lang}>
           <Header profile={profile} lang={lang} t={t} />
-          <main className={`mx-auto w-full max-w-5xl flex-1 px-4 py-6 ${showTabs ? "pb-24 md:pb-6" : ""}`}>{children}</main>
+          <main className={`mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 ${showTabs ? "pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-8" : ""}`}>{children}</main>
           {showTabs && <BottomNav />}
         </LangProvider>
       </body>

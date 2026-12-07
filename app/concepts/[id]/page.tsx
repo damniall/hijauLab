@@ -59,13 +59,13 @@ export default async function ConceptDashboardPage({ params }: PageProps<"/conce
       </section>
 
       <section className={`card flex flex-wrap items-center justify-between gap-3 ${unlocked ? "border-brand bg-brand-light" : ""}`}>
-        <div>
+        <div className="min-w-0 flex-1 basis-64">
           <h2 className="font-bold">📄 {t("dash.report")}</h2>
           <p className="text-sm text-muted">
             {unlocked ? "Enough votes collected. Get a go, pivot or stop recommendation." : format(t("dash.locked"), { n: MIN_VOTES, v: stats.total_votes })}
           </p>
           {!unlocked && (
-            <div className="mt-2 h-2 w-56 rounded bg-gray-200" role="progressbar" aria-valuemin={0} aria-valuemax={MIN_VOTES} aria-valuenow={stats.total_votes} aria-label="Votes collected">
+            <div className="mt-2 h-2 w-full max-w-56 rounded bg-gray-200" role="progressbar" aria-valuemin={0} aria-valuemax={MIN_VOTES} aria-valuenow={stats.total_votes} aria-label="Votes collected">
               <div className="h-2 rounded bg-brand" style={{ width: `${Math.min(100, (100 * stats.total_votes) / MIN_VOTES)}%` }} />
             </div>
           )}

@@ -54,7 +54,7 @@ export default async function AdminPage() {
         <ul className="divide-y divide-gray-100 rounded-2xl border border-gray-200 bg-white">
           {((conceptRows.data ?? []) as Concept[]).map((c) => (
             <li key={c.id} className="flex flex-wrap items-center gap-2 p-3 text-sm">
-              <Link href={`/validate/${c.id}`} className="flex-1 font-medium hover:text-brand">
+              <Link href={`/validate/${c.id}`} className="min-w-0 flex-1 basis-48 break-words font-medium hover:text-brand">
                 {c.hidden && <span className="mr-1 rounded bg-red-100 px-1.5 text-xs text-red-800">hidden</span>}
                 {c.featured && <span className="mr-1 rounded bg-amber-100 px-1.5 text-xs text-amber-900">featured</span>}
                 {c.title}
@@ -72,7 +72,7 @@ export default async function AdminPage() {
           {((commentRows.data ?? []) as Comment[]).length === 0 && <li className="p-3 text-sm text-muted">No comments.</li>}
           {((commentRows.data ?? []) as Comment[]).map((c) => (
             <li key={c.id} className="flex flex-wrap items-center gap-2 p-3 text-sm">
-              <p className={`flex-1 ${c.hidden ? "text-muted line-through" : ""}`}>{c.body}</p>
+              <p className={`min-w-0 flex-1 basis-48 break-words ${c.hidden ? "text-muted line-through" : ""}`}>{c.body}</p>
               <AdminButton kind="comment" id={c.id} flag="hidden" value={!c.hidden} label={c.hidden ? t("admin.unhide") : t("admin.hide")} danger={!c.hidden} />
             </li>
           ))}
@@ -83,9 +83,9 @@ export default async function AdminPage() {
         <h2 id="streams" className="text-lg font-bold">{t("admin.streams")}</h2>
         <ul className="divide-y divide-gray-100 rounded-2xl border border-gray-200 bg-white">
           {((streamRows.data ?? []) as (WasteStream & { active: boolean })[]).map((s) => (
-            <li key={s.id} className="flex items-center gap-2 p-3 text-sm">
+            <li key={s.id} className="flex flex-wrap items-center gap-2 p-3 text-sm">
               <span aria-hidden="true">{s.icon}</span>
-              <span className={`flex-1 ${s.active ? "" : "text-muted line-through"}`}>{s.name_en} / {s.name_ms}</span>
+              <span className={`min-w-0 flex-1 break-words ${s.active ? "" : "text-muted line-through"}`}>{s.name_en} / {s.name_ms}</span>
               <AdminButton kind="stream" id={String(s.id)} flag="active" value={!s.active} label={s.active ? "Disable" : "Enable"} />
             </li>
           ))}
