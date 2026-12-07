@@ -1,0 +1,40 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ReportView } from "./ReportView";
+import { requireProfile } from "@/lib/server/auth";
+import { getT } from "@/lib/i18n/server";
+import { MIN_VOTES } from "@/lib/config";
+import type { Concept, ConceptStats, Report } from "@/lib/types";
+
+export const metadata: Metadata = { title: "Viability report" };
+
+export default async function ReportPage({ params }: PageProps<"/concepts/[id]/report">) {
+  const { id } = await params;
+  const { supabase, user } = await requireProfile(`/concepts/${id}/report`);
+  const { t } = await getT();
+
+  const { data } = await supabase.from("concepts").select("*").eq("id", id).maybeSingle();
+  const concept = data as Concept | null;
+  if (!concept || concept.owner_id !== user.id) notFound();
+
+  const [{ data: statsData }, { data: reportData }] = await Promise.all([
+    supabase.rpc("concept_stats", { p_concept: id }),
+    supabase.from("reports").select("*").eq("concept_id", id).order("created_at", { ascending: false }).limit(1).maybeSingle(),
+  ]);
+  const stats = statsData as ConceptStats;
+
+  return (
+    <div className="mx-auto max-w-2xl space-y-4">
+      <Link href={`/concepts/${id}`} className="text-sm text-muted hover:text-brand">← {t("dash.title")}</Link>
+      <h1 className="text-2xl font-bold">📄 {t("report.title")}</h1>
+      <p className="text-muted">{concept.title}</p>
+      <ReportView
+        conceptId={id}
+        initial={(reportData as Report | null) ?? null}
+        votes={stats.total_votes}
+        minVotes={MIN_VOTES}
+      />
+    </div>
+  );
+}
