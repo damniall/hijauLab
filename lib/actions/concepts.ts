@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { verifiedUser } from "@/lib/server/auth";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
@@ -13,7 +14,7 @@ export async function saveConcept(
   input: z.input<typeof conceptSchema>,
 ): Promise<{ error?: string; id?: string }> {
   const supabase = await createClient();
-  const { data: auth } = await supabase.auth.getUser();
+  const auth = { user: await verifiedUser(supabase) };
   if (!auth.user) redirect("/login");
 
   const parsed = conceptSchema.safeParse(input);
@@ -48,7 +49,7 @@ export async function saveConcept(
 export async function setPublished(id: string, published: boolean): Promise<{ error?: string }> {
   if (!z.uuid().safeParse(id).success) return { error: "Invalid concept." };
   const supabase = await createClient();
-  const { data: auth } = await supabase.auth.getUser();
+  const auth = { user: await verifiedUser(supabase) };
   if (!auth.user) redirect("/login");
   const { error } = await supabase.from("concepts").update({ published }).eq("id", id).eq("owner_id", auth.user.id);
   if (error) return { error: "Could not update the concept." };

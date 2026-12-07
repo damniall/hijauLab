@@ -31,10 +31,11 @@ export async function proxy(request: NextRequest) {
     },
   );
 
-  // Refreshes the session cookie if needed. Do not remove.
-  const { data } = await supabase.auth.getUser();
+  // Refreshes the session cookie if needed and verifies the JWT locally
+  // (asymmetric signing key), so there is no Auth server round trip. Do not remove.
+  const { data } = await supabase.auth.getClaims();
 
-  if (!data.user && isProtected(request.nextUrl.pathname)) {
+  if (!data?.claims && isProtected(request.nextUrl.pathname)) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     url.search = `?next=${encodeURIComponent(request.nextUrl.pathname + request.nextUrl.search)}`;

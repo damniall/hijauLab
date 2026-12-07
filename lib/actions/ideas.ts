@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { verifiedUser } from "@/lib/server/auth";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
@@ -9,9 +10,9 @@ import type { Idea, IdeaStatus } from "@/lib/types";
 
 async function ctx() {
   const supabase = await createClient();
-  const { data } = await supabase.auth.getUser();
-  if (!data.user) redirect("/login?next=/ideas");
-  return { supabase, userId: data.user.id };
+  const user = await verifiedUser(supabase);
+  if (!user) redirect("/login?next=/ideas");
+  return { supabase, userId: user.id };
 }
 
 function done() {

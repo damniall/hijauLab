@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { verifiedUser } from "@/lib/server/auth";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -8,9 +9,9 @@ import { createAdminClient } from "@/lib/supabase/admin";
 /** Re-check admin on every action; only then use the service-role client. */
 async function adminClient() {
   const supabase = await createClient();
-  const { data } = await supabase.auth.getUser();
-  if (!data.user) throw new Error("Not signed in");
-  const { data: p } = await supabase.from("profiles").select("is_admin").eq("id", data.user.id).single();
+  const user = await verifiedUser(supabase);
+  if (!user) throw new Error("Not signed in");
+  const { data: p } = await supabase.from("profiles").select("is_admin").eq("id", user.id).single();
   if (!(p as { is_admin: boolean } | null)?.is_admin) throw new Error("Not an admin");
   return createAdminClient();
 }

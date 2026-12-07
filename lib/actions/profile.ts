@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { verifiedUser } from "@/lib/server/auth";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { firstError, onboardingSchema } from "@/lib/validation/schemas";
@@ -9,7 +10,7 @@ export type FormState = { error?: string; ok?: boolean };
 
 export async function saveProfile(_prev: FormState, formData: FormData): Promise<FormState> {
   const supabase = await createClient();
-  const { data: auth } = await supabase.auth.getUser();
+  const auth = { user: await verifiedUser(supabase) };
   if (!auth.user) redirect("/login");
 
   const parsed = onboardingSchema.safeParse({

@@ -1,14 +1,27 @@
 import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import type { Profile } from "@/lib/types";
 
-/** Current user (or null), deduplicated per request. */
+export type SessionUser = { id: string; email?: string };
+
+/**
+ * Current user (or null), deduplicated per request.
+ * getClaims() verifies the session JWT locally against the project's ES256
+ * signing key (JWKS is cached), so no Auth server round trip per page. RLS in
+ * the database still checks every query.
+ */
+export async function verifiedUser(supabase: SupabaseClient): Promise<SessionUser | null> {
+  const { data } = await supabase.auth.getClaims();
+  const claims = data?.claims;
+  return claims?.sub ? { id: claims.sub, email: typeof claims.email === "string" ? claims.email : undefined } : null;
+}
+
 export const getSession = cache(async () => {
   const supabase = await createClient();
-  const { data } = await supabase.auth.getUser();
-  return { supabase, user: data.user };
+  return { supabase, user: await verifiedUser(supabase) };
 });
 
 export const getProfile = cache(async (): Promise<Profile | null> => {

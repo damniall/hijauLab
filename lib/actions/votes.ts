@@ -1,14 +1,14 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { verifiedUser } from "@/lib/server/auth";
 import { createClient } from "@/lib/supabase/server";
 import { commentSchema, firstError, surveySchema, voteSchema } from "@/lib/validation/schemas";
 import { z } from "zod";
 
 async function userCtx() {
   const supabase = await createClient();
-  const { data } = await supabase.auth.getUser();
-  return { supabase, user: data.user };
+  return { supabase, user: await verifiedUser(supabase) };
 }
 
 export async function castVote(input: z.input<typeof voteSchema>): Promise<{ error?: string; voteId?: string }> {

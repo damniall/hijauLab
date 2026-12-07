@@ -1,6 +1,7 @@
 import "server-only";
 import { NextResponse } from "next/server";
-import type { SupabaseClient, User } from "@supabase/supabase-js";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { verifiedUser, type SessionUser } from "@/lib/server/auth";
 import { createClient } from "@/lib/supabase/server";
 import { AI_LIMIT_PER_HOUR, CHAT_LIMIT_PER_HOUR } from "@/lib/config";
 import { isQuotaError } from "@/lib/ai/gemini";
@@ -17,16 +18,16 @@ export function jsonError(message: string, status: number) {
  */
 export async function aiGuard(
   kind: Kind,
-): Promise<{ error: NextResponse } | { supabase: SupabaseClient; user: User }> {
+): Promise<{ error: NextResponse } | { supabase: SupabaseClient; user: SessionUser }> {
   const supabase = await createClient();
-  const { data } = await supabase.auth.getUser();
-  if (!data.user) return { error: jsonError("Please log in first.", 401) };
+  const user = await verifiedUser(supabase);
+  if (!user) return { error: jsonError("Please log in first.", 401) };
 
   const since = new Date(Date.now() - 60 * 60 * 1000).toISOString();
   const { count } = await supabase
     .from("ai_usage")
     .select("id", { count: "exact", head: true })
-    .eq("user_id", data.user.id)
+    .eq("user_id", user.id)
     .eq("kind", kind)
     .gte("created_at", since);
   const limit = kind === "chat" ? CHAT_LIMIT_PER_HOUR : AI_LIMIT_PER_HOUR;
@@ -34,8 +35,8 @@ export async function aiGuard(
     return { error: jsonError(`You've used ${limit} AI requests this hour. Please try again later.`, 429) };
   }
 
-  await supabase.from("ai_usage").insert({ user_id: data.user.id, kind });
-  return { supabase, user: data.user };
+  await supabase.from("ai_usage").insert({ user_id: user.id, kind });
+  return { supabase, user };
 }
 
 /** Friendly message for AI failures; never leak a stack trace. */
