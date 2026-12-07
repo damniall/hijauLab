@@ -81,6 +81,13 @@ export const reportInput = z.object({
   conceptId: z.uuid(),
 });
 
+export const chatInput = z.object({
+  messages: z
+    .array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().trim().min(1).max(1500) }))
+    .min(1)
+    .max(12),
+});
+
 // ---------- AI outputs (structured output schemas) ----------
 
 export const aiIdea = z.object({

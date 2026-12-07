@@ -17,40 +17,74 @@ const FALLBACK_MODELS = (process.env.GEMINI_FALLBACK_MODEL || "gemini-flash-lite
 const TOTAL_BUDGET_MS = 50_000;
 const PER_MODEL_TIMEOUT_MS = 25_000;
 
-/** Generate a JSON object that matches `schema` (validated by Zod). */
-export async function generateStructured<S extends z.ZodType>(opts: {
-  schema: S;
-  system: string;
-  prompt: string;
-}): Promise<z.infer<S>> {
+/**
+ * Run `call` with the primary model, then each fallback model in turn when the
+ * one before it is overloaded, rate limited or too slow. Free-tier models are
+ * often briefly busy (503/429); moving on is faster than retrying the same one.
+ */
+async function withModelFallback<T>(
+  call: (modelId: string, signal: AbortSignal) => Promise<T>,
+  totalBudgetMs = TOTAL_BUDGET_MS,
+  perModelTimeoutMs = PER_MODEL_TIMEOUT_MS,
+): Promise<T> {
   const models = [...new Set([PRIMARY_MODEL, ...FALLBACK_MODELS])];
   const started = Date.now();
   let lastError: unknown;
 
   for (const [i, modelId] of models.entries()) {
-    const remaining = TOTAL_BUDGET_MS - (Date.now() - started);
-    if (remaining < 5_000) break;
+    const remaining = totalBudgetMs - (Date.now() - started);
+    if (remaining < 4_000) break;
     try {
-      const { output } = await generateText({
-        model: google(modelId),
-        system: opts.system,
-        prompt: opts.prompt,
-        output: Output.object({ schema: opts.schema }),
-        // Free-tier models are often briefly overloaded (503) or rate limited (429).
-        // Moving to the next model is faster than retrying the same busy one.
-        maxRetries: 0,
-        abortSignal: AbortSignal.timeout(Math.min(PER_MODEL_TIMEOUT_MS, remaining)),
-        temperature: 0.9,
-      });
+      const result = await call(modelId, AbortSignal.timeout(Math.min(perModelTimeoutMs, remaining)));
       if (i > 0) console.error(`AI answered with fallback model ${modelId}`);
-      return output as z.infer<S>;
+      return result;
     } catch (err) {
       lastError = err;
       if (!isRetryableModelError(err)) throw err;
       console.error(`AI model ${modelId} unavailable (${err instanceof Error ? err.message.slice(0, 80) : "error"}), trying next`);
     }
   }
-  throw lastError;
+  throw lastError ?? new Error("AI unavailable");
+}
+
+/** Generate a JSON object that matches `schema` (validated by Zod). */
+export async function generateStructured<S extends z.ZodType>(opts: {
+  schema: S;
+  system: string;
+  prompt: string;
+}): Promise<z.infer<S>> {
+  return withModelFallback(async (modelId, abortSignal) => {
+    const { output } = await generateText({
+      model: google(modelId),
+      system: opts.system,
+      prompt: opts.prompt,
+      output: Output.object({ schema: opts.schema }),
+      maxRetries: 0,
+      abortSignal,
+      temperature: 0.9,
+    });
+    return output as z.infer<S>;
+  });
+}
+
+/** Plain-text chat reply (assistant). Shorter time budget so the chat feels responsive. */
+export async function generateReply(opts: {
+  system: string;
+  messages: { role: "user" | "assistant"; content: string }[];
+}): Promise<string> {
+  return withModelFallback(async (modelId, abortSignal) => {
+    const { text } = await generateText({
+      model: google(modelId),
+      system: opts.system,
+      messages: opts.messages,
+      maxRetries: 0,
+      abortSignal,
+      temperature: 0.4,
+      maxOutputTokens: 600,
+    });
+    if (!text.trim()) throw new Error("AI returned an empty reply (unavailable)");
+    return text.trim();
+  }, 32_000, 10_000); // a chat reply should not wait long on one busy model
 }
 
 /** Overloaded, rate-limited or retired model: worth trying the fallback model. */

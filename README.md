@@ -21,7 +21,16 @@ SDG 9 (Target 9.b), supported by SDG 12 and SDG 8.
 | 5 | Uji Bersama (`/validate`) | Validators swipe right (would buy) or left (not for me), then answer a micro-survey and can pre-register their interest. Share links and QR codes collect votes offline. |
 | 6 | Insight dashboard + report (`/concepts/[id]`) | See the demand score, price willingness, audience by state and reasons. Once there are enough votes, generate an AI go / pivot / stop viability report. |
 
-There is also an admin panel (`/admin`) for moderation, waste streams and platform statistics, plus a profile page with points and badges, a resource library and a BM/EN toggle.
+There is also an admin panel (`/admin`) for moderation, waste streams and platform statistics, a resource library and a BM/EN toggle.
+
+| Extra | What it does |
+|---|---|
+| Impact estimate | Waste diverted (kg, or kWh for energy) and CO₂e avoided per year, from the would-buy votes and how often people said they would buy. The per-unit assumptions are shown on screen. |
+| Validation certificate (`/concepts/[id]/certificate`) | A printable A4 certificate with the results, verdict, impact and a QR code. Use **Download PDF** and choose *Save as PDF*. |
+| Leaderboard (`/leaderboard`) | Top validators this week and all time, plus this week's top-rated ideas. Only first names and initials are shown. |
+| Badges and weekly challenges | Eight badges and three weekly challenges on the profile page, based on votes, surveys, comments, cards and reports. |
+| Tanya HijauLab | A floating bilingual AI assistant for green-business questions (30 messages per user per hour). |
+| Offline fallback | If every Gemini model is busy, the viability report is written from the vote numbers with fixed rules, and the assistant gives a built-in answer, so a demo never dead-ends. |
 
 ## Tech stack (all free tiers, RM0)
 
@@ -37,6 +46,7 @@ You need Node.js 20.9 or newer.
 2. Open **SQL Editor** and run each file in [`supabase/migrations/`](supabase/migrations) **in order**:
    - `0001_init.sql` (tables, RLS, functions, storage bucket)
    - `0002_seed_waste_streams.sql`
+   - `0003_chat_and_impact.sql` (assistant rate limit, would-buy frequency for the impact estimate)
 3. In **Authentication → Sign In / Providers → Email**, turn off **Confirm email** if you want instant sign-up during the demo. Leave it on to require email confirmation.
 4. In **Project Settings → API**, copy the Project URL, the `anon` key and the `service_role` key.
 
@@ -99,6 +109,7 @@ where id = (select id from auth.users where email = 'you@example.com');
 - One vote per user per card (database unique constraint). You cannot vote on your own card.
 - AI keys stay on the server. Each AI route requires login, validates input with Zod, and is limited to 10 requests per user per hour. Quota errors show a friendly message.
 - The viability report's numbers (demand score, votes, median price) are computed in SQL. The AI writes only the explanation.
+- The leaderboard reads everyone's votes on the server only and sends just counts, points and short names to the browser. Nobody can see who voted for what.
 
 ## Project structure
 
@@ -107,7 +118,9 @@ app/                 pages and API routes (App Router)
   api/ai/*           generate, remix, report (Gemini)
   api/cron/keep-alive
 components/          UI components (swipe deck, charts, forms)
-lib/ai/              gemini.ts (only file that calls the AI SDK), prompts.ts
+lib/ai/              gemini.ts (only file that calls the AI SDK), prompts.ts, fallback.ts (offline answers)
+lib/impact.ts        impact estimate (assumptions per waste stream)
+lib/server/gamification.ts  badges, weekly challenges, leaderboard
 lib/actions/         server actions (ideas, concepts, votes, admin)
 lib/supabase/        browser, server and service-role clients
 lib/i18n/            BM / English dictionary

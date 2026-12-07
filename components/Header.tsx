@@ -20,6 +20,7 @@ export function Header({ profile, lang, t }: { profile: Profile | null; lang: La
         { href: "/generate", label: t["nav.generate"] },
         { href: "/ideas", label: t["nav.ideas"] },
         { href: "/validate", label: t["nav.validate"] },
+        { href: "/leaderboard", label: t["nav.leaderboard"] },
         { href: "/resources", label: t["nav.resources"] },
         ...(profile.is_admin ? [{ href: "/admin", label: t["nav.admin"] }] : []),
       ]

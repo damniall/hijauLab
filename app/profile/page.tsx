@@ -3,20 +3,16 @@ import Link from "next/link";
 import { ProfileForm } from "@/components/ProfileForm";
 import { requireProfile } from "@/lib/server/auth";
 import { getT } from "@/lib/i18n/server";
+import { BADGES, WEEKLY_CHALLENGES, getActivity } from "@/lib/server/gamification";
+import { ScrambleNumber } from "@/components/landing/Motion";
 
 export const metadata: Metadata = { title: "Profile" };
 
-// G1 badges are a designed feature: thresholds are computed from points.
-const BADGES = [
-  { min: 10, icon: "🌱", name: "First Vote" },
-  { min: 100, icon: "🌿", name: "Green Voice" },
-  { min: 300, icon: "🌳", name: "Validator Pro" },
-  { min: 1000, icon: "🏆", name: "Community Champion" },
-];
-
 export default async function ProfilePage() {
   const { supabase, profile, user } = await requireProfile("/profile");
-  const { t } = await getT();
+  const { t, lang } = await getT();
+  const ms = lang === "ms";
+  const activity = await getActivity(user.id, profile.points);
   const { data: votes } = await supabase
     .from("votes")
     .select("id, would_buy, created_at, concept_id, concepts(title)")
@@ -36,26 +32,54 @@ export default async function ProfilePage() {
       <h1 className="text-3xl font-black tracking-tight sm:text-4xl">👤 {t("profile.title")}</h1>
 
       <section className="grid gap-3 sm:grid-cols-[200px_1fr]">
-        <div className="card text-center">
-          <p className="text-xs text-muted">{t("profile.points")}</p>
-          <p className="text-4xl font-extrabold text-brand">{profile.points}</p>
+        <div className="card flex flex-col justify-between text-center">
+          <div>
+            <p className="text-xs text-muted">{t("profile.points")}</p>
+            <p className="text-5xl font-black tracking-tighter text-brand"><ScrambleNumber value={profile.points} /></p>
+          </div>
+          <Link href="/leaderboard" className="btn-outline mt-3 w-full text-xs">🏆 {t("prof.leaderboard")}</Link>
         </div>
         <div className="card">
           <h2 className="mb-2 font-semibold">{t("profile.badges")}</h2>
-          <ul className="flex flex-wrap gap-2">
+          <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {BADGES.map((b) => {
-              const earned = profile.points >= b.min;
+              const earned = b.earned(activity);
               return (
-                <li key={b.name} className={`rounded-xl border px-3 py-2 text-center text-xs ${earned ? "border-brand bg-brand-light" : "border-dashed border-line-strong opacity-60"}`}>
-                  <span className="block text-2xl" aria-hidden="true">{b.icon}</span>
-                  {b.name}
-                  <span className="sr-only">{earned ? " (earned)" : ` (locked, needs ${b.min} points)`}</span>
-                  {!earned && <span className="block text-[10px] text-muted" aria-hidden="true">{b.min} pts</span>}
+                <li
+                  key={b.id}
+                  className={`rounded-xl border px-2 py-2.5 text-center text-xs ${earned ? "border-brand/60 bg-brand-light" : "border-dashed border-line-strong opacity-55"}`}
+                >
+                  <span className={`block text-2xl ${earned ? "" : "grayscale"}`} aria-hidden="true">{b.icon}</span>
+                  <span className="block font-semibold">{ms ? b.ms : b.en}</span>
+                  <span className="block text-[10px] text-muted">{ms ? b.hintMs : b.hintEn}</span>
+                  <span className="sr-only"> ({earned ? t("prof.earned") : t("prof.locked")})</span>
                 </li>
               );
             })}
           </ul>
         </div>
+      </section>
+
+      <section className="card" aria-labelledby="challenges">
+        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="challenges" className="font-semibold">🎯 {t("prof.challenges")}</h2>
+          <p className="text-xs text-muted">{t("prof.resets")}</p>
+        </div>
+        <ul className="grid gap-3 md:grid-cols-3">
+          {WEEKLY_CHALLENGES.map((c) => {
+            const done = Math.min(c.progress(activity), c.target);
+            const pct = Math.round((100 * done) / c.target);
+            return (
+              <li key={c.id} className={`rounded-xl border p-3 ${done >= c.target ? "border-brand/60 bg-brand-light" : "border-line bg-surface-2"}`}>
+                <p className="text-sm font-semibold"><span aria-hidden="true">{c.icon} </span>{ms ? c.ms : c.en}</p>
+                <div className="mt-2 h-2 overflow-hidden rounded-full bg-track" role="progressbar" aria-valuemin={0} aria-valuemax={c.target} aria-valuenow={done} aria-label={ms ? c.ms : c.en}>
+                  <div className="h-full rounded-full bg-brand transition-all" style={{ width: `${pct}%` }} />
+                </div>
+                <p className="mt-1 text-right text-xs text-muted">{done >= c.target ? "✓ " : ""}{done} / {c.target}</p>
+              </li>
+            );
+          })}
+        </ul>
       </section>
 
       <section className="card">

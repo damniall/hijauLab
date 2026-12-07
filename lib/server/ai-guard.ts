@@ -2,10 +2,10 @@ import "server-only";
 import { NextResponse } from "next/server";
 import type { SupabaseClient, User } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
-import { AI_LIMIT_PER_HOUR } from "@/lib/config";
+import { AI_LIMIT_PER_HOUR, CHAT_LIMIT_PER_HOUR } from "@/lib/config";
 import { isQuotaError } from "@/lib/ai/gemini";
 
-type Kind = "generate" | "remix" | "report";
+type Kind = "generate" | "remix" | "report" | "chat";
 
 export function jsonError(message: string, status: number) {
   return NextResponse.json({ error: message }, { status });
@@ -29,8 +29,9 @@ export async function aiGuard(
     .eq("user_id", data.user.id)
     .eq("kind", kind)
     .gte("created_at", since);
-  if ((count ?? 0) >= AI_LIMIT_PER_HOUR) {
-    return { error: jsonError(`You've used ${AI_LIMIT_PER_HOUR} AI requests this hour. Please try again later.`, 429) };
+  const limit = kind === "chat" ? CHAT_LIMIT_PER_HOUR : AI_LIMIT_PER_HOUR;
+  if ((count ?? 0) >= limit) {
+    return { error: jsonError(`You've used ${limit} AI requests this hour. Please try again later.`, 429) };
   }
 
   await supabase.from("ai_usage").insert({ user_id: data.user.id, kind });

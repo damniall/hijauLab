@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ReportView } from "./ReportView";
+import { ImpactCard } from "@/components/ImpactCard";
+import { estimateImpact } from "@/lib/impact";
+import { dictionaries } from "@/lib/i18n/dictionaries";
 import { requireProfile } from "@/lib/server/auth";
 import { getT } from "@/lib/i18n/server";
 import { MIN_VOTES } from "@/lib/config";
@@ -12,17 +15,19 @@ export const metadata: Metadata = { title: "Viability report" };
 export default async function ReportPage({ params }: PageProps<"/concepts/[id]/report">) {
   const { id } = await params;
   const { supabase, user } = await requireProfile(`/concepts/${id}/report`);
-  const { t } = await getT();
+  const { t, lang } = await getT();
 
   const { data } = await supabase.from("concepts").select("*").eq("id", id).maybeSingle();
   const concept = data as Concept | null;
   if (!concept || concept.owner_id !== user.id) notFound();
 
-  const [{ data: statsData }, { data: reportData }] = await Promise.all([
+  const [{ data: statsData }, { data: reportData }, { data: streamData }] = await Promise.all([
     supabase.rpc("concept_stats", { p_concept: id }),
     supabase.from("reports").select("*").eq("concept_id", id).order("created_at", { ascending: false }).limit(1).maybeSingle(),
+    supabase.from("waste_streams").select("slug").eq("id", concept.stream_id ?? -1).maybeSingle(),
   ]);
   const stats = statsData as ConceptStats;
+  const impact = estimateImpact(stats, (streamData as { slug: string } | null)?.slug);
 
   return (
     <div className="mx-auto max-w-2xl space-y-4">
@@ -35,6 +40,7 @@ export default async function ReportPage({ params }: PageProps<"/concepts/[id]/r
         votes={stats.total_votes}
         minVotes={MIN_VOTES}
       />
+      {stats.total_votes >= MIN_VOTES && <ImpactCard impact={impact} lang={lang} t={dictionaries[lang]} />}
     </div>
   );
 }

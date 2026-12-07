@@ -1,8 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { generateStructured } from "@/lib/ai/gemini";
 import { reportPrompt, reportSystem } from "@/lib/ai/prompts";
-import { aiErrorResponse, aiGuard, jsonError } from "@/lib/server/ai-guard";
-import { aiReport, firstError, reportInput } from "@/lib/validation/schemas";
+import { aiGuard, jsonError } from "@/lib/server/ai-guard";
+import { ruleBasedReport } from "@/lib/ai/fallback";
+import { aiReport, firstError, reportInput, type AiReport } from "@/lib/validation/schemas";
 import { getLang } from "@/lib/i18n/server";
 import { MIN_VOTES } from "@/lib/config";
 import type { Concept, ConceptStats, Report } from "@/lib/types";
@@ -32,7 +33,8 @@ export async function POST(request: NextRequest) {
 
   const medianPrice = stats.median_price === null ? null : Math.round(stats.median_price * 100) / 100;
   const lang = await getLang();
-  let ai;
+  let ai: AiReport;
+  let source: "ai" | "rules" = "ai";
   try {
     ai = await generateStructured({
       schema: aiReport,
@@ -57,7 +59,11 @@ export async function POST(request: NextRequest) {
       }),
     });
   } catch (err) {
-    return aiErrorResponse(err);
+    // Every model busy: write the report from the numbers with fixed rules, so
+    // the founder (and a live demo) still gets a verdict.
+    console.error("AI report failed, using rule-based report", err instanceof Error ? err.message : err);
+    ai = ruleBasedReport({ title: concept.title, priceMin: Number(concept.price_min), priceMax: Number(concept.price_max), stats, lang });
+    source = "rules";
   }
 
   const { data: saved, error } = await supabase
@@ -69,7 +75,7 @@ export async function POST(request: NextRequest) {
       median_price: medianPrice,
       verdict: ai.verdict,
       summary: ai.summary,
-      details: { headline: ai.headline, strengths: ai.strengths, risks: ai.risks, next_steps: ai.next_steps },
+      details: { headline: ai.headline, strengths: ai.strengths, risks: ai.risks, next_steps: ai.next_steps, source },
     })
     .select("*")
     .single();

@@ -3,6 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import QRCode from "qrcode";
 import { InsightCharts } from "@/components/InsightCharts";
+import { ImpactCard } from "@/components/ImpactCard";
+import { estimateImpact } from "@/lib/impact";
+import { dictionaries } from "@/lib/i18n/dictionaries";
 import { ConceptActions, SharePanel } from "./ConceptActions";
 import { requireProfile } from "@/lib/server/auth";
 import { getT } from "@/lib/i18n/server";
@@ -25,14 +28,18 @@ function Stat({ label, value, sub }: { label: string; value: string; sub?: strin
 export default async function ConceptDashboardPage({ params }: PageProps<"/concepts/[id]">) {
   const { id } = await params;
   const { supabase, user } = await requireProfile(`/concepts/${id}`);
-  const { t } = await getT();
+  const { t, lang } = await getT();
 
   const { data } = await supabase.from("concepts").select("*").eq("id", id).maybeSingle();
   const concept = data as Concept | null;
   if (!concept || concept.owner_id !== user.id) notFound();
 
-  const { data: statsData } = await supabase.rpc("concept_stats", { p_concept: id });
+  const [{ data: statsData }, { data: streamData }] = await Promise.all([
+    supabase.rpc("concept_stats", { p_concept: id }),
+    supabase.from("waste_streams").select("slug").eq("id", concept.stream_id ?? -1).maybeSingle(),
+  ]);
   const stats = statsData as ConceptStats;
+  const impact = estimateImpact(stats, (streamData as { slug: string } | null)?.slug);
   const shareUrl = `${SITE_URL}/validate/${id}`;
   const qr = await QRCode.toDataURL(shareUrl, { margin: 1, width: 240, color: { dark: "#174f36", light: "#ffffff" } });
   const unlocked = stats.total_votes >= MIN_VOTES;
@@ -70,12 +77,21 @@ export default async function ConceptDashboardPage({ params }: PageProps<"/conce
             </div>
           )}
         </div>
-        <Link href={`/concepts/${id}/report`} className={unlocked ? "btn-primary" : "btn-outline"}>
-          {t("report.title")} →
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link href={`/concepts/${id}/report`} className={unlocked ? "btn-primary" : "btn-outline"}>
+            {t("report.title")} →
+          </Link>
+          {unlocked && (
+            <Link href={`/concepts/${id}/certificate`} className="btn-outline">
+              📜 {t("cert.link")}
+            </Link>
+          )}
+        </div>
       </section>
 
       {concept.published && !concept.hidden && <SharePanel url={shareUrl} qr={qr} />}
+
+      <ImpactCard impact={impact} lang={lang} t={dictionaries[lang]} />
 
       <InsightCharts stats={stats} priceMin={Number(concept.price_min)} priceMax={Number(concept.price_max)} />
     </div>

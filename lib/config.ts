@@ -7,6 +7,8 @@ export const MIN_VOTES = (() => {
 
 /** AI calls allowed per user, per kind, per hour. */
 export const AI_LIMIT_PER_HOUR = 10;
+/** Assistant chat messages allowed per user per hour (cheaper, shorter calls). */
+export const CHAT_LIMIT_PER_HOUR = 30;
 
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 

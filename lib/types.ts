@@ -74,6 +74,8 @@ export interface ConceptStats {
   median_price: number | null;
   prices: number[];
   frequency: Record<Frequency, number>;
+  /** Same, counting only people who said "would buy" (added in migration 0003). */
+  frequency_yes?: Record<Frequency, number>;
   states: { state: string; votes: number; yes: number }[];
   reasons: string[];
   interest_count: number;
@@ -84,6 +86,8 @@ export interface ReportDetails {
   strengths: string[];
   risks: string[];
   next_steps: string[];
+  /** "rules" when every AI model was busy and the report was written from the numbers. */
+  source?: "ai" | "rules";
 }
 
 export interface Report {

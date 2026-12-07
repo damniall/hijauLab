@@ -59,6 +59,10 @@ export function ReportView({ conceptId, initial, votes, minVotes }: { conceptId:
             <div className="rounded-lg bg-surface-2 p-2"><dt className="text-xs text-muted">{t("dash.median")}</dt><dd className="text-lg font-bold">{report.median_price === null ? "–" : `RM${Number(report.median_price).toFixed(2)}`}</dd></div>
           </dl>
 
+          {report.details.source === "rules" && (
+            <p className="rounded-lg border border-amber-400/40 bg-amber-400/10 px-3 py-2 text-xs text-amber-200">⚙️ {t("report.rules")}</p>
+          )}
+
           <p className="text-sm leading-relaxed">{report.summary}</p>
 
           {([
@@ -83,9 +87,16 @@ export function ReportView({ conceptId, initial, votes, minVotes }: { conceptId:
       )}
 
       {unlocked && (
-        <button type="button" onClick={generate} disabled={loading} className="btn-primary">
-          {loading ? t("report.generating") : report ? t("report.regenerate") : `✨ ${t("report.generate")}`}
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={generate} disabled={loading} className="btn-primary">
+            {loading ? t("report.generating") : report ? t("report.regenerate") : `✨ ${t("report.generate")}`}
+          </button>
+          {report && (
+            <a href={`/concepts/${conceptId}/certificate`} className="btn-outline">
+              📜 {t("cert.link")}
+            </a>
+          )}
+        </div>
       )}
       {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
     </div>
