@@ -1,36 +1,136 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# HijauLab 🌱
 
-## Getting Started
+**Idea hijau, diuji bersama** (Green ideas, validated together)
 
-First, run the development server:
+HijauLab is a web app for Malaysian youth and micro-entrepreneurs. You **generate** sustainable business ideas with AI, then **validate** them with real community feedback (swipe votes and a 3-question micro-survey) before spending any money.
+
+BIK 20803 Creativity and Innovation, Semester I 2026/2027, UTHM.
+SDG 9 (Target 9.b), supported by SDG 12 and SDG 8.
+
+- **Live app:** _add your Vercel URL here_
+- **Pitch video:** _add your YouTube link here_
+
+## What you can do
+
+| Step | Screen | What happens |
+|---|---|---|
+| 1 | Sign up / Onboarding | Email or Google login. Pick a role (founder, validator or both), state and interests. |
+| 2 | Jana Idea (`/generate`) | Pick a waste stream and your constraints. Gemini suggests 5 ideas with Malaysian context (RM prices, local rules). Rework any idea with SCAMPER remix buttons. |
+| 3 | Idea Board (`/ideas`) | Save, edit, shortlist, rank and archive ideas. |
+| 4 | Concept Card Builder (`/concepts/new`) | Build a card: problem, solution, price range, impact, cover image and a mini circular canvas. Publish it. |
+| 5 | Uji Bersama (`/validate`) | Validators swipe right (would buy) or left (not for me), then answer a micro-survey and can pre-register their interest. Share links and QR codes collect votes offline. |
+| 6 | Insight dashboard + report (`/concepts/[id]`) | See the demand score, price willingness, audience by state and reasons. Once there are enough votes, generate an AI go / pivot / stop viability report. |
+
+There is also an admin panel (`/admin`) for moderation, waste streams and platform statistics, plus a profile page with points and badges, a resource library and a BM/EN toggle.
+
+## Tech stack (all free tiers, RM0)
+
+Next.js 16 (App Router, TypeScript), Tailwind CSS 4, Supabase (Postgres, Auth, Storage, RLS), Google Gemini via the Vercel AI SDK, Zod, Recharts, `qrcode`, and Vercel Hobby hosting.
+
+## Run it locally
+
+You need Node.js 20.9 or newer.
+
+### 1. Create a Supabase project (free)
+
+1. Go to [supabase.com](https://supabase.com) → **New project**.
+2. Open **SQL Editor** and run each file in [`supabase/migrations/`](supabase/migrations) **in order**:
+   - `0001_init.sql` (tables, RLS, functions, storage bucket)
+   - `0002_seed_waste_streams.sql`
+3. In **Authentication → Sign In / Providers → Email**, turn off **Confirm email** if you want instant sign-up during the demo. Leave it on to require email confirmation.
+4. In **Project Settings → API**, copy the Project URL, the `anon` key and the `service_role` key.
+
+### 2. Get a Gemini API key (free)
+
+Open [Google AI Studio](https://aistudio.google.com/apikey) and create an API key. Free-tier data may be used by Google to improve its products, so the app never sends names or emails to Gemini.
+
+### 3. Configure and start
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local   # then fill in the values
+npm run dev                  # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+| Variable | Where it is used |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Browser and server |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server only: admin panel, keep-alive cron, seed script |
+| `GOOGLE_GENERATIVE_AI_API_KEY` | Server only: Gemini |
+| `GEMINI_MODEL` | Default `gemini-flash-latest`. Check the model names available in AI Studio. |
+| `CRON_SECRET` | Any long random string. Protects `/api/cron/keep-alive`. |
+| `NEXT_PUBLIC_SITE_URL` | Used in share links and QR codes, e.g. `https://hijaulab.vercel.app` |
+| `MIN_VOTES` | Optional. Votes needed before the report unlocks (default 30 in production, 5 in dev). |
+| `DEMO_PASSWORD` | Only for the seed script |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 4. Seed demo data (recommended before presenting)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run seed:demo
+```
 
-## Learn More
+This creates `demo.founder@hijaulab.test`, 40 validator accounts and 4 published concept cards with about 35 votes each, so the dashboard and report are never empty. Log in as `demo.founder@hijaulab.test` with your `DEMO_PASSWORD`. You can run the script again at any time: it deletes and recreates only `@hijaulab.test` accounts.
 
-To learn more about Next.js, take a look at the following resources:
+### 5. Make yourself an admin
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Sign up in the app, then run this in the Supabase SQL editor:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```sql
+update public.profiles set is_admin = true
+where id = (select id from auth.users where email = 'you@example.com');
+```
 
-## Deploy on Vercel
+## Deploy to Vercel
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. Push this repo to a **public** GitHub repository.
+2. In Vercel, **Add New → Project** and import the repo. Next.js is detected automatically.
+3. Add every variable from `.env.local` (except `DEMO_PASSWORD`) for Production and Preview.
+4. Deploy, then copy the live URL into `NEXT_PUBLIC_SITE_URL` and redeploy.
+5. In Supabase → **Authentication → URL Configuration**, set the Site URL to your Vercel URL and add `https://<app>.vercel.app/**` as a redirect URL.
+6. **Google login (optional):** create an OAuth client in Google Cloud Console with the redirect URI `https://<project>.supabase.co/auth/v1/callback`, then paste the client ID and secret into Supabase → Authentication → Providers → Google.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+`vercel.json` runs `/api/cron/keep-alive` once a day, so the free Supabase project is not paused for inactivity.
+
+## Security and privacy
+
+- Row Level Security is on for every table. Column grants stop users from changing `is_admin`, `points`, `hidden` or `featured`.
+- Founders never see who voted. Dashboard numbers come from the `concept_stats()` database function, which returns only anonymous aggregates.
+- One vote per user per card (database unique constraint). You cannot vote on your own card.
+- AI keys stay on the server. Each AI route requires login, validates input with Zod, and is limited to 10 requests per user per hour. Quota errors show a friendly message.
+- The viability report's numbers (demand score, votes, median price) are computed in SQL. The AI writes only the explanation.
+
+## Project structure
+
+```
+app/                 pages and API routes (App Router)
+  api/ai/*           generate, remix, report (Gemini)
+  api/cron/keep-alive
+components/          UI components (swipe deck, charts, forms)
+lib/ai/              gemini.ts (only file that calls the AI SDK), prompts.ts
+lib/actions/         server actions (ideas, concepts, votes, admin)
+lib/supabase/        browser, server and service-role clients
+lib/i18n/            BM / English dictionary
+lib/validation/      Zod schemas
+proxy.ts             session refresh and route protection (Next 16 "proxy", formerly middleware)
+supabase/migrations/ SQL schema and seed
+scripts/seed-demo.mjs demo data
+```
+
+## Scripts
+
+```bash
+npm run dev        # development server
+npm run build      # production build (run before every push)
+npm run lint
+npm run typecheck
+npm run seed:demo  # demo data
+```
+
+## Team
+
+- Muhammad Fareez Danial Bin Mohd Ashadi Azwan: Leader, lead developer (AI ideation, backend, admin)
+- Adil Nafeez Bin Mohd Nizam: UI/UX, validation module
+
+## Disclaimer
+
+HijauLab is a student prototype. AI-generated ideas and reports are suggestions, not professional business or financial advice.

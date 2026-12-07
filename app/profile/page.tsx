@@ -79,6 +79,9 @@ export default async function ProfilePage() {
         )}
       </section>
 
+      {profile.is_admin && (
+        <Link href="/admin" className="btn-outline w-full">🛡️ {t("nav.admin")}</Link>
+      )}
       <p className="text-center text-xs text-muted">{user.email}</p>
     </div>
   );
