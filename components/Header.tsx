@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { HeaderNav } from "./HeaderNav";
+import { HeaderShell } from "./HeaderShell";
 import { signOut, toggleLang } from "@/lib/actions/session";
 import type { Profile } from "@/lib/types";
 import type { Dict, Lang } from "@/lib/i18n/dictionaries";
 
 export function Logo() {
   return (
-    <span className="text-lg font-extrabold tracking-tight text-brand">
+    <span className="text-lg font-extrabold tracking-tight text-brand group-data-dark:text-emerald-400">
       <span aria-hidden="true">🌱 </span>HijauLab
     </span>
   );
@@ -25,7 +26,7 @@ export function Header({ profile, lang, t }: { profile: Profile | null; lang: La
     : [];
 
   return (
-    <header className="sticky top-0 z-30 border-b border-gray-200 bg-white/95 pt-[env(safe-area-inset-top)] backdrop-blur">
+    <HeaderShell>
       <div className="mx-auto flex h-14 max-w-6xl items-center gap-4 px-4 sm:px-6">
         <Link href={profile?.onboarded ? "/dashboard" : "/"} aria-label="HijauLab home" className="shrink-0">
           <Logo />
@@ -36,7 +37,7 @@ export function Header({ profile, lang, t }: { profile: Profile | null; lang: La
             <input type="hidden" name="lang" value={lang === "en" ? "ms" : "en"} />
             <button
               type="submit"
-              className="rounded-md border border-gray-300 px-2 py-1 text-xs font-semibold text-muted hover:border-brand hover:text-brand"
+              className="rounded-md border border-gray-300 px-2 py-1 text-xs font-semibold text-muted hover:border-brand hover:text-brand group-data-dark:border-white/20 group-data-dark:text-white/70 group-data-dark:hover:border-emerald-400 group-data-dark:hover:text-emerald-300"
               aria-label={lang === "en" ? "Tukar ke Bahasa Melayu" : "Switch to English"}
             >
               {t["lang.switch"]}
@@ -44,11 +45,11 @@ export function Header({ profile, lang, t }: { profile: Profile | null; lang: La
           </form>
           {profile ? (
             <>
-              <Link href="/profile" className="hidden max-w-40 truncate text-sm text-muted hover:text-brand lg:inline">
+              <Link href="/profile" className="hidden max-w-40 truncate text-sm text-muted hover:text-brand group-data-dark:text-white/70 group-data-dark:hover:text-emerald-300 lg:inline">
                 {profile.name ?? t["nav.profile"]}
               </Link>
               <form action={signOut}>
-                <button type="submit" className="btn-ghost px-2 py-1 text-xs">
+                <button type="submit" className="btn-ghost px-2 py-1 text-xs group-data-dark:text-white/70 group-data-dark:hover:bg-white/10">
                   {t["nav.logout"]}
                 </button>
               </form>
@@ -60,6 +61,6 @@ export function Header({ profile, lang, t }: { profile: Profile | null; lang: La
           )}
         </div>
       </div>
-    </header>
+    </HeaderShell>
   );
 }

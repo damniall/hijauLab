@@ -36,3 +36,70 @@ body {
   @apply rounded-2xl border border-gray-200 bg-white p-4 shadow-sm;
 }
 }
+
+/* ---------- Landing page (dark, cinematic) ---------- */
+body {
+  overflow-x: clip; /* full-bleed landing sections use 100vw */
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(32px);
+  filter: blur(6px);
+  transition: opacity 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), filter 0.9s ease;
+}
+.reveal.is-in {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+.scramble-ghost {
+  position: absolute;
+  inset: 0;
+  transform: translate(0.06em, -0.04em);
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(134, 239, 172, 0.7);
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+
+/* Hero parallax: --p goes 0 to 1 as the hero scrolls away */
+.hero-word {
+  transform: translate3d(0, calc(var(--p, 0) * 140px), 0) scale(calc(1 + var(--p, 0) * 0.25));
+  opacity: calc(1 - var(--p, 0) * 1.2);
+}
+.hero-phone {
+  transform: translate3d(0, calc(var(--p, 0) * -90px), 0) rotate(calc(var(--p, 0) * -6deg)) scale(calc(1 - var(--p, 0) * 0.08));
+}
+.hero-glow {
+  animation: glow-breathe 6s ease-in-out infinite;
+}
+@keyframes glow-breathe {
+  0%, 100% { opacity: 0.85; transform: translateX(-50%) scale(1); }
+  50% { opacity: 1; transform: translateX(-50%) scale(1.08); }
+}
+
+.marquee {
+  animation: marquee 32s linear infinite;
+}
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+
+.float-slow {
+  animation: float 7s ease-in-out infinite;
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(-4deg); }
+  50% { transform: translateY(-14px) rotate(-2deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; filter: none; transition: none; }
+  .hero-word, .hero-phone { transform: none; opacity: 1; }
+  .hero-glow, .marquee, .float-slow { animation: none; }
+}
+body:has(.landing-dark) {
+  background: #050806;
+}
