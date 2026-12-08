@@ -15,36 +15,68 @@ const FALLBACK_MODELS = (process.env.GEMINI_FALLBACK_MODEL || "gemini-flash-lite
 
 // The AI routes have maxDuration = 60 s; stay inside it.
 const TOTAL_BUDGET_MS = 50_000;
-const PER_MODEL_TIMEOUT_MS = 25_000;
+const HEDGE_AFTER_MS = 12_000;
 
 /**
- * Run `call` with the primary model, then each fallback model in turn when the
- * one before it is overloaded, rate limited or too slow. Free-tier models are
- * often briefly busy (503/429); moving on is faster than retrying the same one.
+ * Hedged model fallback. Start the primary model; if it has not answered after
+ * `hedgeAfterMs`, also start the next model, and so on. The first successful
+ * answer wins and the others are cancelled. A model that fails fast (503/429)
+ * hands over to the next one immediately. Free-tier Gemini is often slow or
+ * busy, so this keeps the worst case short without slowing the normal case.
  */
 async function withModelFallback<T>(
   call: (modelId: string, signal: AbortSignal) => Promise<T>,
-  totalBudgetMs = TOTAL_BUDGET_MS,
-  perModelTimeoutMs = PER_MODEL_TIMEOUT_MS,
+  { totalBudgetMs = TOTAL_BUDGET_MS, hedgeAfterMs = HEDGE_AFTER_MS } = {},
 ): Promise<T> {
   const models = [...new Set([PRIMARY_MODEL, ...FALLBACK_MODELS])];
-  const started = Date.now();
-  let lastError: unknown;
+  const deadline = AbortSignal.timeout(totalBudgetMs);
 
-  for (const [i, modelId] of models.entries()) {
-    const remaining = totalBudgetMs - (Date.now() - started);
-    if (remaining < 4_000) break;
-    try {
-      const result = await call(modelId, AbortSignal.timeout(Math.min(perModelTimeoutMs, remaining)));
-      if (i > 0) console.error(`AI answered with fallback model ${modelId}`);
-      return result;
-    } catch (err) {
-      lastError = err;
-      if (!isRetryableModelError(err)) throw err;
-      console.error(`AI model ${modelId} unavailable (${err instanceof Error ? err.message.slice(0, 80) : "error"}), trying next`);
-    }
-  }
-  throw lastError ?? new Error("AI unavailable");
+  return new Promise<T>((resolve, reject) => {
+    const controllers: AbortController[] = [];
+    let next = 0;
+    let running = 0;
+    let settled = false;
+    let lastError: unknown;
+    let hedgeTimer: ReturnType<typeof setTimeout> | undefined;
+
+    const finish = (done: () => void) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(hedgeTimer);
+      controllers.forEach((c) => c.abort()); // cancel the losers
+      done();
+    };
+
+    const launch = () => {
+      if (settled || next >= models.length || deadline.aborted) return;
+      const index = next++;
+      const modelId = models[index];
+      const controller = new AbortController();
+      controllers.push(controller);
+      running++;
+      call(modelId, AbortSignal.any([controller.signal, deadline])).then(
+        (result) => {
+          if (index > 0) console.error(`AI answered with fallback model ${modelId}`);
+          finish(() => resolve(result));
+        },
+        (err) => {
+          running--;
+          if (settled) return;
+          lastError = err;
+          if (!isRetryableModelError(err)) return finish(() => reject(err));
+          console.error(`AI model ${modelId} unavailable (${err instanceof Error ? err.message.slice(0, 80) : "error"})`);
+          if (next < models.length && !deadline.aborted) launch();
+          else if (running === 0) finish(() => reject(lastError));
+        },
+      );
+      // If this model is slow, start the next one in parallel.
+      clearTimeout(hedgeTimer);
+      hedgeTimer = setTimeout(launch, hedgeAfterMs);
+    };
+
+    deadline.addEventListener("abort", () => finish(() => reject(lastError ?? new Error("AI request timed out"))), { once: true });
+    launch();
+  });
 }
 
 /** Generate a JSON object that matches `schema` (validated by Zod). */
@@ -84,7 +116,7 @@ export async function generateReply(opts: {
     });
     if (!text.trim()) throw new Error("AI returned an empty reply (unavailable)");
     return text.trim();
-  }, 32_000, 10_000); // a chat reply should not wait long on one busy model
+  }, { totalBudgetMs: 32_000, hedgeAfterMs: 7_000 }); // a chat reply should not wait long on one busy model
 }
 
 /** Overloaded, rate-limited or retired model: worth trying the fallback model. */
