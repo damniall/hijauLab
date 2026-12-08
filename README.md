@@ -7,7 +7,7 @@ HijauLab is a web app for Malaysian youth and micro-entrepreneurs. You **generat
 BIK 20803 Creativity and Innovation, Semester I 2026/2027, UTHM.
 SDG 9 (Target 9.b), supported by SDG 12 and SDG 8.
 
-- **Live app:** _add your Vercel URL here_
+- **Live app:** https://hijaulab.vercel.app
 - **Pitch video:** _add your YouTube link here_
 
 ## What you can do
