@@ -34,7 +34,7 @@ There is also an admin panel (`/admin`) for moderation, waste streams and platfo
 
 ## Tech stack (all free tiers, RM0)
 
-Next.js 16 (App Router, TypeScript), Tailwind CSS 4, Supabase (Postgres, Auth, Storage, RLS), Google Gemini via the Vercel AI SDK, Zod, Recharts, `qrcode`, and Vercel Hobby hosting.
+Next.js 16 (App Router, TypeScript), Tailwind CSS 4, Supabase (Postgres, Auth, Storage, RLS), Groq (Llama) and Google Gemini via the Vercel AI SDK, Zod, Recharts, `qrcode`, and Vercel Hobby hosting.
 
 ## Run it locally
 
@@ -66,7 +66,9 @@ npm run dev                  # http://localhost:3000
 |---|---|
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Browser and server |
 | `SUPABASE_SERVICE_ROLE_KEY` | Server only: admin panel, keep-alive cron, seed script |
-| `GOOGLE_GENERATIVE_AI_API_KEY` | Server only: Gemini |
+| `GROQ_API_KEY` | Server only. Main AI provider (free Llama models via Groq). Optional: without it the app uses Gemini only. |
+| `GROQ_MODEL` | Comma-separated Groq models, default `llama-3.3-70b-versatile,openai/gpt-oss-120b`. |
+| `GOOGLE_GENERATIVE_AI_API_KEY` | Server only: Gemini, the backup provider |
 | `GEMINI_MODEL` | Default `gemini-flash-latest`. Check the model names available in AI Studio. |
 | `GEMINI_FALLBACK_MODEL` | Comma-separated list, default `gemini-flash-lite-latest,gemini-3.5-flash-lite,gemini-3-flash-preview`. Tried in order when the main model is overloaded (503), rate limited (429) or too slow, so a demo keeps working on the free tier. |
 | `CRON_SECRET` | Any long random string. Protects `/api/cron/keep-alive`. |
@@ -118,7 +120,7 @@ app/                 pages and API routes (App Router)
   api/ai/*           generate, remix, report (Gemini)
   api/cron/keep-alive
 components/          UI components (swipe deck, charts, forms)
-lib/ai/              gemini.ts (only file that calls the AI SDK), prompts.ts, fallback.ts (offline answers)
+lib/ai/              llm.ts (only file that calls the AI SDK: Groq first, then Gemini), prompts.ts, fallback.ts (offline answers)
 lib/impact.ts        impact estimate (assumptions per waste stream)
 lib/server/gamification.ts  badges, weekly challenges, leaderboard
 lib/actions/         server actions (ideas, concepts, votes, admin)

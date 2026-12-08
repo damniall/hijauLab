@@ -5,7 +5,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { verifiedUser, type SessionUser } from "@/lib/server/auth";
 import { createClient } from "@/lib/supabase/server";
 import { AI_LIMIT_PER_HOUR, CHAT_LIMIT_PER_HOUR } from "@/lib/config";
-import { isQuotaError } from "@/lib/ai/gemini";
+import { isQuotaError } from "@/lib/ai/llm";
 
 type Kind = "generate" | "remix" | "report" | "chat";
 

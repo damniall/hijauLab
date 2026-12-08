@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { msg, zodMsg } from "@/lib/server/messages";
-import { generateReply } from "@/lib/ai/gemini";
+import { generateReply } from "@/lib/ai/llm";
 import { chatSystem } from "@/lib/ai/prompts";
 import { fallbackChatReply } from "@/lib/ai/fallback";
 import { aiGuard, jsonError } from "@/lib/server/ai-guard";

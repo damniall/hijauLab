@@ -1,17 +1,48 @@
 import "server-only";
-import { generateText, Output } from "ai";
+import { generateText, Output, type LanguageModel } from "ai";
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
-import type { z } from "zod";
+import { createGroq } from "@ai-sdk/groq";
+import { z } from "zod";
 
-// The ONLY file that talks to the AI provider. Swap provider/model here.
+// The ONLY file that talks to AI providers. Swap providers/models here.
+// Order: Groq (fast, free, Llama) first when GROQ_API_KEY is set, then Gemini.
 const google = createGoogleGenerativeAI({ apiKey: process.env.GOOGLE_GENERATIVE_AI_API_KEY });
+const groq = process.env.GROQ_API_KEY ? createGroq({ apiKey: process.env.GROQ_API_KEY }) : null;
 
-const PRIMARY_MODEL = process.env.GEMINI_MODEL || "gemini-flash-latest";
-// Comma-separated, tried in order when the model before it is overloaded or rate limited.
-const FALLBACK_MODELS = (process.env.GEMINI_FALLBACK_MODEL || "gemini-flash-lite-latest,gemini-3.5-flash-lite,gemini-3-flash-preview")
-  .split(",")
-  .map((m) => m.trim())
-  .filter(Boolean);
+const list = (value: string | undefined, fallback: string) =>
+  (value || fallback).split(",").map((m) => m.trim()).filter(Boolean);
+
+type ModelRef = {
+  id: string;
+  model: LanguageModel;
+  providerOptions?: Record<string, Record<string, string | boolean>>;
+  /** JSON mode without schema enforcement: the schema is spelled out in the prompt instead. */
+  schemaInPrompt?: boolean;
+};
+
+/** Groq model settings: Llama models use JSON mode; gpt-oss is a reasoning model, kept on low effort for speed. */
+function groqRef(id: string): ModelRef {
+  const isReasoning = id.startsWith("openai/gpt-oss") || id.includes("qwen3");
+  const strictJson = isReasoning || id.startsWith("moonshotai/");
+  return {
+    id: `groq:${id}`,
+    model: groq!(id),
+    schemaInPrompt: !strictJson,
+    providerOptions: {
+      groq: { structuredOutputs: strictJson, ...(isReasoning ? { reasoningEffort: "low", reasoningFormat: "hidden" } : {}) },
+    },
+  };
+}
+
+const MODELS: ModelRef[] = [
+  ...(groq ? list(process.env.GROQ_MODEL, "llama-3.3-70b-versatile,openai/gpt-oss-120b").map(groqRef) : []),
+  ...[
+    ...list(process.env.GEMINI_MODEL, "gemini-flash-latest"),
+    ...list(process.env.GEMINI_FALLBACK_MODEL, "gemini-flash-lite-latest,gemini-3.5-flash-lite,gemini-3-flash-preview"),
+  ]
+    .filter((id, i, all) => all.indexOf(id) === i)
+    .map((id): ModelRef => ({ id: `google:${id}`, model: google(id) })),
+];
 
 // The AI routes have maxDuration = 60 s; stay inside it.
 const TOTAL_BUDGET_MS = 50_000;
@@ -20,15 +51,16 @@ const HEDGE_AFTER_MS = 12_000;
 /**
  * Hedged model fallback. Start the primary model; if it has not answered after
  * `hedgeAfterMs`, also start the next model, and so on. The first successful
- * answer wins and the others are cancelled. A model that fails fast (503/429)
- * hands over to the next one immediately. Free-tier Gemini is often slow or
- * busy, so this keeps the worst case short without slowing the normal case.
+ * answer wins and the others are cancelled. A model that fails (busy, rate
+ * limited, unsupported option, bad JSON) hands over to the next one at once.
+ * Free tiers are often slow or busy, so this keeps the worst case short
+ * without slowing the normal case.
  */
 async function withModelFallback<T>(
-  call: (modelId: string, signal: AbortSignal) => Promise<T>,
+  call: (ref: ModelRef, signal: AbortSignal) => Promise<T>,
   { totalBudgetMs = TOTAL_BUDGET_MS, hedgeAfterMs = HEDGE_AFTER_MS } = {},
 ): Promise<T> {
-  const models = [...new Set([PRIMARY_MODEL, ...FALLBACK_MODELS])];
+  const models = MODELS;
   const deadline = AbortSignal.timeout(totalBudgetMs);
 
   return new Promise<T>((resolve, reject) => {
@@ -50,11 +82,12 @@ async function withModelFallback<T>(
     const launch = () => {
       if (settled || next >= models.length || deadline.aborted) return;
       const index = next++;
-      const modelId = models[index];
+      const ref = models[index];
+      const modelId = ref.id;
       const controller = new AbortController();
       controllers.push(controller);
       running++;
-      call(modelId, AbortSignal.any([controller.signal, deadline])).then(
+      call(ref, AbortSignal.any([controller.signal, deadline])).then(
         (result) => {
           if (index > 0) console.error(`AI answered with fallback model ${modelId}`);
           finish(() => resolve(result));
@@ -63,8 +96,8 @@ async function withModelFallback<T>(
           running--;
           if (settled) return;
           lastError = err;
-          if (!isRetryableModelError(err)) return finish(() => reject(err));
-          console.error(`AI model ${modelId} unavailable (${err instanceof Error ? err.message.slice(0, 80) : "error"})`);
+          // Any failure moves on: a later model (another provider) may still answer.
+          console.error(`AI model ${modelId} failed${isRetryableModelError(err) ? " (busy)" : ""}: ${err instanceof Error ? err.message.slice(0, 100) : "error"}`);
           if (next < models.length && !deadline.aborted) launch();
           else if (running === 0) finish(() => reject(lastError));
         },
@@ -85,12 +118,19 @@ export async function generateStructured<S extends z.ZodType>(opts: {
   system: string;
   prompt: string;
 }): Promise<z.infer<S>> {
-  return withModelFallback(async (modelId, abortSignal) => {
+  const schemaText = JSON.stringify(z.toJSONSchema(opts.schema));
+  return withModelFallback(async (ref, abortSignal) => {
     const { output } = await generateText({
-      model: google(modelId),
-      system: opts.system,
+      model: ref.model,
+      system: ref.schemaInPrompt
+        ? `${opts.system}
+
+Reply with ONLY a JSON object (no markdown, no commentary) that matches this JSON Schema:
+${schemaText}`
+        : opts.system,
       prompt: opts.prompt,
       output: Output.object({ schema: opts.schema }),
+      providerOptions: ref.providerOptions,
       maxRetries: 0,
       abortSignal,
       temperature: 0.9,
@@ -104,9 +144,10 @@ export async function generateReply(opts: {
   system: string;
   messages: { role: "user" | "assistant"; content: string }[];
 }): Promise<string> {
-  return withModelFallback(async (modelId, abortSignal) => {
+  return withModelFallback(async (ref, abortSignal) => {
     const { text } = await generateText({
-      model: google(modelId),
+      model: ref.model,
+      providerOptions: ref.providerOptions,
       system: opts.system,
       messages: opts.messages,
       maxRetries: 0,

@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { msg, zodMsg } from "@/lib/server/messages";
-import { generateStructured } from "@/lib/ai/gemini";
+import { generateStructured } from "@/lib/ai/llm";
 import { ideasSystem, remixPrompt } from "@/lib/ai/prompts";
 import { aiErrorResponse, aiGuard, jsonError } from "@/lib/server/ai-guard";
 import { aiIdea, remixInput } from "@/lib/validation/schemas";
