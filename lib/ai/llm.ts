@@ -5,7 +5,7 @@ import { createGroq } from "@ai-sdk/groq";
 import { z } from "zod";
 
 // The ONLY file that talks to AI providers. Swap providers/models here.
-// Order: Groq (fast, free, Llama) first when GROQ_API_KEY is set, then Gemini.
+// Order: Groq (fast, free open models) first when GROQ_API_KEY is set, then Gemini.
 const google = createGoogleGenerativeAI({ apiKey: process.env.GOOGLE_GENERATIVE_AI_API_KEY });
 const groq = process.env.GROQ_API_KEY ? createGroq({ apiKey: process.env.GROQ_API_KEY }) : null;
 
@@ -20,7 +20,7 @@ type ModelRef = {
   schemaInPrompt?: boolean;
 };
 
-/** Groq model settings: Llama models use JSON mode; gpt-oss is a reasoning model, kept on low effort for speed. */
+/** Groq model settings: gpt-oss / qwen3 are reasoning models (strict JSON, low effort for speed); others use JSON mode. */
 function groqRef(id: string): ModelRef {
   const isReasoning = id.startsWith("openai/gpt-oss") || id.includes("qwen3");
   const strictJson = isReasoning || id.startsWith("moonshotai/");
@@ -35,7 +35,7 @@ function groqRef(id: string): ModelRef {
 }
 
 const MODELS: ModelRef[] = [
-  ...(groq ? list(process.env.GROQ_MODEL, "llama-3.3-70b-versatile,openai/gpt-oss-120b").map(groqRef) : []),
+  ...(groq ? list(process.env.GROQ_MODEL, "openai/gpt-oss-120b,openai/gpt-oss-20b").map(groqRef) : []),
   ...[
     ...list(process.env.GEMINI_MODEL, "gemini-flash-latest"),
     ...list(process.env.GEMINI_FALLBACK_MODEL, "gemini-flash-lite-latest,gemini-3.5-flash-lite,gemini-3-flash-preview"),

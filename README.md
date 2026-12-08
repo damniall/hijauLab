@@ -34,7 +34,7 @@ There is also an admin panel (`/admin`) for moderation, waste streams and platfo
 
 ## Tech stack (all free tiers, RM0)
 
-Next.js 16 (App Router, TypeScript), Tailwind CSS 4, Supabase (Postgres, Auth, Storage, RLS), Groq (Llama) and Google Gemini via the Vercel AI SDK, Zod, Recharts, `qrcode`, and Vercel Hobby hosting.
+Next.js 16 (App Router, TypeScript), Tailwind CSS 4, Supabase (Postgres, Auth, Storage, RLS), Groq and Google Gemini via the Vercel AI SDK, Zod, Recharts, `qrcode`, and Vercel Hobby hosting.
 
 ## Run it locally
 
@@ -66,8 +66,8 @@ npm run dev                  # http://localhost:3000
 |---|---|
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Browser and server |
 | `SUPABASE_SERVICE_ROLE_KEY` | Server only: admin panel, keep-alive cron, seed script |
-| `GROQ_API_KEY` | Server only. Main AI provider (free Llama models via Groq). Optional: without it the app uses Gemini only. |
-| `GROQ_MODEL` | Comma-separated Groq models, default `llama-3.3-70b-versatile,openai/gpt-oss-120b`. |
+| `GROQ_API_KEY` | Server only. Main AI provider (free, fast open models via Groq). Optional: without it the app uses Gemini only. |
+| `GROQ_MODEL` | Comma-separated Groq models, default `openai/gpt-oss-120b,openai/gpt-oss-20b`. |
 | `GOOGLE_GENERATIVE_AI_API_KEY` | Server only: Gemini, the backup provider |
 | `GEMINI_MODEL` | Default `gemini-flash-latest`. Check the model names available in AI Studio. |
 | `GEMINI_FALLBACK_MODEL` | Comma-separated list, default `gemini-flash-lite-latest,gemini-3.5-flash-lite,gemini-3-flash-preview`. Tried in order when the main model is overloaded (503), rate limited (429) or too slow, so a demo keeps working on the free tier. |
