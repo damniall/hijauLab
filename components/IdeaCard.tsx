@@ -1,5 +1,7 @@
 "use client";
 
+import type { DictKey } from "@/lib/i18n/dictionaries";
+
 import { Shuffle } from "lucide-react";
 import { StreamIcon } from "./StreamIcon";
 
@@ -10,14 +12,14 @@ import { SCAMPER, type ScamperTechnique } from "@/lib/config";
 import type { Idea } from "@/lib/types";
 import { useT } from "./LangProvider";
 
-const SCAMPER_LABEL: Record<ScamperTechnique, string> = {
-  substitute: "Substitute",
-  combine: "Combine",
-  adapt: "Adapt",
-  modify: "Modify",
-  put_to_other_use: "Put to other use",
-  eliminate: "Eliminate",
-  reverse: "Reverse",
+const SCAMPER_LABEL: Record<ScamperTechnique, DictKey> = {
+  substitute: "scamper.substitute",
+  combine: "scamper.combine",
+  adapt: "scamper.adapt",
+  modify: "scamper.modify",
+  put_to_other_use: "scamper.put_to_other_use",
+  eliminate: "scamper.eliminate",
+  reverse: "scamper.reverse",
 };
 
 type Props = {
@@ -101,15 +103,15 @@ export function IdeaCard({ idea, streamSlug, rankable, onRemixed, onStatus }: Pr
         </h3>
         {idea.source !== "manual" && (
           <span className="rounded-full bg-brand-light px-2 py-0.5 text-[10px] font-semibold uppercase text-brand-dark">
-            {idea.source === "ai" ? "AI" : "Remix"}
+            {idea.source === "ai" ? t("idea.ai") : t("idea.remixTag")}
           </span>
         )}
       </div>
       {idea.concept && <p className="text-sm text-ink">{idea.concept}</p>}
       <dl className="grid gap-1 text-xs text-muted">
-        {idea.customer && <div><dt className="inline font-semibold text-ink">Customer: </dt><dd className="inline">{idea.customer}</dd></div>}
-        {idea.revenue_model && <div><dt className="inline font-semibold text-ink">Revenue: </dt><dd className="inline">{idea.revenue_model}</dd></div>}
-        {idea.impact && <div><dt className="inline font-semibold text-ink">Impact: </dt><dd className="inline">{idea.impact}</dd></div>}
+        {idea.customer && <div><dt className="inline font-semibold text-ink">{t("idea.customer")}: </dt><dd className="inline">{idea.customer}</dd></div>}
+        {idea.revenue_model && <div><dt className="inline font-semibold text-ink">{t("idea.revenue")}: </dt><dd className="inline">{idea.revenue_model}</dd></div>}
+        {idea.impact && <div><dt className="inline font-semibold text-ink">{t("idea.impact")}: </dt><dd className="inline">{idea.impact}</dd></div>}
       </dl>
 
       {error && <p role="alert" className="text-xs text-red-700">{error}</p>}
@@ -133,8 +135,8 @@ export function IdeaCard({ idea, streamSlug, rankable, onRemixed, onStatus }: Pr
         )}
         {rankable && (
           <>
-            <button type="button" aria-label="Move up" disabled={pending || rankable.isFirst} onClick={() => start(async () => { await moveIdea(idea.id, "up"); })} className="btn-ghost px-2 py-1.5 text-xs">▲</button>
-            <button type="button" aria-label="Move down" disabled={pending || rankable.isLast} onClick={() => start(async () => { await moveIdea(idea.id, "down"); })} className="btn-ghost px-2 py-1.5 text-xs">▼</button>
+            <button type="button" aria-label={t("idea.moveUp")} disabled={pending || rankable.isFirst} onClick={() => start(async () => { await moveIdea(idea.id, "up"); })} className="btn-ghost px-2 py-1.5 text-xs">▲</button>
+            <button type="button" aria-label={t("idea.moveDown")} disabled={pending || rankable.isLast} onClick={() => start(async () => { await moveIdea(idea.id, "down"); })} className="btn-ghost px-2 py-1.5 text-xs">▼</button>
           </>
         )}
         {idea.status !== "archived" && (
@@ -186,11 +188,11 @@ export function IdeaEditor({
 }) {
   const { t } = useT();
   const fields: { key: keyof IdeaValues; label: string; rows: number; max: number }[] = [
-    { key: "title", label: "Title", rows: 1, max: 120 },
-    { key: "concept", label: "Concept", rows: 3, max: 1500 },
-    { key: "customer", label: "Customer", rows: 2, max: 500 },
-    { key: "revenue_model", label: "Revenue model", rows: 2, max: 500 },
-    { key: "impact", label: "Impact", rows: 2, max: 500 },
+    { key: "title", label: t("idea.title"), rows: 1, max: 120 },
+    { key: "concept", label: t("idea.concept"), rows: 3, max: 1500 },
+    { key: "customer", label: t("idea.customer"), rows: 2, max: 500 },
+    { key: "revenue_model", label: t("idea.revenueModel"), rows: 2, max: 500 },
+    { key: "impact", label: t("idea.impact"), rows: 2, max: 500 },
   ];
   return (
     <form

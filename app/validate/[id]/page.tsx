@@ -1,3 +1,4 @@
+import { format } from "@/lib/i18n/dictionaries";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -14,7 +15,8 @@ export async function generateMetadata({ params }: PageProps<"/validate/[id]">):
   const { supabase } = await getSession();
   const { data } = await supabase.from("concepts").select("title").eq("id", id).maybeSingle();
   const title = (data as { title: string } | null)?.title;
-  return { title: title ? `Would you buy: ${title}?` : "Concept" };
+  const { t } = await getT();
+  return { title: title ? format(t("val.metaWouldBuy"), { title }) : t("idea.concept") };
 }
 
 // Public share / QR target for a single card (E6).

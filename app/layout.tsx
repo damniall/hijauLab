@@ -12,13 +12,15 @@ import { getProfile } from "@/lib/server/auth";
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
-export const metadata: Metadata = {
-  title: { default: "HijauLab: Idea hijau, diuji bersama", template: "%s · HijauLab" },
-  description:
-    "Generate sustainable business ideas with AI and validate them with real community feedback before spending money.",
-  applicationName: "HijauLab",
-  appleWebApp: { capable: true, title: "HijauLab", statusBarStyle: "default" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = dictionaries[await getLang()];
+  return {
+    title: { default: "HijauLab: Idea hijau, diuji bersama", template: "%s · HijauLab" },
+    description: t["meta.description"],
+    applicationName: "HijauLab",
+    appleWebApp: { capable: true, title: "HijauLab", statusBarStyle: "default" },
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: "#f6faf7",

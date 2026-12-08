@@ -5,6 +5,21 @@ import { Hand, Lightbulb, Repeat, type LucideIcon } from "lucide-react";
 import { useActionState } from "react";
 import { saveProfile, type FormState } from "@/lib/actions/profile";
 import { INTEREST_OPTIONS, MALAYSIAN_STATES } from "@/lib/config";
+import type { DictKey } from "@/lib/i18n/dictionaries";
+
+// Stored values stay in English (data); labels follow the chosen language.
+const INTEREST_LABEL: Record<(typeof INTEREST_OPTIONS)[number], DictKey> = {
+  "Food & beverage": "interest.food",
+  Fashion: "interest.fashion",
+  Crafts: "interest.crafts",
+  Tech: "interest.tech",
+  Agriculture: "interest.agri",
+  Energy: "interest.energy",
+  Education: "interest.education",
+  Beauty: "interest.beauty",
+  "Home & living": "interest.home",
+  Services: "interest.services",
+};
 import type { Profile, Role } from "@/lib/types";
 import { useT } from "./LangProvider";
 
@@ -56,7 +71,7 @@ export function ProfileForm({ profile, from }: { profile: Profile; from: "onboar
           {INTEREST_OPTIONS.map((i) => (
             <label key={i} className="cursor-pointer rounded-full border border-line-strong px-3 py-1 text-sm has-checked:border-brand has-checked:bg-brand has-checked:text-on-brand has-focus-visible:ring-2 has-focus-visible:ring-brand/40">
               <input type="checkbox" name="interests" value={i} defaultChecked={profile.interests?.includes(i)} className="sr-only" />
-              {i}
+              {t(INTEREST_LABEL[i])}
             </label>
           ))}
         </div>

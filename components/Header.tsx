@@ -29,10 +29,10 @@ export function Header({ profile, lang, t }: { profile: Profile | null; lang: La
   return (
     <HeaderShell>
       <div className="mx-auto flex h-14 max-w-6xl items-center gap-4 px-4 sm:px-6">
-        <Link href={profile?.onboarded ? "/dashboard" : "/"} aria-label="HijauLab home" className="shrink-0">
+        <Link href={profile?.onboarded ? "/dashboard" : "/"} aria-label={t["common.homeLink"]} className="shrink-0">
           <Logo />
         </Link>
-        <HeaderNav links={links} />
+        <HeaderNav links={links} label={t["common.main"]} />
         <div className="ml-auto flex shrink-0 items-center gap-2">
           <form action={toggleLang}>
             <input type="hidden" name="lang" value={lang === "en" ? "ms" : "en"} />

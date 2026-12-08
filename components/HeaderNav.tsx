@@ -4,10 +4,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 /** Desktop top navigation (lg and up) with the current page highlighted. */
-export function HeaderNav({ links }: { links: { href: string; label: string }[] }) {
+export function HeaderNav({ links, label }: { links: { href: string; label: string }[]; label: string }) {
   const pathname = usePathname();
   return (
-    <nav aria-label="Main" className="hidden min-w-0 flex-1 gap-1 lg:flex">
+    <nav aria-label={label} className="hidden min-w-0 flex-1 gap-1 lg:flex">
       {links.map((l) => {
         const active = pathname === l.href || pathname.startsWith(`${l.href}/`);
         return (

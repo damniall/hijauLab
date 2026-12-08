@@ -1,3 +1,4 @@
+import type { DictKey } from "@/lib/i18n/dictionaries";
 import { Hand, Lightbulb } from "lucide-react";
 import { StreamIcon } from "@/components/StreamIcon";
 import { LiveIdeaCard, type LiveCounts } from "@/components/landing/LiveIdeaCard";
@@ -11,25 +12,30 @@ import { toDeckCard } from "@/lib/cards";
 import { MIN_VOTES } from "@/lib/config";
 import type { Concept, WasteStream } from "@/lib/types";
 
-const SAMPLE_CARD: CardData = {
-  title: "Kampung Soap from Used Cooking Oil",
-  image_url: null,
-  problem: "Restaurants pour used cooking oil down the drain.",
-  solution: "Collect it and turn it into natural bar soap.",
-  price_min: 6,
-  price_max: 10,
-  impact: "Keeps oil out of rivers and drains.",
-  streamSlug: "used-cooking-oil",
-  streamName: "Used cooking oil",
-};
+/** Fallback card when nothing is published yet, in the chosen language. */
+function sampleCard(t: (key: DictKey) => string, streamName: string): CardData {
+  return {
+    title: t("land.sampleTitle"),
+    image_url: null,
+    problem: t("land.sampleProblem"),
+    solution: t("land.sampleSolution"),
+    price_min: 6,
+    price_max: 10,
+    impact: t("land.sampleImpact"),
+    streamSlug: "used-cooking-oil",
+    streamName,
+  };
+}
 
-const SAMPLE_IDEAS = [
-  { slug: "used-cooking-oil", title: "Kampung soap from used cooking oil", price: "RM6–10" },
-  { slug: "textile", title: "Upcycled baju kurung tote bags", price: "RM25–45" },
-  { slug: "food", title: "Food-waste compost kits for condos", price: "RM39–59" },
-  { slug: "e-waste", title: "Refurbished phone chargers and cables", price: "RM12–20" },
-  { slug: "agri-waste", title: "Rice-husk plant pots for nurseries", price: "RM8–15" },
+const SAMPLE_IDEAS: { slug: string; key: DictKey; price: string }[] = [
+  { slug: "used-cooking-oil", key: "land.idea1", price: "RM6–10" },
+  { slug: "textile", key: "land.idea2", price: "RM25–45" },
+  { slug: "food", key: "land.idea3", price: "RM39–59" },
+  { slug: "e-waste", key: "land.idea4", price: "RM12–20" },
+  { slug: "agri-waste", key: "land.idea5", price: "RM8–15" },
 ];
+
+const SCAMPER_CHIPS: DictKey[] = ["scamper.substitute", "scamper.combine", "scamper.adapt", "scamper.modify", "scamper.put_to_other_use", "scamper.eliminate", "scamper.reverse"];
 
 /** CSS-only phone frame used as the hero "product". */
 function Phone({ children, className = "" }: { children: React.ReactNode; className?: string }) {
@@ -81,8 +87,10 @@ export default async function LandingPage() {
     }
   }
   const liveLabels = { live: t("land.live"), wouldBuy: t("land.wouldBuy"), votes: t("lb.votes"), firstVote: t("land.firstVote"), cta: t("land.voteCta") };
-  const heroCard = featured[0] ?? SAMPLE_CARD;
-  const swipeCard = featured[1] ?? featured[0] ?? SAMPLE_CARD;
+  const oil = streamList.find((s) => s.slug === "used-cooking-oil");
+  const fallbackCard = sampleCard(t, oil ? (lang === "ms" ? oil.name_ms : oil.name_en) : "");
+  const heroCard = featured[0] ?? fallbackCard;
+  const swipeCard = featured[1] ?? featured[0] ?? fallbackCard;
   const startHref = user ? "/dashboard" : "/login";
 
   const verdicts: Verdict[] = [
@@ -153,20 +161,20 @@ export default async function LandingPage() {
             <ol className="space-y-3">
               {SAMPLE_IDEAS.map((idea, i) => (
                 <li
-                  key={idea.title}
+                  key={idea.key}
                   className="flex items-center gap-4 rounded-2xl border border-line bg-surface p-4 backdrop-blur transition hover:border-brand/60 hover:bg-surface-2"
                   style={{ marginLeft: `${(i % 2) * 1.5}rem` }}
                 >
                   <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-light text-xl" aria-hidden="true">
                     <StreamIcon slug={idea.slug} className="h-5 w-5 text-brand" />
                   </span>
-                  <span className="min-w-0 flex-1 font-semibold">{idea.title}</span>
+                  <span className="min-w-0 flex-1 font-semibold">{t(idea.key)}</span>
                   <span className="shrink-0 rounded-full bg-surface-2 px-3 py-1 text-xs font-bold text-brand">{idea.price}</span>
                 </li>
               ))}
               <li className="flex flex-wrap gap-2 pt-2" aria-label="SCAMPER">
-                {["Substitute", "Combine", "Adapt", "Modify", "Put to use", "Eliminate", "Reverse"].map((s) => (
-                  <span key={s} className="rounded-full border border-line px-3 py-1 text-xs text-muted">{s}</span>
+                {SCAMPER_CHIPS.map((s) => (
+                  <span key={s} className="rounded-full border border-line px-3 py-1 text-xs text-muted">{t(s)}</span>
                 ))}
               </li>
             </ol>
@@ -291,15 +299,15 @@ export default async function LandingPage() {
             </Reveal>
           </div>
 
-          <ul className="mt-16 flex flex-wrap justify-center gap-2 text-xs" aria-label="Sustainable Development Goals">
-            <li className="rounded-full border border-orange-400/40 px-3 py-1 font-semibold text-orange-700">SDG 9 · Innovation</li>
-            <li className="rounded-full border border-yellow-400/40 px-3 py-1 font-semibold text-yellow-700">SDG 12 · Responsible consumption</li>
-            <li className="rounded-full border border-rose-400/40 px-3 py-1 font-semibold text-rose-700">SDG 8 · Decent work</li>
+          <ul className="mt-16 flex flex-wrap justify-center gap-2 text-xs" aria-label={t("common.sdgs")}>
+            <li className="rounded-full border border-orange-400/40 px-3 py-1 font-semibold text-orange-700">{t("common.sdg9")}</li>
+            <li className="rounded-full border border-yellow-400/40 px-3 py-1 font-semibold text-yellow-700">{t("common.sdg12")}</li>
+            <li className="rounded-full border border-rose-400/40 px-3 py-1 font-semibold text-rose-700">{t("common.sdg8")}</li>
           </ul>
 
           <footer className="mt-12 border-t border-line pt-6 text-center text-xs text-muted">
             <p className="italic text-brand">{t("taglineMs")}</p>
-            <p className="mt-1">HijauLab · BIK 20803 Creativity and Innovation · UTHM · Prototype</p>
+            <p className="mt-1">{t("common.footer")}</p>
             <p className="mt-1">
               <Link href="/resources" className="underline hover:text-ink">{t("nav.resources")}</Link>
             </p>

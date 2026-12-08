@@ -1,3 +1,4 @@
+import type { DictKey } from "@/lib/i18n/dictionaries";
 import { z } from "zod";
 import { FREQUENCIES, MALAYSIAN_STATES, SCAMPER } from "@/lib/config";
 
@@ -6,7 +7,7 @@ const text = (max: number) => z.string().trim().max(max);
 // ---------- Forms ----------
 
 export const onboardingSchema = z.object({
-  name: text(80).min(1, "Please enter a name"),
+  name: text(80).min(1, "err.name"),
   role: z.enum(["founder", "validator", "both"]),
   state: z.enum(MALAYSIAN_STATES),
   interests: z.array(text(40)).max(10),
@@ -14,7 +15,7 @@ export const onboardingSchema = z.object({
 });
 
 export const ideaSchema = z.object({
-  title: text(120).min(1, "Title is required"),
+  title: text(120).min(1, "err.title"),
   concept: text(1500),
   customer: text(500),
   revenue_model: text(500),
@@ -25,9 +26,9 @@ export const conceptSchema = z
   .object({
     idea_id: z.uuid().nullable(),
     stream_id: z.coerce.number().int().positive().nullable(),
-    title: text(120).min(1, "Title is required"),
-    problem: text(800).min(1, "Describe the problem"),
-    solution: text(800).min(1, "Describe the solution"),
+    title: text(120).min(1, "err.title"),
+    problem: text(800).min(1, "err.problem"),
+    solution: text(800).min(1, "err.solution"),
     price_min: z.coerce.number().min(0).max(1_000_000),
     price_max: z.coerce.number().min(0).max(1_000_000),
     impact: text(500),
@@ -41,7 +42,7 @@ export const conceptSchema = z
     }),
     published: z.boolean(),
   })
-  .refine((c) => c.price_max >= c.price_min, { message: "Max price must be at least the min price", path: ["price_max"] });
+  .refine((c) => c.price_max >= c.price_min, { message: "err.priceRange", path: ["price_max"] });
 
 export const voteSchema = z.object({
   conceptId: z.uuid(),
@@ -112,6 +113,16 @@ export const aiReport = z.object({
 });
 export type AiReport = z.infer<typeof aiReport>;
 
-export function firstError(error: z.ZodError) {
-  return error.issues[0]?.message ?? "Invalid input";
+/**
+ * First validation problem as user-facing text. Custom messages are dictionary
+ * keys ("err.*"); Zod's built-in English messages map to generic keys.
+ */
+export function firstError(error: z.ZodError, t?: (key: DictKey) => string): string {
+  const tr = (key: DictKey) => (t ? t(key) : key);
+  const issue = error.issues[0];
+  if (!issue) return tr("err.invalid");
+  if (issue.message.startsWith("err.")) return tr(issue.message as DictKey);
+  if (issue.code === "too_small") return tr("err.required");
+  if (issue.code === "too_big") return tr("err.tooLong");
+  return tr("err.invalid");
 }

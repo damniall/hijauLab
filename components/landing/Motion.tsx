@@ -1,5 +1,7 @@
 "use client";
 
+import { useT } from "@/components/LangProvider";
+
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 function prefersReducedMotion() {
@@ -124,13 +126,14 @@ const VERDICT_STYLE = {
 
 /** "Pick a band" style swatches: choose a verdict and the report screen changes colour. */
 export function VerdictPicker({ verdicts, demandLabel }: { verdicts: Verdict[]; demandLabel: string }) {
+  const { t } = useT();
   const [active, setActive] = useState<Verdict["key"]>("go");
   const v = verdicts.find((x) => x.key === active) ?? verdicts[0];
   const s = VERDICT_STYLE[v.key];
   return (
     <div className="grid items-center gap-10 lg:grid-cols-2">
       <div className="order-2 space-y-4 lg:order-1">
-        <div role="radiogroup" aria-label="Verdict" className="grid grid-cols-3 gap-3">
+        <div role="radiogroup" aria-label={t("land.verdictGroup")} className="grid grid-cols-3 gap-3">
           {verdicts.map((x) => {
             const st = VERDICT_STYLE[x.key];
             const on = x.key === active;

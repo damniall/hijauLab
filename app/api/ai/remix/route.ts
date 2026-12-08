@@ -1,8 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { msg, zodMsg } from "@/lib/server/messages";
 import { generateStructured } from "@/lib/ai/gemini";
 import { ideasSystem, remixPrompt } from "@/lib/ai/prompts";
 import { aiErrorResponse, aiGuard, jsonError } from "@/lib/server/ai-guard";
-import { aiIdea, firstError, remixInput } from "@/lib/validation/schemas";
+import { aiIdea, remixInput } from "@/lib/validation/schemas";
 import { getLang } from "@/lib/i18n/server";
 import type { Idea } from "@/lib/types";
 
@@ -10,7 +11,7 @@ export const maxDuration = 60;
 
 export async function POST(request: NextRequest) {
   const parsed = remixInput.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return jsonError(firstError(parsed.error), 400);
+  if (!parsed.success) return jsonError(await zodMsg(parsed.error), 400);
 
   const guard = await aiGuard("remix");
   if ("error" in guard) return guard.error;
@@ -18,7 +19,7 @@ export async function POST(request: NextRequest) {
 
   // RLS only returns the caller's own ideas.
   const { data } = await supabase.from("ideas").select("*").eq("id", parsed.data.ideaId).maybeSingle();
-  if (!data) return jsonError("Idea not found.", 404);
+  if (!data) return jsonError(await msg("err.ideaNotFound"), 404);
   const original = data as Idea;
 
   const lang = await getLang();
@@ -47,7 +48,7 @@ export async function POST(request: NextRequest) {
     })
     .select("*")
     .single();
-  if (error) return jsonError("Could not save the remixed idea.", 500);
+  if (error) return jsonError(await msg("err.remixNotSaved"), 500);
 
   return NextResponse.json({ idea: saved as Idea });
 }

@@ -55,14 +55,14 @@ export function ConceptForm({
     setBusy("upload");
     try {
       const blob = await compressImage(file);
-      if (blob.size > MAX_BYTES) throw new Error("Image is too large (max 2 MB).");
+      if (blob.size > MAX_BYTES) throw new Error(t("concept.imageTooLarge"));
       const path = `${userId}/${crypto.randomUUID()}.jpg`;
       const supabase = createClient();
       const { error: upErr } = await supabase.storage.from("concept-images").upload(path, blob, { contentType: "image/jpeg" });
       if (upErr) throw upErr;
       set("image_url", supabase.storage.from("concept-images").getPublicUrl(path).data.publicUrl);
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("common.error"));
+      setError(e instanceof Error && e.message === t("concept.imageTooLarge") ? e.message : t("concept.uploadFailed"));
     } finally {
       setBusy(null);
     }
@@ -82,11 +82,11 @@ export function ConceptForm({
   }
 
   const canvasFields: { key: keyof Canvas; label: string; hint: string }[] = [
-    { key: "inputs", label: t("concept.canvas.inputs"), hint: "Materials, tools, partners" },
-    { key: "waste_reused", label: t("concept.canvas.waste"), hint: "What waste, how much, from where" },
-    { key: "customers", label: t("concept.canvas.customers"), hint: "Who buys it" },
-    { key: "revenue", label: t("concept.canvas.revenue"), hint: "How you earn money" },
-    { key: "cost", label: t("concept.canvas.cost"), hint: "Main costs per month" },
+    { key: "inputs", label: t("concept.canvas.inputs"), hint: t("concept.hint.inputs") },
+    { key: "waste_reused", label: t("concept.canvas.waste"), hint: t("concept.hint.waste") },
+    { key: "customers", label: t("concept.canvas.customers"), hint: t("concept.hint.customers") },
+    { key: "revenue", label: t("concept.canvas.revenue"), hint: t("concept.hint.revenue") },
+    { key: "cost", label: t("concept.canvas.cost"), hint: t("concept.hint.cost") },
   ];
 
   return (
@@ -136,7 +136,7 @@ export function ConceptForm({
         </div>
         <div>
           <label htmlFor="c-impact" className="label">{t("concept.impact")}</label>
-          <textarea id="c-impact" rows={2} maxLength={500} value={draft.impact} onChange={(e) => set("impact", e.target.value)} placeholder="e.g. Diverts 50 kg of food waste a month from landfill" className="input" />
+          <textarea id="c-impact" rows={2} maxLength={500} value={draft.impact} onChange={(e) => set("impact", e.target.value)} placeholder={t("concept.impactPh")} className="input" />
         </div>
 
         <div>
@@ -144,12 +144,12 @@ export function ConceptForm({
           <div className="flex flex-wrap items-center gap-2">
             <label className="btn-outline cursor-pointer has-focus-visible:ring-2 has-focus-visible:ring-brand/40">
               <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => onImage(e.target.files?.[0])} />
-              {busy === "upload" ? t("common.loading") : "Upload"}
+              {busy === "upload" ? t("common.loading") : t("concept.upload")}
             </label>
             {draft.image_url && (
-              <button type="button" className="btn-ghost" onClick={() => set("image_url", null)}>Use placeholder</button>
+              <button type="button" className="btn-ghost" onClick={() => set("image_url", null)}>{t("concept.usePlaceholder")}</button>
             )}
-            <span className="text-xs text-muted">JPG/PNG, resized automatically. Max 2 MB.</span>
+            <span className="text-xs text-muted">{t("concept.imageHint")}</span>
           </div>
         </div>
 

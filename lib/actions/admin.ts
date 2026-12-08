@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { msg, zodMsg } from "@/lib/server/messages";
 import { verifiedUser } from "@/lib/server/auth";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
@@ -34,17 +35,17 @@ export async function setCommentHidden(commentId: string, hidden: boolean) {
 }
 
 const streamSchema = z.object({
-  slug: z.string().trim().toLowerCase().regex(/^[a-z0-9-]{2,40}$/, "Slug: lowercase letters, numbers, dashes"),
+  slug: z.string().trim().toLowerCase().regex(/^[a-z0-9-]{2,40}$/, "err.slug"),
   name_en: z.string().trim().min(1).max(60),
   name_ms: z.string().trim().min(1).max(60),
 });
 
 export async function addStream(_prev: { error?: string }, formData: FormData): Promise<{ error?: string }> {
   const parsed = streamSchema.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Invalid input" };
+  if (!parsed.success) return { error: await zodMsg(parsed.error) };
   const admin = await adminClient();
   const { error } = await admin.from("waste_streams").insert(parsed.data);
-  if (error) return { error: error.code === "23505" ? "That slug already exists." : "Could not add stream." };
+  if (error) return { error: error.code === "23505" ? await msg("err.slugExists") : await msg("err.addStream") };
   revalidatePath("/admin");
   return {};
 }

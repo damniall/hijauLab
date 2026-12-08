@@ -19,7 +19,10 @@ const BADGE_ICONS: Record<string, LucideIcon> = {
 };
 const CHALLENGE_ICONS: Record<string, LucideIcon> = { "swipe-10": Hand, "survey-5": NotebookPen, "comment-3": MessageCircle };
 
-export const metadata: Metadata = { title: "Profile" };
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT();
+  return { title: t("profile.title") };
+}
 
 export default async function ProfilePage() {
   const { supabase, profile, user } = await requireProfile("/profile");
@@ -105,12 +108,12 @@ export default async function ProfilePage() {
       <section className="card">
         <h2 className="mb-2 font-semibold">{t("profile.history")}</h2>
         {history.length === 0 ? (
-          <p className="text-sm text-muted">No votes yet. <Link href="/validate" className="text-brand underline">{t("home.goValidate")}</Link></p>
+          <p className="text-sm text-muted">{t("chart.noVotes")} <Link href="/validate" className="text-brand underline">{t("home.goValidate")}</Link></p>
         ) : (
           <ul className="divide-y divide-line text-sm">
             {history.map((v) => (
               <li key={v.id} className="flex items-center justify-between gap-2 py-2">
-                <Link href={`/validate/${v.concept_id}`} className="hover:text-brand">{v.concepts?.title ?? "Concept"}</Link>
+                <Link href={`/validate/${v.concept_id}`} className="hover:text-brand">{v.concepts?.title ?? t("idea.concept")}</Link>
                 <span className={v.would_buy ? "text-brand" : "text-red-700"}>{v.would_buy ? `✓ ${t("val.yes")}` : `✕ ${t("val.no")}`}</span>
               </li>
             ))}

@@ -1,8 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { msg, zodMsg } from "@/lib/server/messages";
 import { generateStructured } from "@/lib/ai/gemini";
 import { ideasPrompt, ideasSystem } from "@/lib/ai/prompts";
 import { aiErrorResponse, aiGuard, jsonError } from "@/lib/server/ai-guard";
-import { aiIdeas, firstError, generateInput } from "@/lib/validation/schemas";
+import { aiIdeas, generateInput } from "@/lib/validation/schemas";
 import { getLang } from "@/lib/i18n/server";
 import type { Idea, WasteStream } from "@/lib/types";
 
@@ -10,14 +11,14 @@ export const maxDuration = 60;
 
 export async function POST(request: NextRequest) {
   const parsed = generateInput.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return jsonError(firstError(parsed.error), 400);
+  if (!parsed.success) return jsonError(await zodMsg(parsed.error), 400);
 
   const guard = await aiGuard("generate");
   if ("error" in guard) return guard.error;
   const { supabase, user } = guard;
 
   const { data: stream } = await supabase.from("waste_streams").select("*").eq("id", parsed.data.streamId).maybeSingle();
-  if (!stream) return jsonError("Unknown waste stream.", 400);
+  if (!stream) return jsonError(await msg("err.unknownStream"), 400);
   const ws = stream as WasteStream;
 
   const lang = await getLang();
@@ -45,7 +46,7 @@ export async function POST(request: NextRequest) {
     source: "ai" as const,
   }));
   const { data: saved, error } = await supabase.from("ideas").insert(rows).select("*");
-  if (error) return jsonError("Ideas were generated but could not be saved. Please try again.", 500);
+  if (error) return jsonError(await msg("err.ideasNotSaved"), 500);
 
   return NextResponse.json({ ideas: saved as Idea[] });
 }

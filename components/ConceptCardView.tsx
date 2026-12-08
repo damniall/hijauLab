@@ -1,3 +1,7 @@
+"use client";
+
+import { useT } from "./LangProvider";
+
 import { StreamIcon } from "./StreamIcon";
 import { StreamCover } from "./StreamCover";
 import type { Canvas } from "@/lib/types";
@@ -21,13 +25,14 @@ function formatRM(n: number) {
 
 /** Visual concept card used in the builder preview, the swipe feed and shared links. */
 export function ConceptCardView({ card, showCanvas = false }: { card: CardData; showCanvas?: boolean }) {
+  const { t } = useT();
   const canvasRows: [string, string | undefined][] = card.canvas
     ? [
-        ["Inputs", card.canvas.inputs],
-        ["Waste reused", card.canvas.waste_reused],
-        ["Customers", card.canvas.customers],
-        ["Revenue", card.canvas.revenue],
-        ["Cost", card.canvas.cost],
+        [t("concept.canvas.inputs"), card.canvas.inputs],
+        [t("concept.canvas.waste"), card.canvas.waste_reused],
+        [t("concept.canvas.customers"), card.canvas.customers],
+        [t("concept.canvas.revenue"), card.canvas.revenue],
+        [t("concept.canvas.cost"), card.canvas.cost],
       ]
     : [];
   return (
@@ -45,20 +50,20 @@ export function ConceptCardView({ card, showCanvas = false }: { card: CardData; 
         )}
         <span className="absolute bottom-3 right-3 rounded-full bg-surface px-3 py-1 text-sm font-bold text-brand-dark shadow">
           {formatRM(card.price_min)}
-          {card.price_max > card.price_min ? ` to ${formatRM(card.price_max)}` : ""}
+          {card.price_max > card.price_min ? ` ${t("card.to")} ${formatRM(card.price_max)}` : ""}
         </span>
       </div>
       <div className="space-y-3 p-4">
-        <h2 className="text-xl font-bold leading-tight">{card.title || "Untitled concept"}</h2>
+        <h2 className="text-xl font-bold leading-tight">{card.title || t("card.untitled")}</h2>
         {card.problem && (
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted">Problem</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-muted">{t("card.problem")}</p>
             <p className="text-sm">{card.problem}</p>
           </div>
         )}
         {card.solution && (
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted">Solution</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-muted">{t("card.solution")}</p>
             <p className="text-sm">{card.solution}</p>
           </div>
         )}
@@ -69,7 +74,7 @@ export function ConceptCardView({ card, showCanvas = false }: { card: CardData; 
         )}
         {showCanvas && canvasRows.some(([, v]) => v) && (
           <div>
-            <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted">Circular canvas</p>
+            <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted">{t("card.canvas")}</p>
             <dl className="grid grid-cols-2 gap-2 text-xs">
               {canvasRows.filter(([, v]) => v).map(([k, v]) => (
                 <div key={k} className="rounded-lg border border-line p-2">

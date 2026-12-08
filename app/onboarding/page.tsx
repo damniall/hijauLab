@@ -4,7 +4,10 @@ import { ProfileForm } from "@/components/ProfileForm";
 import { getProfile, getSession } from "@/lib/server/auth";
 import { getT } from "@/lib/i18n/server";
 
-export const metadata: Metadata = { title: "Welcome" };
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT();
+  return { title: t("onb.title") };
+}
 
 export default async function OnboardingPage() {
   const { user } = await getSession();

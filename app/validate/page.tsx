@@ -5,7 +5,10 @@ import { getT } from "@/lib/i18n/server";
 import { toDeckCard } from "@/lib/cards";
 import type { Concept, WasteStream } from "@/lib/types";
 
-export const metadata: Metadata = { title: "Uji Bersama" };
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT();
+  return { title: t("val.title") };
+}
 
 export default async function ValidatePage() {
   const { supabase, user } = await requireProfile("/validate");

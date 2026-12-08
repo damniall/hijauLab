@@ -1,11 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { msg, zodMsg } from "@/lib/server/messages";
 import { verifiedUser } from "@/lib/server/auth";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import { firstError, ideaSchema } from "@/lib/validation/schemas";
+import { ideaSchema } from "@/lib/validation/schemas";
 import type { Idea, IdeaStatus } from "@/lib/types";
 
 async function ctx() {
@@ -22,27 +23,27 @@ function done() {
 
 export async function createIdea(input: z.input<typeof ideaSchema>): Promise<{ error?: string }> {
   const parsed = ideaSchema.safeParse(input);
-  if (!parsed.success) return { error: firstError(parsed.error) };
+  if (!parsed.success) return { error: await zodMsg(parsed.error) };
   const { supabase, userId } = await ctx();
   const { error } = await supabase.from("ideas").insert({ ...parsed.data, owner_id: userId, source: "manual" });
-  if (error) return { error: "Could not save the idea." };
+  if (error) return { error: await msg("err.saveIdea") };
   done();
   return {};
 }
 
 export async function updateIdea(id: string, input: z.input<typeof ideaSchema>): Promise<{ error?: string }> {
   const parsed = ideaSchema.safeParse(input);
-  if (!parsed.success || !z.uuid().safeParse(id).success) return { error: "Invalid idea." };
+  if (!parsed.success || !z.uuid().safeParse(id).success) return { error: await msg("err.invalid") };
   const { supabase } = await ctx();
   const { error } = await supabase.from("ideas").update(parsed.data).eq("id", id);
-  if (error) return { error: "Could not save the idea." };
+  if (error) return { error: await msg("err.saveIdea") };
   done();
   return {};
 }
 
 export async function setIdeaStatus(id: string, status: IdeaStatus): Promise<{ error?: string }> {
   if (!z.uuid().safeParse(id).success || !["saved", "shortlisted", "archived"].includes(status)) {
-    return { error: "Invalid request." };
+    return { error: await msg("err.invalid") };
   }
   const { supabase, userId } = await ctx();
   let rank = 0;
@@ -58,7 +59,7 @@ export async function setIdeaStatus(id: string, status: IdeaStatus): Promise<{ e
     rank = ((data?.[0] as { rank: number } | undefined)?.rank ?? 0) + 1;
   }
   const { error } = await supabase.from("ideas").update({ status, rank }).eq("id", id);
-  if (error) return { error: "Could not update the idea." };
+  if (error) return { error: await msg("err.updateIdea") };
   done();
   return {};
 }

@@ -5,7 +5,10 @@ import { requireProfile } from "@/lib/server/auth";
 import { getT } from "@/lib/i18n/server";
 import type { Idea, WasteStream } from "@/lib/types";
 
-export const metadata: Metadata = { title: "Idea Board" };
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT();
+  return { title: t("ideas.title") };
+}
 
 export default async function IdeasPage() {
   const { supabase } = await requireProfile("/ideas");

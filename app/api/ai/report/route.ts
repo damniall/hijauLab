@@ -1,9 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { msg, zodMsg } from "@/lib/server/messages";
 import { generateStructured } from "@/lib/ai/gemini";
 import { reportPrompt, reportSystem } from "@/lib/ai/prompts";
 import { aiGuard, jsonError } from "@/lib/server/ai-guard";
 import { ruleBasedReport } from "@/lib/ai/fallback";
-import { aiReport, firstError, reportInput, type AiReport } from "@/lib/validation/schemas";
+import { aiReport, reportInput, type AiReport } from "@/lib/validation/schemas";
 import { getLang } from "@/lib/i18n/server";
 import { MIN_VOTES } from "@/lib/config";
 import type { Concept, ConceptStats, Report } from "@/lib/types";
@@ -12,7 +13,7 @@ export const maxDuration = 60;
 
 export async function POST(request: NextRequest) {
   const parsed = reportInput.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return jsonError(firstError(parsed.error), 400);
+  if (!parsed.success) return jsonError(await zodMsg(parsed.error), 400);
 
   const guard = await aiGuard("report");
   if ("error" in guard) return guard.error;
@@ -20,15 +21,15 @@ export async function POST(request: NextRequest) {
 
   const { data } = await supabase.from("concepts").select("*").eq("id", parsed.data.conceptId).maybeSingle();
   const concept = data as Concept | null;
-  if (!concept || concept.owner_id !== user.id) return jsonError("Concept not found.", 404);
+  if (!concept || concept.owner_id !== user.id) return jsonError(await msg("err.conceptNotFound"), 404);
 
   // Real numbers are computed in the database, never by the AI.
   const { data: statsData, error: statsError } = await supabase.rpc("concept_stats", { p_concept: concept.id });
-  if (statsError || !statsData) return jsonError("Could not load validation results.", 500);
+  if (statsError || !statsData) return jsonError(await msg("err.loadResults"), 500);
   const stats = statsData as ConceptStats;
 
   if (stats.total_votes < MIN_VOTES) {
-    return jsonError(`The report unlocks at ${MIN_VOTES} votes. You have ${stats.total_votes}.`, 400);
+    return jsonError(await msg("dash.locked", { n: MIN_VOTES, v: stats.total_votes }), 400);
   }
 
   const medianPrice = stats.median_price === null ? null : Math.round(stats.median_price * 100) / 100;
@@ -81,7 +82,7 @@ export async function POST(request: NextRequest) {
     .single();
   if (error) {
     console.error("Report insert failed", error.code, error.message, error.details);
-    return jsonError("Report generated but could not be saved.", 500);
+    return jsonError(await msg("err.reportNotSaved"), 500);
   }
 
   return NextResponse.json({ report: saved as Report });

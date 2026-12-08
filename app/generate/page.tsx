@@ -4,7 +4,10 @@ import { requireProfile } from "@/lib/server/auth";
 import { getT } from "@/lib/i18n/server";
 import type { WasteStream } from "@/lib/types";
 
-export const metadata: Metadata = { title: "Jana Idea" };
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT();
+  return { title: t("gen.title") };
+}
 
 export default async function GeneratePage() {
   const { supabase, profile } = await requireProfile("/generate");

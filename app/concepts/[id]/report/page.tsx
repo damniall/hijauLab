@@ -10,7 +10,10 @@ import { getT } from "@/lib/i18n/server";
 import { MIN_VOTES } from "@/lib/config";
 import type { Concept, ConceptStats, Report } from "@/lib/types";
 
-export const metadata: Metadata = { title: "Viability report" };
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT();
+  return { title: t("report.title") };
+}
 
 export default async function ReportPage({ params }: PageProps<"/concepts/[id]/report">) {
   const { id } = await params;

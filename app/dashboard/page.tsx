@@ -6,7 +6,10 @@ import { requireProfile } from "@/lib/server/auth";
 import { getT } from "@/lib/i18n/server";
 import type { Concept } from "@/lib/types";
 
-export const metadata: Metadata = { title: "Home" };
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT();
+  return { title: t("nav.home") };
+}
 
 export default async function DashboardPage() {
   const { supabase, profile } = await requireProfile("/dashboard");
@@ -34,7 +37,7 @@ export default async function DashboardPage() {
   return (
     <div className="space-y-6">
       <header>
-        <p className="text-sm text-muted">Hi {profile.name ?? "there"}</p>
+        <p className="text-sm text-muted">{t("common.hi")} {profile.name ?? ""}</p>
         <h1 className="text-3xl font-black tracking-tight sm:text-4xl">{t("home.title")}</h1>
       </header>
 
@@ -55,7 +58,7 @@ export default async function DashboardPage() {
         </Link>
       </div>
 
-      <section className="grid grid-cols-2 gap-3 md:grid-cols-4" aria-label="Summary">
+      <section className="grid grid-cols-2 gap-3 md:grid-cols-4" aria-label={t("common.summary")}>
         {tiles.map((tile) => (
           <Link key={tile.label} href={tile.href} className="card hover:border-brand">
             <p className="text-xs text-muted">{tile.label}</p>
@@ -67,7 +70,7 @@ export default async function DashboardPage() {
       <section id="concepts" aria-labelledby="concepts-title" className="space-y-3">
         <div className="flex items-center justify-between">
           <h2 id="concepts-title" className="text-lg font-bold">{t("home.myConcepts")}</h2>
-          <Link href="/concepts/new" className="btn-outline px-3 py-1.5 text-xs">+ New</Link>
+          <Link href="/concepts/new" className="btn-outline px-3 py-1.5 text-xs">{t("common.new")}</Link>
         </div>
         {list.length === 0 ? (
           <p className="card text-sm text-muted">{t("home.noConcepts")}</p>
@@ -91,7 +94,7 @@ export default async function DashboardPage() {
                       <span className="h-2 flex-1 rounded bg-surface-2">
                         <span className="block h-2 rounded bg-brand" style={{ width: `${pct}%` }} />
                       </span>
-                      <span>{pct}% · {total} votes</span>
+                      <span>{pct}% · {total} {t("lb.votes")}</span>
                     </div>
                   </Link>
                 </li>

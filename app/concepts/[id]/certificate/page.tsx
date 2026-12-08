@@ -11,7 +11,10 @@ import { MIN_VOTES, SITE_URL } from "@/lib/config";
 import { estimateImpact, formatAmount } from "@/lib/impact";
 import type { Concept, ConceptStats, Report, WasteStream } from "@/lib/types";
 
-export const metadata: Metadata = { title: "Validation certificate" };
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT();
+  return { title: t("cert.title") };
+}
 
 const VERDICT_CLS = {
   go: "bg-emerald-600 text-white",
@@ -127,7 +130,7 @@ export default async function CertificatePage({ params }: PageProps<"/concepts/[
 
           <footer className="mt-auto flex flex-wrap items-end justify-between gap-4 border-t border-zinc-200 pt-4">
             <div className="space-y-2">
-              <ul className="flex flex-wrap gap-1.5 text-[10px] font-bold" aria-label="Sustainable Development Goals">
+              <ul className="flex flex-wrap gap-1.5 text-[10px] font-bold" aria-label={t("common.sdgs")}>
                 <li className="rounded bg-orange-600 px-2 py-0.5 text-white">SDG 9</li>
                 <li className="rounded bg-amber-600 px-2 py-0.5 text-white">SDG 12</li>
                 <li className="rounded bg-rose-800 px-2 py-0.5 text-white">SDG 8</li>

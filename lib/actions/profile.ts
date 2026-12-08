@@ -1,10 +1,11 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { msg, zodMsg } from "@/lib/server/messages";
 import { verifiedUser } from "@/lib/server/auth";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { firstError, onboardingSchema } from "@/lib/validation/schemas";
+import { onboardingSchema } from "@/lib/validation/schemas";
 
 export type FormState = { error?: string; ok?: boolean };
 
@@ -20,13 +21,13 @@ export async function saveProfile(_prev: FormState, formData: FormData): Promise
     interests: formData.getAll("interests").map(String),
     skills: formData.get("skills") ?? "",
   });
-  if (!parsed.success) return { error: firstError(parsed.error) };
+  if (!parsed.success) return { error: await zodMsg(parsed.error) };
 
   const { error } = await supabase
     .from("profiles")
     .update({ ...parsed.data, onboarded: true })
     .eq("id", auth.user.id);
-  if (error) return { error: "Could not save your profile. Please try again." };
+  if (error) return { error: await msg("err.saveProfile") };
 
   revalidatePath("/", "layout");
   if (formData.get("from") === "onboarding") {

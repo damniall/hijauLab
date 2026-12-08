@@ -1,5 +1,7 @@
 "use client";
 
+import { format } from "@/lib/i18n/dictionaries";
+
 import { Bar, BarChart, CartesianGrid, ReferenceArea, Tooltip, XAxis, YAxis } from "recharts";
 import type { ConceptStats } from "@/lib/types";
 import { FREQUENCIES } from "@/lib/config";
@@ -35,9 +37,10 @@ function priceBuckets(prices: number[]) {
 }
 
 function TableToggle({ caption, head, rows }: { caption: string; head: [string, string]; rows: [string, string | number][] }) {
+  const { t } = useT();
   return (
     <details className="mt-2 text-xs">
-      <summary className="cursor-pointer text-muted">View as table</summary>
+      <summary className="cursor-pointer text-muted">{t("chart.table")}</summary>
       <table className="mt-1 w-full text-left">
         <caption className="sr-only">{caption}</caption>
         <thead>
@@ -66,8 +69,8 @@ export function InsightCharts({ stats, priceMin, priceMax }: { stats: ConceptSta
     <div className="grid gap-4 md:grid-cols-2">
       {/* Would buy vs not: a simple split bar, labelled directly. */}
       <section className="card md:col-span-2" aria-labelledby="split-title">
-        <h2 id="split-title" className="mb-2 font-semibold">{t("val.yes")} vs {t("val.no")}</h2>
-        <div className="flex h-6 w-full gap-0.5 overflow-hidden rounded" role="img" aria-label={`${stats.yes_votes} would buy, ${no} not for me`}>
+        <h2 id="split-title" className="mb-2 font-semibold">{t("val.yes")} {t("chart.vs")} {t("val.no")}</h2>
+        <div className="flex h-6 w-full gap-0.5 overflow-hidden rounded" role="img" aria-label={`${t("val.yes")}: ${stats.yes_votes}, ${t("val.no")}: ${no}`}>
           {stats.yes_votes > 0 && <div className="rounded-l bg-brand" style={{ width: `${yesPct}%` }} />}
           {no > 0 && <div className="rounded-r bg-track" style={{ width: `${100 - yesPct}%` }} />}
         </div>
@@ -79,9 +82,9 @@ export function InsightCharts({ stats, priceMin, priceMax }: { stats: ConceptSta
 
       <section className="card" aria-labelledby="price-title">
         <h2 id="price-title" className="font-semibold">{t("dash.priceChart")}</h2>
-        <p className="mb-2 text-xs text-muted">Shaded = your planned price (RM{priceMin}–{priceMax})</p>
+        <p className="mb-2 text-xs text-muted">{format(t("chart.shaded"), { a: priceMin, b: priceMax })}</p>
         {buckets.length === 0 ? (
-          <p className="py-10 text-center text-sm text-muted">No price answers yet.</p>
+          <p className="py-10 text-center text-sm text-muted">{t("chart.noPrices")}</p>
         ) : (
           <>
             <div className="h-56">
@@ -92,11 +95,11 @@ export function InsightCharts({ stats, priceMin, priceMax }: { stats: ConceptSta
                   )}
                   <XAxis dataKey="label" tick={{ fontSize: 10, fill: AXIS }} tickLine={false} axisLine={{ stroke: GRID }} interval={0} />
                   <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: AXIS }} tickLine={false} axisLine={false} />
-                  <Tooltip {...TOOLTIP} cursor={CURSOR} formatter={(v) => [v, "People"]} />
+                  <Tooltip {...TOOLTIP} cursor={CURSOR} formatter={(v) => [v, t("chart.people")]} />
                   <Bar dataKey="people" fill={BRAND} radius={[4, 4, 0, 0]} maxBarSize={36} />
                 </BarChart>
             </div>
-            <TableToggle caption={t("dash.priceChart")} head={["Price", "People"]} rows={buckets.map((b) => [b.label, b.people])} />
+            <TableToggle caption={t("dash.priceChart")} head={[t("chart.price"), t("chart.people")]} rows={buckets.map((b) => [b.label, b.people])} />
           </>
         )}
       </section>
@@ -104,7 +107,7 @@ export function InsightCharts({ stats, priceMin, priceMax }: { stats: ConceptSta
       <section className="card" aria-labelledby="state-title">
         <h2 id="state-title" className="mb-2 font-semibold">{t("dash.stateChart")}</h2>
         {states.length === 0 ? (
-          <p className="py-10 text-center text-sm text-muted">No votes yet.</p>
+          <p className="py-10 text-center text-sm text-muted">{t("chart.noVotes")}</p>
         ) : (
           <>
             <div className="h-56">
@@ -115,12 +118,12 @@ export function InsightCharts({ stats, priceMin, priceMax }: { stats: ConceptSta
                   <Tooltip
                     {...TOOLTIP}
                     cursor={CURSOR}
-                    formatter={(v, _n, item) => [`${v} votes (${(item.payload as { pct: number }).pct}% would buy)`, ""]}
+                    formatter={(v, _n, item) => [format(t("chart.votesTip"), { v: String(v), p: (item.payload as { pct: number }).pct }), ""]}
                   />
                   <Bar dataKey="votes" fill={BRAND} radius={[0, 4, 4, 0]} maxBarSize={18} />
                 </BarChart>
             </div>
-            <TableToggle caption={t("dash.stateChart")} head={["State", "Votes (% would buy)"]} rows={states.map((s) => [s.state, `${s.votes} (${s.pct}%)`])} />
+            <TableToggle caption={t("dash.stateChart")} head={[t("chart.state"), t("chart.votesPct")]} rows={states.map((s) => [s.state, `${s.votes} (${s.pct}%)`])} />
           </>
         )}
       </section>
@@ -147,7 +150,7 @@ export function InsightCharts({ stats, priceMin, priceMax }: { stats: ConceptSta
       <section className="card" aria-labelledby="reasons-title">
         <h2 id="reasons-title" className="mb-2 font-semibold">{t("dash.reasons")}</h2>
         {stats.reasons.length === 0 ? (
-          <p className="text-sm text-muted">No written reasons yet.</p>
+          <p className="text-sm text-muted">{t("chart.noReasons")}</p>
         ) : (
           <ul className="max-h-56 space-y-1.5 overflow-y-auto text-sm">
             {stats.reasons.slice(0, 20).map((r, i) => (

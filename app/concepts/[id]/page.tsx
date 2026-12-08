@@ -13,7 +13,10 @@ import { format } from "@/lib/i18n/dictionaries";
 import { MIN_VOTES, SITE_URL } from "@/lib/config";
 import type { Concept, ConceptStats } from "@/lib/types";
 
-export const metadata: Metadata = { title: "Insight dashboard" };
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT();
+  return { title: t("dash.title") };
+}
 
 function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
@@ -61,7 +64,7 @@ export default async function ConceptDashboardPage({ params }: PageProps<"/conce
       <section aria-label={t("dash.title")} className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Stat label={t("dash.demand")} value={`${Number(stats.demand_score).toFixed(0)}%`} sub={`${stats.yes_votes} / ${stats.total_votes} ${t("val.yes").toLowerCase()}`} />
         <Stat label={t("dash.votes")} value={String(stats.total_votes)} />
-        <Stat label={t("dash.median")} value={median} sub={`Planned RM${Number(concept.price_min)}–${Number(concept.price_max)}`} />
+        <Stat label={t("dash.median")} value={median} sub={`${t("dash.planned")} RM${Number(concept.price_min)}–${Number(concept.price_max)}`} />
         <Stat label={t("dash.interest")} value={String(stats.interest_count)} />
       </section>
 
@@ -69,10 +72,10 @@ export default async function ConceptDashboardPage({ params }: PageProps<"/conce
         <div className="min-w-0 flex-1 basis-64">
           <h2 className="font-bold">{t("dash.report")}</h2>
           <p className="text-sm text-muted">
-            {unlocked ? "Enough votes collected. Get a go, pivot or stop recommendation." : format(t("dash.locked"), { n: MIN_VOTES, v: stats.total_votes })}
+            {unlocked ? t("dash.enough") : format(t("dash.locked"), { n: MIN_VOTES, v: stats.total_votes })}
           </p>
           {!unlocked && (
-            <div className="mt-2 h-2 w-full max-w-56 rounded bg-track" role="progressbar" aria-valuemin={0} aria-valuemax={MIN_VOTES} aria-valuenow={stats.total_votes} aria-label="Votes collected">
+            <div className="mt-2 h-2 w-full max-w-56 rounded bg-track" role="progressbar" aria-valuemin={0} aria-valuemax={MIN_VOTES} aria-valuenow={stats.total_votes} aria-label={t("dash.votesCollected")}>
               <div className="h-2 rounded bg-brand" style={{ width: `${Math.min(100, (100 * stats.total_votes) / MIN_VOTES)}%` }} />
             </div>
           )}

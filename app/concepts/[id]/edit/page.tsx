@@ -5,7 +5,10 @@ import { requireProfile } from "@/lib/server/auth";
 import { getT } from "@/lib/i18n/server";
 import type { Concept, WasteStream } from "@/lib/types";
 
-export const metadata: Metadata = { title: "Edit concept" };
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT();
+  return { title: t("concept.edit") };
+}
 
 export default async function EditConceptPage({ params }: PageProps<"/concepts/[id]/edit">) {
   const { id } = await params;

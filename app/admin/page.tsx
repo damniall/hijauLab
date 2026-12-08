@@ -8,7 +8,10 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getT } from "@/lib/i18n/server";
 import type { Comment, Concept, WasteStream } from "@/lib/types";
 
-export const metadata: Metadata = { title: "Admin" };
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT();
+  return { title: t("nav.admin") };
+}
 
 export default async function AdminPage() {
   await requireAdmin();
@@ -28,11 +31,11 @@ export default async function AdminPage() {
   ]);
 
   const stats = [
-    { label: "Users", value: users },
-    { label: "Ideas", value: ideas },
-    { label: "Concepts", value: concepts },
-    { label: "Votes", value: votes },
-    { label: "Reports", value: reports },
+    { label: t("admin.users"), value: users },
+    { label: t("admin.ideas"), value: ideas },
+    { label: t("admin.concepts"), value: concepts },
+    { label: t("admin.votes"), value: votes },
+    { label: t("admin.reports"), value: reports },
   ];
 
   return (
@@ -52,13 +55,13 @@ export default async function AdminPage() {
       </section>
 
       <section aria-labelledby="mod" className="space-y-2">
-        <h2 id="mod" className="text-lg font-bold">{t("admin.moderation")}: concept cards</h2>
+        <h2 id="mod" className="text-lg font-bold">{t("admin.moderation")}: {t("admin.cards")}</h2>
         <ul className="divide-y divide-line rounded-2xl border border-line bg-surface">
           {((conceptRows.data ?? []) as Concept[]).map((c) => (
             <li key={c.id} className="flex flex-wrap items-center gap-2 p-3 text-sm">
               <Link href={`/validate/${c.id}`} className="min-w-0 flex-1 basis-48 break-words font-medium hover:text-brand">
-                {c.hidden && <span className="mr-1 rounded bg-red-500/15 px-1.5 text-xs text-red-800">hidden</span>}
-                {c.featured && <span className="mr-1 rounded bg-amber-400/15 px-1.5 text-xs text-amber-900">featured</span>}
+                {c.hidden && <span className="mr-1 rounded bg-red-500/15 px-1.5 text-xs text-red-800">{t("admin.hiddenTag")}</span>}
+                {c.featured && <span className="mr-1 rounded bg-amber-400/15 px-1.5 text-xs text-amber-900">{t("admin.featuredTag")}</span>}
                 {c.title}
               </Link>
               <AdminButton kind="concept" id={c.id} flag="featured" value={!c.featured} label={c.featured ? t("admin.unfeature") : t("admin.feature")} />
@@ -69,9 +72,9 @@ export default async function AdminPage() {
       </section>
 
       <section aria-labelledby="comments" className="space-y-2">
-        <h2 id="comments" className="text-lg font-bold">{t("admin.moderation")}: comments</h2>
+        <h2 id="comments" className="text-lg font-bold">{t("admin.moderation")}: {t("admin.commentsLabel")}</h2>
         <ul className="divide-y divide-line rounded-2xl border border-line bg-surface">
-          {((commentRows.data ?? []) as Comment[]).length === 0 && <li className="p-3 text-sm text-muted">No comments.</li>}
+          {((commentRows.data ?? []) as Comment[]).length === 0 && <li className="p-3 text-sm text-muted">{t("admin.noComments")}</li>}
           {((commentRows.data ?? []) as Comment[]).map((c) => (
             <li key={c.id} className="flex flex-wrap items-center gap-2 p-3 text-sm">
               <p className={`min-w-0 flex-1 basis-48 break-words ${c.hidden ? "text-muted line-through" : ""}`}>{c.body}</p>
@@ -88,7 +91,7 @@ export default async function AdminPage() {
             <li key={s.id} className="flex flex-wrap items-center gap-2 p-3 text-sm">
               <StreamIcon slug={s.slug} className="h-4 w-4 text-brand" />
               <span className={`min-w-0 flex-1 break-words ${s.active ? "" : "text-muted line-through"}`}>{s.name_en} / {s.name_ms}</span>
-              <AdminButton kind="stream" id={String(s.id)} flag="active" value={!s.active} label={s.active ? "Disable" : "Enable"} />
+              <AdminButton kind="stream" id={String(s.id)} flag="active" value={!s.active} label={s.active ? t("admin.disable") : t("admin.enable")} />
             </li>
           ))}
         </ul>

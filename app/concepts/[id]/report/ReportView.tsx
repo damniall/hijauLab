@@ -14,7 +14,7 @@ const VERDICT_STYLE: Record<Verdict, { cls: string; Icon: LucideIcon }> = {
 };
 
 export function ReportView({ conceptId, initial, votes, minVotes }: { conceptId: string; initial: Report | null; votes: number; minVotes: number }) {
-  const { t } = useT();
+  const { t, lang } = useT();
   const [report, setReport] = useState<Report | null>(initial);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -81,7 +81,7 @@ export function ReportView({ conceptId, initial, votes, minVotes }: { conceptId:
           ))}
 
           <p className="text-xs text-muted">
-            {new Date(report.created_at).toLocaleString("en-MY")} · {t("report.disclaimer")}
+            {new Date(report.created_at).toLocaleString(lang === "ms" ? "ms-MY" : "en-MY")} · {t("report.disclaimer")}
           </p>
         </article>
       ) : (

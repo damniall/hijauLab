@@ -6,11 +6,14 @@ import { requireProfile } from "@/lib/server/auth";
 import { getLeaderboard, type LeaderRow } from "@/lib/server/gamification";
 import { getT } from "@/lib/i18n/server";
 
-export const metadata: Metadata = { title: "Leaderboard" };
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT();
+  return { title: t("lb.title") };
+}
 
 const MEDAL_COLOURS = ["text-yellow-500", "text-zinc-400", "text-amber-700"];
 
-function Board({ title, rows, me, unit, empty }: { title: string; rows: LeaderRow[]; me: string; unit: string; empty: string }) {
+function Board({ title, rows, me, unit, empty, rankLabel }: { title: string; rows: LeaderRow[]; me: string; unit: string; empty: string; rankLabel: string }) {
   return (
     <section className="card" aria-label={title}>
       <h2 className="mb-3 text-lg font-black tracking-tight">{title}</h2>
@@ -25,7 +28,7 @@ function Board({ title, rows, me, unit, empty }: { title: string; rows: LeaderRo
                 key={r.userId}
                 className={`flex items-center gap-3 rounded-xl px-3 py-2 ${mine ? "border border-brand/60 bg-brand-light" : i < 3 ? "bg-surface-2" : ""}`}
               >
-                <span className="w-7 text-center text-lg font-black text-muted" aria-label={`Rank ${i + 1}`}>
+                <span className="w-7 text-center text-lg font-black text-muted" aria-label={rankLabel.replace("{n}", String(i + 1))}>
                   {i < 3 ? <Medal className={`mx-auto h-5 w-5 ${MEDAL_COLOURS[i]}`} aria-hidden="true" /> : i + 1}
                 </span>
                 <span className="min-w-0 flex-1">
@@ -74,8 +77,8 @@ export default async function LeaderboardPage() {
       </header>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <Board title={t("lb.week")} rows={week} me={user.id} unit={t("lb.pts")} empty={t("lb.empty")} />
-        <Board title={t("lb.all")} rows={allTime} me={user.id} unit={t("lb.pts")} empty={t("lb.empty")} />
+        <Board title={t("lb.week")} rows={week} me={user.id} unit={t("lb.pts")} empty={t("lb.empty")} rankLabel={t("lb.rank")} />
+        <Board title={t("lb.all")} rows={allTime} me={user.id} unit={t("lb.pts")} empty={t("lb.empty")} rankLabel={t("lb.rank")} />
       </div>
 
       <section className="space-y-3" aria-labelledby="top-ideas">

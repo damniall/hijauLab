@@ -10,7 +10,13 @@ import { MALAYSIAN_STATES } from "@/lib/config";
 import type { Idea, WasteStream } from "@/lib/types";
 import type { Lang } from "@/lib/i18n/dictionaries";
 
-const BUDGETS = ["Under RM500", "RM500 to RM2,000", "RM2,000 to RM5,000", "RM5,000 to RM20,000"];
+// Values go to the AI prompt in English; labels follow the chosen language.
+const BUDGETS = [
+  { value: "Under RM500", key: "gen.budget1" },
+  { value: "RM500 to RM2,000", key: "gen.budget2" },
+  { value: "RM2,000 to RM5,000", key: "gen.budget3" },
+  { value: "RM5,000 to RM20,000", key: "gen.budget4" },
+] as const;
 
 export function GenerateForm({
   streams,
@@ -78,11 +84,11 @@ export function GenerateForm({
         </fieldset>
 
         <fieldset className="grid gap-4 sm:grid-cols-2">
-          <legend className="label mb-2">2. Constraints</legend>
+          <legend className="label mb-2">{t("gen.constraints")}</legend>
           <div>
             <label htmlFor="budget" className="label">{t("gen.budget")}</label>
-            <select id="budget" name="budget" defaultValue={BUDGETS[1]} className="input">
-              {BUDGETS.map((b) => <option key={b}>{b}</option>)}
+            <select id="budget" name="budget" defaultValue={BUDGETS[1].value} className="input">
+              {BUDGETS.map((b) => <option key={b.value} value={b.value}>{t(b.key)}</option>)}
             </select>
           </div>
           <div>
@@ -93,11 +99,11 @@ export function GenerateForm({
           </div>
           <div>
             <label htmlFor="skills" className="label">{t("gen.skills")}</label>
-            <input id="skills" name="skills" maxLength={200} defaultValue={defaultSkills} placeholder="e.g. sewing, baking, social media" className="input" />
+            <input id="skills" name="skills" maxLength={200} defaultValue={defaultSkills} placeholder={t("gen.skillsPh")} className="input" />
           </div>
           <div>
             <label htmlFor="customer" className="label">{t("gen.customer")}</label>
-            <input id="customer" name="customer" maxLength={200} placeholder="e.g. university students, cafés, mothers" className="input" />
+            <input id="customer" name="customer" maxLength={200} placeholder={t("gen.customerPh")} className="input" />
           </div>
         </fieldset>
 
