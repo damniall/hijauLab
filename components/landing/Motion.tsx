@@ -86,36 +86,6 @@ export function ScrambleNumber({ value, className = "", suffix = "" }: { value: 
   );
 }
 
-/** Sets --p (0 to 1) as the hero scrolls away, for CSS-driven parallax. */
-export function HeroParallax({ children, className = "" }: { children: ReactNode; className?: string }) {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || prefersReducedMotion()) return;
-    let raf = 0;
-    const update = () => {
-      raf = 0;
-      const h = el.offsetHeight || 1;
-      const p = Math.min(1, Math.max(0, window.scrollY / h));
-      el.style.setProperty("--p", p.toFixed(3));
-    };
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      if (raf) cancelAnimationFrame(raf);
-    };
-  }, []);
-  return (
-    <div ref={ref} className={className} style={{ ["--p" as string]: 0 }}>
-      {children}
-    </div>
-  );
-}
-
 export type Verdict = { key: "go" | "pivot" | "stop"; label: string; desc: string; score: number };
 
 const VERDICT_STYLE = {

@@ -5,7 +5,8 @@ import { LiveIdeaCard, type LiveCounts } from "@/components/landing/LiveIdeaCard
 import { createAdminClient } from "@/lib/supabase/admin";
 import Link from "next/link";
 import { ConceptCardView, type CardData } from "@/components/ConceptCardView";
-import { HeroParallax, Reveal, ScrambleNumber, VerdictPicker, type Verdict } from "@/components/landing/Motion";
+import { Reveal, ScrambleNumber, VerdictPicker, type Verdict } from "@/components/landing/Motion";
+import { GsapScenes } from "@/components/landing/GsapScenes";
 import { getSession } from "@/lib/server/auth";
 import { getT } from "@/lib/i18n/server";
 import { toDeckCard } from "@/lib/cards";
@@ -102,7 +103,8 @@ export default async function LandingPage() {
   return (
     <div className="landing-dark relative left-1/2 -mb-6 -mt-6 w-screen -translate-x-1/2 bg-canvas text-ink">
       {/* ---------- 1. Hero ---------- */}
-      <HeroParallax className="relative isolate flex min-h-[min(calc(100svh-3.5rem),60rem)] flex-col items-center justify-center overflow-hidden px-4 pb-16 pt-10">
+      <GsapScenes />
+      <section data-gsap="hero" className="relative isolate flex min-h-[min(calc(100svh-3.5rem),60rem)] flex-col items-center justify-center overflow-hidden px-4 pb-16 pt-10">
         <div
           aria-hidden="true"
           className="hero-glow absolute bottom-[-12rem] left-1/2 -z-10 h-[34rem] w-[54rem] max-w-[160vw] rounded-full bg-[radial-gradient(closest-side,rgba(34,197,94,0.55),rgba(21,128,61,0.25)_45%,transparent)] blur-2xl"
@@ -116,11 +118,12 @@ export default async function LandingPage() {
         <div className="relative flex w-full max-w-6xl flex-col items-center sm:flex-row sm:justify-center">
           <span
             aria-hidden="true"
-            className="hero-word pointer-events-none relative -mb-[0.3em] select-none bg-gradient-to-b from-emerald-400 via-green-600 to-emerald-900 bg-clip-text text-[clamp(6rem,27vw,22rem)] font-black leading-none tracking-[-0.06em] text-transparent sm:absolute sm:top-1/2 sm:mb-0 sm:-translate-y-1/2"
+            data-gsap="hero-word"
+            className="pointer-events-none relative -mb-[0.3em] select-none bg-gradient-to-b from-emerald-400 via-green-600 to-emerald-900 bg-clip-text text-[clamp(6rem,27vw,22rem)] font-black leading-none tracking-[-0.06em] text-transparent sm:absolute sm:top-1/2 sm:mb-0 sm:-translate-y-1/2"
           >
             HIJAU
           </span>
-          <div className="hero-phone relative">
+          <div data-gsap="hero-phone" className="relative">
             <Phone>
               <ConceptCardView card={heroCard} />
             </Phone>
@@ -142,15 +145,15 @@ export default async function LandingPage() {
         <p className="mt-10 text-xs uppercase tracking-[0.3em] text-muted" aria-hidden="true">
           {t("land.scroll")} ↓
         </p>
-      </HeroParallax>
+      </section>
 
       {/* ---------- 2. Generate ---------- */}
       <section aria-labelledby="gen" className="relative isolate overflow-hidden px-4 py-24 sm:py-32">
-        <div aria-hidden="true" className="absolute -left-40 top-1/3 -z-10 h-[30rem] w-[30rem] rounded-full bg-teal-500/20 blur-3xl" />
+        <div aria-hidden="true" data-gsap="blob" className="absolute -left-40 top-1/3 -z-10 h-[30rem] w-[30rem] rounded-full bg-teal-500/20 blur-3xl" />
         <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2">
           <Reveal>
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand">{t("land.genKicker")}</p>
-            <p className="mt-2 text-[clamp(7rem,22vw,14rem)] font-black leading-[0.85] tracking-[-0.06em]">
+            <p data-gsap="big" className="mt-2 text-[clamp(7rem,22vw,14rem)] font-black leading-[0.85] tracking-[-0.06em]">
               <ScrambleNumber value={5} />
             </p>
             <p className="text-sm uppercase tracking-[0.2em] text-muted">{t("land.genUnit")}</p>
@@ -162,6 +165,7 @@ export default async function LandingPage() {
               {SAMPLE_IDEAS.map((idea, i) => (
                 <li
                   key={idea.key}
+                  data-gsap="row"
                   className="flex items-center gap-4 rounded-2xl border border-line bg-surface p-4 backdrop-blur transition hover:border-brand/60 hover:bg-surface-2"
                   style={{ marginLeft: `${(i % 2) * 1.5}rem` }}
                 >
@@ -172,7 +176,7 @@ export default async function LandingPage() {
                   <span className="shrink-0 rounded-full bg-surface-2 px-3 py-1 text-xs font-bold text-brand">{idea.price}</span>
                 </li>
               ))}
-              <li className="flex flex-wrap gap-2 pt-2" aria-label="SCAMPER">
+              <li data-gsap="row" className="flex flex-wrap gap-2 pt-2" aria-label="SCAMPER">
                 {SCAMPER_CHIPS.map((s) => (
                   <span key={s} className="rounded-full border border-line px-3 py-1 text-xs text-muted">{t(s)}</span>
                 ))}
@@ -184,14 +188,14 @@ export default async function LandingPage() {
 
       {/* ---------- 3. Validate ---------- */}
       <section aria-labelledby="val" className="relative isolate overflow-hidden px-4 py-24 sm:py-32">
-        <div aria-hidden="true" className="absolute right-[-10rem] top-1/4 -z-10 h-[34rem] w-[34rem] rounded-full bg-green-500/25 blur-3xl" />
+        <div aria-hidden="true" data-gsap="blob" className="absolute right-[-10rem] top-1/4 -z-10 h-[34rem] w-[34rem] rounded-full bg-green-500/25 blur-3xl" />
         <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2">
           <Reveal className="order-2 flex justify-center lg:order-1">
-            <div className="relative">
+            <div data-gsap="swipe" className="relative">
               <div className="absolute inset-0 translate-x-6 translate-y-4 rotate-6 rounded-2xl bg-surface-2" aria-hidden="true" />
               <div className="float-slow relative w-[min(20rem,80vw)] text-ink [&_p]:text-xs">
                 <ConceptCardView card={swipeCard} />
-                <span className="absolute left-4 top-4 -rotate-12 rounded-lg border-4 border-brand bg-white/95 px-3 py-1 text-xl font-black uppercase text-brand shadow-lg">
+                <span data-gsap="stamp" className="absolute left-4 top-4 -rotate-12 rounded-lg border-4 border-brand bg-white/95 px-3 py-1 text-xl font-black uppercase text-brand shadow-lg">
                   ✓ {t("land.wouldBuy")}
                 </span>
               </div>
@@ -199,7 +203,7 @@ export default async function LandingPage() {
           </Reveal>
           <Reveal delay={150} className="order-1 lg:order-2 lg:text-right">
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand">{t("land.valKicker")}</p>
-            <p className="mt-2 text-[clamp(7rem,22vw,14rem)] font-black leading-[0.85] tracking-[-0.06em]">
+            <p data-gsap="big" className="mt-2 text-[clamp(7rem,22vw,14rem)] font-black leading-[0.85] tracking-[-0.06em]">
               <ScrambleNumber value={MIN_VOTES} />
             </p>
             <p className="text-sm uppercase tracking-[0.2em] text-muted">{t("land.valUnit")}</p>
@@ -260,11 +264,11 @@ export default async function LandingPage() {
               </div>
             </Reveal>
             <ul className="grid gap-6 md:grid-cols-3">
-              {featured.map((c, i) => (
+              {featured.map((c) => (
                 <li key={c.id}>
-                  <Reveal delay={i * 120} className="h-full">
+                  <div data-gsap="card" className="h-full">
                     <LiveIdeaCard card={c} counts={counts.get(c.id) ?? { votes: 0, yes: 0 }} labels={liveLabels} />
-                  </Reveal>
+                  </div>
                 </li>
               ))}
             </ul>
@@ -277,26 +281,26 @@ export default async function LandingPage() {
         <div aria-hidden="true" className="absolute bottom-[-14rem] left-1/2 -z-10 h-[30rem] w-[60rem] max-w-[180vw] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(34,197,94,0.45),transparent)] blur-2xl" />
         <div className="mx-auto max-w-6xl">
           <Reveal className="text-center">
-            <h2 id="final" className="text-[clamp(3.5rem,13vw,9rem)] font-black leading-[0.9] tracking-[-0.05em]">{t("land.finalTitle")}</h2>
+            <h2 id="final" data-gsap="final-title" className="text-[clamp(3.5rem,13vw,9rem)] font-black leading-[0.9] tracking-[-0.05em]">{t("land.finalTitle")}</h2>
             <p className="mt-4 text-lg text-muted">{t("land.finalSub")}</p>
           </Reveal>
           <div className="mx-auto mt-12 grid max-w-3xl gap-4 sm:grid-cols-2">
-            <Reveal>
+            <div data-gsap="card">
               <Link href={startHref} className="group block h-full rounded-3xl border border-line bg-surface p-6 transition hover:border-brand/60 hover:bg-surface-2">
                 <Lightbulb className="h-8 w-8 text-brand" aria-hidden="true" />
                 <h3 className="mt-3 text-2xl font-black">{t("land.founder")}</h3>
                 <p className="mt-2 text-sm text-muted">{t("land.founderD")}</p>
                 <span className="mt-5 inline-block font-bold text-brand transition group-hover:translate-x-1">{t("landing.cta")} →</span>
               </Link>
-            </Reveal>
-            <Reveal delay={120}>
+            </div>
+            <div data-gsap="card">
               <Link href="/validate" className="group block h-full rounded-3xl border border-line bg-surface p-6 transition hover:border-brand/60 hover:bg-surface-2">
                 <Hand className="h-8 w-8 text-brand" aria-hidden="true" />
                 <h3 className="mt-3 text-2xl font-black">{t("land.validator")}</h3>
                 <p className="mt-2 text-sm text-muted">{t("land.validatorD")}</p>
                 <span className="mt-5 inline-block font-bold text-brand transition group-hover:translate-x-1">{t("landing.ctaSwipe")} →</span>
               </Link>
-            </Reveal>
+            </div>
           </div>
 
           <ul className="mt-16 flex flex-wrap justify-center gap-2 text-xs" aria-label={t("common.sdgs")}>
