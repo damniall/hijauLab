@@ -28,8 +28,8 @@ export function StreamCover({ slug, size = "md" }: { slug?: string | null; size?
   const icon = size === "sm" ? "h-7 w-7" : "h-10 w-10";
   return (
     <div className={`relative h-full w-full overflow-hidden bg-gradient-to-br ${gradient}`} aria-hidden="true">
-      <div className="absolute -left-10 -top-16 h-48 w-48 rounded-full bg-white/15 blur-3xl" />
-      <div className="absolute -bottom-20 -right-10 h-56 w-56 rounded-full bg-black/30 blur-3xl" />
+      <div className="absolute -left-16 -top-24 h-72 w-72 rounded-full bg-[radial-gradient(closest-side,rgba(255,255,255,0.22),transparent)]" />
+      <div className="absolute -bottom-28 -right-16 h-80 w-80 rounded-full bg-[radial-gradient(closest-side,rgba(0,0,0,0.35),transparent)]" />
       {SPECKS.map((p, i) => (
         <span
           key={i}
@@ -40,7 +40,7 @@ export function StreamCover({ slug, size = "md" }: { slug?: string | null; size?
         </span>
       ))}
       <div className="absolute inset-0 flex items-center justify-center">
-        <div className={`flex ${badge} items-center justify-center rounded-3xl bg-white/15 text-white shadow-2xl shadow-black/30 ring-1 ring-white/30 backdrop-blur-md`}>
+        <div className={`flex ${badge} items-center justify-center rounded-3xl bg-white/20 text-white shadow-2xl shadow-black/30 ring-1 ring-white/30`}>
           <StreamIcon slug={slug} className={icon} />
         </div>
       </div>

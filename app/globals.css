@@ -164,3 +164,24 @@ body {
     display: none;
   }
 }
+
+/* ---------- Landing: header adapts to dark scenes and hides on scroll down ---------- */
+header {
+  transition: transform 0.45s var(--ease-story), background-color 0.35s ease, border-color 0.35s ease;
+}
+header[data-tone="dark"] {
+  background-color: rgb(10 18 15 / 0.94);
+  border-color: rgb(255 255 255 / 0.08);
+}
+header[data-tone="dark"] :is(a, button, span):not(.btn-primary):not(.btn-primary *) {
+  color: rgb(255 255 255 / 0.82);
+}
+header[data-tone="dark"] :is(.text-brand, .text-brand *) {
+  color: #4ade80 !important;
+}
+header[data-tone="dark"] .bg-brand-light {
+  background-color: rgb(255 255 255 / 0.08);
+}
+header[data-tone="dark"] .border-line-strong {
+  border-color: rgb(255 255 255 / 0.2);
+}

@@ -3,22 +3,21 @@
 import { useEffect } from "react";
 
 /**
- * Scroll story for the landing page: waste -> idea -> votes -> verdict -> green.
+ * Scroll choreography for the landing page (desktop pins scenes; phones get
+ * lighter scroll-linked versions). Story: waste vortex -> the problem -> how it
+ * works -> live ideas reel -> validate -> verdict bloom -> voices -> stats -> CTA.
  *
  * Performance and accessibility rules:
- * - GSAP + ScrollTrigger are imported dynamically once the browser is idle, so
- *   they are not in the initial bundle and never delay first paint or LCP.
- * - Nothing loads for visitors who prefer reduced motion: they see the final
- *   state, which is what the HTML already contains (numbers, green climax).
- * - Only transform/opacity are animated, plus the colour of a few text nodes.
- * - Scenes are pinned (held on screen) only on desktop; phones get simple
- *   scroll-linked versions. gsap.matchMedia reverts everything on unmount.
- *
- * Elements opt in with data-gsap="..." attributes in app/(public)/page.tsx.
+ * - GSAP + ScrollTrigger load dynamically once the browser is idle (never in
+ *   the initial bundle, never blocking first paint or LCP).
+ * - Nothing runs for prefers-reduced-motion; the HTML already holds the final
+ *   state (real numbers, all steps visible, green verdict).
+ * - Only transform/opacity are animated, plus a few text colours; the WebGL and
+ *   canvas scenes read progress from data attributes and pause off-screen.
+ * - Header tone/hide changes are undone on unmount.
  */
-const INK = "#10201a";
-const DIM = "#c2cdc6";
-const WHITE = "#ffffff";
+const WHITE_DIM = "rgba(255,255,255,0.16)";
+const WHITE = "rgba(255,255,255,1)";
 
 export function GsapScenes() {
   useEffect(() => {
@@ -33,136 +32,197 @@ export function GsapScenes() {
       gsap.registerPlugin(ScrollTrigger);
       gsap.defaults({ ease: "expo.out" });
 
-      const one = <T extends Element = HTMLElement>(sel: string) => document.querySelector<T>(`[data-gsap="${sel}"]`);
+      const one = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector<T>(`[data-gsap="${sel}"]`);
       const all = (sel: string) => gsap.utils.toArray<HTMLElement>(`[data-gsap="${sel}"]`);
-      /** Count a number element from 0 to its data-final value as `progress` goes 0 -> 1. */
-      const counter = (el: HTMLElement | null, format = (n: number) => String(Math.round(n))) => {
+      const pad = (n: number) => String(n).padStart(2, "0");
+      /** Number element counted from 0 to its data-final value. */
+      const counter = (el: HTMLElement | null) => {
         if (!el) return null;
-        const final = Number(el.dataset.final ?? el.textContent ?? 0);
+        const final = Number(el.dataset.final ?? 0);
         const state = { v: 0 };
-        el.textContent = format(0);
-        return { state, final, render: () => (el.textContent = format(state.v)) };
+        const fmt = (n: number) => Math.round(n).toLocaleString("en-MY");
+        el.textContent = fmt(0);
+        return { state, final, render: () => (el.textContent = fmt(state.v)) };
       };
+      const header = document.querySelector<HTMLElement>("header");
 
       const mm = gsap.matchMedia();
       mm.add({ desktop: "(min-width: 1024px)", mobile: "(max-width: 1023px)" }, (context) => {
         const desktop = Boolean(context.conditions?.desktop);
+        /** Pin on desktop for `len` of scroll; on phones, play while the scene crosses the screen. */
+        const scene = (trigger: Element, len: string, extra: ScrollTrigger.Vars = {}): ScrollTrigger.Vars =>
+          desktop
+            ? { trigger, start: "top top+=56", end: `+=${len}`, scrub: 0.6, pin: true, anticipatePin: 1, ...extra }
+            : { trigger, start: "top 70%", end: "bottom 40%", scrub: 0.6, ...extra };
 
-        let validateST: ScrollTrigger | undefined;
-        let climaxST: ScrollTrigger | undefined;
-
-        // 1. Hero: the phone lifts and tilts away, the orbit sinks and fades.
-        const hero = one("hero");
-        if (hero) {
-          gsap
-            .timeline({ scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: 0.6 } })
-            .to(all("hero-phone"), { y: -80, rotate: -6, scale: 0.94, ease: "none" }, 0)
-            .to(all("orbit"), { yPercent: 18, scale: 1.12, opacity: 0, ease: "none" }, 0);
+        // Header: dark over dark scenes, hides while scrolling down.
+        if (header) {
+          let darkCount = 0;
+          document.querySelectorAll("[data-tone='dark']").forEach((sec) =>
+            ScrollTrigger.create({
+              trigger: sec,
+              start: "top top+=57",
+              end: "bottom top+=57",
+              onToggle: (self) => {
+                darkCount += self.isActive ? 1 : -1;
+                header.dataset.tone = darkCount > 0 ? "dark" : "";
+              },
+            }),
+          );
+          ScrollTrigger.create({
+            start: 0,
+            end: "max",
+            onUpdate: (self) => {
+              header.style.transform = self.direction === 1 && self.scroll() > 240 ? "translateY(-100%)" : "";
+            },
+          });
         }
 
-        // 2. The problem: words fill from pale to ink, held on screen on desktop.
+        // 1. Hero: falling into the vortex; the copy blurs away.
+        const heroPin = one("hero-pin");
+        const vortex = one<HTMLCanvasElement>("shader-vortex");
+        if (heroPin) {
+          const setP = (s: ScrollTrigger) => vortex && (vortex.dataset.progress = s.progress.toFixed(3));
+          gsap
+            .timeline({
+              scrollTrigger: desktop
+                ? { trigger: heroPin, start: "top top+=56", end: "+=100%", scrub: 0.6, pin: true, onUpdate: setP }
+                : { trigger: heroPin, start: "top top", end: "bottom top", scrub: 0.6, onUpdate: setP },
+            })
+            .to(all("hero-copy"), { yPercent: -18, opacity: 0, ease: "none", duration: 0.7 }, 0.2);
+        }
+
+        // 2. The problem: words fill in.
         const words = all("word");
         const manifesto = one("manifesto-pin");
         if (manifesto && words.length) {
-          gsap.set(words, { color: DIM });
-          gsap.timeline({
-            scrollTrigger: desktop
-              ? { trigger: manifesto, start: "top top+=56", end: "+=110%", scrub: 0.5, pin: true }
-              : { trigger: manifesto, start: "top 75%", end: "bottom 45%", scrub: 0.5 },
-          }).to(words, { color: INK, stagger: 0.12, ease: "none", duration: 0.4 });
+          gsap.set(words, { color: WHITE_DIM });
+          gsap.timeline({ scrollTrigger: scene(manifesto, "110%") }).to(words, { color: WHITE, stagger: 0.12, ease: "none", duration: 0.4 });
         }
 
-        // 3. Background blobs and giant numbers: gentle parallax.
-        all("blob").forEach((el) =>
-          gsap.fromTo(el, { yPercent: -20 }, { yPercent: 20, ease: "none", scrollTrigger: { trigger: el.parentElement, start: "top bottom", end: "bottom top", scrub: 1 } }),
-        );
-        all("big").forEach((el) =>
-          gsap.fromTo(el, { y: 60 }, { y: -40, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: 0.8 } }),
-        );
+        // 3. How it works: one step at a time, its band of the sphere turns green.
+        const process = one("process-pin");
+        const steps = all("step");
+        const sphere = one<HTMLCanvasElement>("sphere");
+        if (process && steps.length) {
+          gsap.set(steps, { opacity: 0.28 });
+          let last = -2;
+          ScrollTrigger.create({
+            ...scene(process, "150%"),
+            onUpdate: (s) => {
+              const idx = s.progress > 0.92 ? 3 : Math.min(2, Math.floor(s.progress * 3));
+              if (idx === last) return;
+              last = idx;
+              if (sphere) sphere.dataset.active = String(idx);
+              steps.forEach((el, i) => gsap.to(el, { opacity: idx === 3 || i === idx ? 1 : 0.28, x: i === idx ? 8 : 0, duration: 0.5, overwrite: true }));
+            },
+          });
+        }
 
-        // 4. Idea rows slide in one after another.
-        const rows = all("row");
-        gsap.set(rows, { opacity: 0, x: 60 });
-        ScrollTrigger.batch(rows, {
-          start: "top 90%",
-          once: true,
-          onEnter: (els) => gsap.to(els, { opacity: 1, x: 0, duration: 0.9, stagger: 0.08, overwrite: true }),
+        // 4. Reel: cards slide sideways (desktop); the glow behind follows the current card.
+        const reel = one("reel-pin");
+        const track = one("reel-track");
+        const glows = all("reel-glow");
+        const index = one("reel-index");
+        if (desktop && reel && track) {
+          const distance = () => Math.max(0, track.scrollWidth - window.innerWidth + 80);
+          let current = -1;
+          gsap.to(track, {
+            x: () => -distance(),
+            ease: "none",
+            scrollTrigger: {
+              trigger: reel,
+              start: "top top+=56",
+              end: () => `+=${distance()}`,
+              scrub: 0.6,
+              pin: true,
+              invalidateOnRefresh: true,
+              onUpdate: (s) => {
+                const i = Math.min(glows.length - 1, Math.round(s.progress * (glows.length - 1)));
+                if (i === current) return;
+                current = i;
+                if (index) index.textContent = pad(i + 1);
+                glows.forEach((g, gi) => gsap.to(g, { opacity: gi === i ? 0.5 : 0, duration: 0.8, overwrite: true }));
+              },
+            },
+          });
+        }
+
+        // 5. Validate: cards are swiped off one by one, stamp first; votes count up.
+        const validate = one("validate-pin");
+        const deck = all("deck-card");
+        const stamps = all("deck-stamp");
+        const votes = counter(one("vote-count"));
+        if (validate && deck.length) {
+          gsap.set(stamps, { scale: 2.2 });
+          const tl = gsap.timeline({ scrollTrigger: scene(validate, "160%") });
+          const n = deck.length;
+          deck.forEach((card, i) => {
+            const at = i / n;
+            tl.to(stamps[i], { opacity: 1, scale: 1, ease: "back.out(2.4)", duration: 0.08 }, at + 0.04);
+            if (i < n - 1) tl.to(card, { xPercent: 135, rotate: 16, opacity: 0, ease: "power2.in", duration: 0.22 }, at + 0.16);
+          });
+          if (votes) tl.to(votes.state, { v: votes.final, ease: "none", duration: 1, onUpdate: votes.render }, 0);
+        }
+
+        // 6. Verdict: the bloom shader turns from grey to green; numbers count up; GO stamps.
+        const climax = one("climax-pin");
+        const bloom = one<HTMLCanvasElement>("shader-bloom");
+        const pct = counter(one("climax-pct"));
+        const green = counter(one("climax-green"));
+        const waste = counter(one("climax-waste"));
+        if (climax) {
+          gsap.set(all("climax-stamp"), { scale: 2.4, opacity: 0 });
+          const tl = gsap.timeline({
+            scrollTrigger: scene(climax, "150%", { onUpdate: (s) => bloom && (bloom.dataset.progress = s.progress.toFixed(3)) }),
+          });
+          for (const c of [pct, green, waste]) if (c) tl.to(c.state, { v: c.final, ease: "power1.inOut", duration: 0.8, onUpdate: c.render }, 0.05);
+          tl.to(all("climax-stamp"), { scale: 1, opacity: 1, ease: "back.out(2.2)", duration: 0.12 }, 0.85).to({}, { duration: 0.08 });
+        }
+
+        // 7. Voices: quotes change as you scroll; the ring of words follows.
+        const voices = one("voices-pin");
+        const quotes = all("quote");
+        const rings = all("quote-ring");
+        const qIndex = one("quote-index");
+        const qBar = one("quote-bar");
+        if (voices && quotes.length) {
+          if (qBar) gsap.set(qBar, { scaleX: 0 });
+          let shown = 0;
+          ScrollTrigger.create({
+            ...scene(voices, "120%"),
+            onUpdate: (s) => {
+              if (qBar) gsap.set(qBar, { scaleX: s.progress });
+              const i = Math.min(quotes.length - 1, Math.floor(s.progress * quotes.length));
+              if (i === shown) return;
+              shown = i;
+              if (qIndex) qIndex.textContent = pad(i + 1);
+              quotes.forEach((q, qi) => gsap.to(q, { opacity: qi === i ? 1 : 0, y: qi === i ? 0 : 12, duration: 0.5, overwrite: true }));
+              rings.forEach((r, ri) => gsap.to(r, { opacity: ri === i ? 1 : 0, scale: ri === i ? 1 : 0.92, duration: 0.6, overwrite: true }));
+            },
+          });
+        }
+
+        // 8. Stats count up once.
+        all("stat").forEach((el) => {
+          const c = counter(el);
+          if (c) gsap.to(c.state, { v: c.final, duration: 1.6, ease: "power2.out", onUpdate: c.render, scrollTrigger: { trigger: el, start: "top 88%", once: true } });
         });
 
-        // 5. Validate: the card is swiped right, the stamp lands, votes count up to the threshold.
-        const validate = one("validate-pin");
-        const votes = counter(one("vote-count"));
-        if (validate) {
-          const tl = gsap.timeline({
-            scrollTrigger: desktop
-              ? { trigger: validate, start: "top top+=56", end: "+=110%", scrub: 0.6, pin: true }
-              : { trigger: validate, start: "top 80%", end: "center 35%", scrub: 0.6 },
-          });
-          validateST = tl.scrollTrigger;
-          tl.fromTo(all("swipe"), { x: -60, rotate: -10 }, { x: 40, rotate: 6, ease: "none", duration: 1 }, 0)
-            .fromTo(all("stamp"), { scale: 2.4, opacity: 0 }, { scale: 1, opacity: 1, ease: "back.out(2)", duration: 0.3 }, 0.55);
-          if (votes) tl.to(votes.state, { v: votes.final, ease: "none", duration: 0.9, onUpdate: votes.render }, 0);
-        }
-
-        // 6. Climax: paper turns green, the meter fills, GO stamps. Colour is the reward.
-        const climax = one("climax-pin");
-        const pct = counter(one("climax-pct"));
-        if (climax) {
-          gsap.set(all("climax-flood"), { opacity: 0 });
-          gsap.set(all("climax-text"), { color: INK });
-          gsap.set(all("climax-bar"), { scaleX: 0 });
-          gsap.set(all("climax-stamp"), { scale: 2.2, opacity: 0 });
-          const tl = gsap.timeline({
-            scrollTrigger: desktop
-              ? { trigger: climax, start: "top top+=56", end: "+=140%", scrub: 0.6, pin: true }
-              : { trigger: climax, start: "top 75%", end: "bottom 60%", scrub: 0.6 },
-          });
-          climaxST = tl.scrollTrigger;
-          tl.to(all("climax-flood"), { opacity: 1, ease: "none", duration: 0.5 }, 0)
-            .to(all("climax-text"), { color: WHITE, ease: "none", duration: 0.35 }, 0.15)
-            .to(all("climax-bar"), { scaleX: 1, ease: "none", duration: 0.45 }, 0.35);
-          if (pct) tl.to(pct.state, { v: pct.final, ease: "none", duration: 0.45, onUpdate: pct.render }, 0.35);
-          tl.to(all("climax-stamp"), { scale: 1, opacity: 1, ease: "back.out(2.2)", duration: 0.15 }, 0.82).to({}, { duration: 0.1 });
-        }
-
-        // 7. Corner gauge (desktop only): visible only during the story scenes, where its corner is empty.
-        //    Votes fill during "validate"; green and waste diverted rise with the verdict.
-        const hudBox = one("hud");
-        const hud = ["green", "waste", "votes"].map((k) => document.querySelector<HTMLElement>(`[data-hud="${k}"]`));
-        if (desktop && hudBox && manifesto && climax && hud.every(Boolean)) {
-          const finals = hud.map((el) => Number(el!.dataset.final ?? 0));
-          const fmt = (n: number) => Math.round(n).toLocaleString("en-MY");
-          const render = () => {
-            const v = validateST?.progress ?? 0;
-            const c = climaxST?.progress ?? 0;
-            hud[0]!.textContent = fmt(finals[0] * (0.25 * v + 0.75 * c));
-            hud[1]!.textContent = fmt(finals[1] * c);
-            hud[2]!.textContent = fmt(finals[2] * v);
-          };
-          render();
-          ScrollTrigger.create({
-            trigger: manifesto,
-            start: "top 60%",
-            // End exactly where the (pinned) verdict scene ends.
-            end: () => climaxST?.end ?? ScrollTrigger.maxScroll(window),
-            onUpdate: render,
-            onToggle: (self) => gsap.to(hudBox, { autoAlpha: self.isActive ? 1 : 0, duration: 0.4, ease: "power2.out" }),
-          });
-        }
-
-        // 8. Cards rise in with a stagger.
+        // 9. CTA: headline scales in; cards rise.
+        all("final-title").forEach((el) =>
+          gsap.fromTo(el, { scale: 0.86, opacity: 0.2 }, { scale: 1, opacity: 1, ease: "none", transformOrigin: "left bottom", scrollTrigger: { trigger: el, start: "top 95%", end: "top 45%", scrub: 0.6 } }),
+        );
         const cards = all("card");
         gsap.set(cards, { opacity: 0, y: 50 });
-        ScrollTrigger.batch(cards, {
-          start: "top 92%",
-          once: true,
-          onEnter: (els) => gsap.to(els, { opacity: 1, y: 0, duration: 1, stagger: 0.12, overwrite: true }),
-        });
+        ScrollTrigger.batch(cards, { start: "top 92%", once: true, onEnter: (els) => gsap.to(els, { opacity: 1, y: 0, duration: 1, stagger: 0.12, overwrite: true }) });
 
-        // 9. Final headline scales up as it scrolls into view.
-        all("final-title").forEach((el) =>
-          gsap.fromTo(el, { scale: 0.82, opacity: 0.25 }, { scale: 1, opacity: 1, ease: "none", scrollTrigger: { trigger: el, start: "top 95%", end: "top 45%", scrub: 0.6 } }),
-        );
+        return () => {
+          if (header) {
+            header.dataset.tone = "";
+            header.style.transform = "";
+          }
+        };
       });
       revert = () => mm.revert();
     };

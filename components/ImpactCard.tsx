@@ -7,7 +7,7 @@ export function ImpactCard({ impact, lang, t }: { impact: ImpactEstimate; lang: 
   const energy = f.measure === "kWh";
   return (
     <section className="card relative overflow-hidden" aria-labelledby="impact-title">
-      <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-emerald-500/15 blur-3xl" />
+      <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-[radial-gradient(closest-side,rgba(16,185,129,0.18),transparent)]" />
       <h2 id="impact-title" className="font-bold">{t["impact.title"]}</h2>
       {impact.unitsPerYear === 0 ? (
         <p className="mt-2 text-sm text-muted">{t["impact.none"]}</p>
