@@ -165,23 +165,160 @@ body {
   }
 }
 
-/* ---------- Landing: header adapts to dark scenes and hides on scroll down ---------- */
-header {
-  transition: transform 0.45s var(--ease-story), background-color 0.35s ease, border-color 0.35s ease;
+/* ---------- Header: pill bar that gets a tint past 10px and collapses on scroll ----------
+   HeaderShell sets data-glass and data-collapsed; everything here is CSS transitions.
+   No backdrop blur (it repaints every frame on a sticky element): the tint is a plain
+   semi-opaque colour, which reads well on its own. */
+@layer components {
+  .nav-outer {
+    background-color: var(--color-canvas);
+    transition: background-color 0.35s ease;
+  }
+  header[data-tone="dark"] .nav-outer {
+    background-color: #0a120f;
+  }
+  header[data-glass] .nav-outer {
+    background-color: transparent;
+  }
+
+  .nav-bar {
+    flex: 1 1 auto;
+    max-width: 80rem;
+    /* Expanding: the bar widens first, then the pills unfold (delays below). */
+    transition: flex-grow 0.45s cubic-bezier(0.4, 0, 0, 1);
+  }
+  header[data-collapsed] .nav-bar {
+    flex-grow: 0;
+    /* Collapsing: pills fold first, then the bar closes around what is left. */
+    transition-delay: 0.3s;
+  }
+
+  .nav-tint {
+    background-color: rgb(255 255 255 / 0.82);
+    box-shadow: 0 1px 0 var(--color-line), 0 8px 24px -12px rgb(16 32 26 / 0.25);
+    opacity: 0;
+    transition: opacity 0.25s ease-in;
+  }
+  header[data-tone="dark"] .nav-tint {
+    background-color: rgb(10 18 15 / 0.72);
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08);
+  }
+  header[data-glass] .nav-tint {
+    opacity: 1;
+    transition: opacity 0.35s ease-out;
+  }
+  header[data-tone="dark"] .text-brand {
+    color: #4ade80;
+  }
+
+  /* Pills: light, square-ish (3px), with a green fill that rises from the bottom on hover. */
+  .nav-pill {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    white-space: nowrap;
+    border-radius: 3px;
+    border: 1px solid var(--color-line);
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+    padding: 0.5rem 0.8rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    line-height: 1;
+  }
+  header[data-tone="dark"] .nav-pill {
+    border-color: transparent;
+    background-color: #eef5ef;
+  }
+  .nav-pill::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-color: #bbf7d0;
+    transform: scaleY(0);
+    transform-origin: bottom;
+    transition: transform 0.3s ease-out;
+  }
+  .nav-pill:not([aria-current]):hover::after,
+  .nav-pill:not([aria-current]):focus-visible::after {
+    transform: scaleY(1);
+  }
+  .nav-pill[aria-current] {
+    border-color: var(--color-ink);
+    background-color: var(--color-ink);
+    color: #f0fdf4;
+    font-weight: 600;
+  }
+  .nav-pill[aria-current]::before {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 0.5rem;
+    border-radius: 1px;
+    background-color: #4ade80;
+  }
+  .nav-pill-sm {
+    padding-inline: 0.6rem;
+    font-weight: 600;
+  }
+  .nav-pill-cta,
+  header[data-tone="dark"] .nav-pill-cta {
+    border-color: var(--color-brand);
+    background-color: var(--color-brand);
+    color: var(--color-on-brand);
+    padding-inline: 1.4rem;
+    font-weight: 700;
+  }
+  .nav-pill-cta::after {
+    background-color: var(--color-brand-dark);
+  }
+
+  /* Folding items: a one-column grid whose track goes 1fr -> 0fr, plus a scaleX squash.
+     --i staggers them (30ms apart). */
+  .nav-collapsible {
+    display: grid;
+    grid-template-columns: 1fr;
+    transition: grid-template-columns 0.4s cubic-bezier(0.4, 0, 0, 1) calc(0.1s + var(--i, 0) * 30ms);
+  }
+  .nav-collapsible > * {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .nav-collapsible .nav-pill {
+    transform-origin: left center;
+    transition: transform 0.35s cubic-bezier(0.65, 0, 0.35, 1) calc(0.15s + var(--i, 0) * 30ms);
+  }
+  header[data-collapsed] .nav-collapsible {
+    grid-template-columns: 0fr;
+    transition-delay: calc(0.08s + var(--i, 0) * 30ms);
+  }
+  header[data-collapsed] .nav-collapsible .nav-pill {
+    transform: scaleX(0);
+    transition-delay: calc(var(--i, 0) * 30ms);
+  }
+
+  /* Wordmark letters fade right to left (--l counts from the last letter). */
+  .nav-letter {
+    display: inline-block;
+    transition: opacity 0.3s ease-out calc(0.2s + (7 - var(--l, 0)) * 25ms);
+  }
+  header[data-collapsed] .nav-letter {
+    opacity: 0;
+    transition: opacity 0.3s ease-in calc(var(--l, 0) * 25ms);
+  }
 }
-header[data-tone="dark"] {
-  background-color: rgb(10 18 15 / 0.94);
-  border-color: rgb(255 255 255 / 0.08);
-}
-header[data-tone="dark"] :is(a, button, span):not(.btn-primary):not(.btn-primary *) {
-  color: rgb(255 255 255 / 0.82);
-}
-header[data-tone="dark"] :is(.text-brand, .text-brand *) {
-  color: #4ade80 !important;
-}
-header[data-tone="dark"] .bg-brand-light {
-  background-color: rgb(255 255 255 / 0.08);
-}
-header[data-tone="dark"] .border-line-strong {
-  border-color: rgb(255 255 255 / 0.2);
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-bar,
+  .nav-tint,
+  .nav-outer,
+  .nav-collapsible,
+  .nav-collapsible .nav-pill,
+  .nav-letter {
+    transition: none !important;
+  }
 }
