@@ -1,4 +1,5 @@
 import { StreamIcon } from "@/components/StreamIcon";
+import { BrandMark } from "@/components/BrandMark";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -72,7 +73,13 @@ export default async function CertificatePage({ params }: PageProps<"/concepts/[
 
       <article className="cert-paper mx-auto flex w-full max-w-[210mm] flex-col overflow-hidden rounded-2xl bg-white text-zinc-900 shadow-2xl shadow-black/50 print:min-h-[297mm] print:rounded-none print:shadow-none sm:aspect-[210/297]">
         <div className="flex items-center justify-between bg-gradient-to-r from-emerald-900 via-emerald-700 to-emerald-500 px-8 py-5 text-white">
-          <p className="text-xl font-black tracking-tight">🌱 HijauLab</p>
+          <p className="flex items-center gap-2 text-2xl">
+            <BrandMark className="h-8 w-auto" bar="#ffffff" leaf="#86efac" />
+            <span className="font-brand">
+              <span className="text-white">Hijau</span>
+              <span className="text-[#86efac]">Lab</span>
+            </span>
+          </p>
           <p className="text-sm italic text-emerald-100">{t("taglineMs")}</p>
         </div>
 

@@ -204,7 +204,15 @@ body {
       linear-gradient(to bottom, rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.03) 55%, rgb(255 255 255 / 0)),
       rgb(14 26 20 / 0.6);
   }
+  /* Logo on dark: light bars and "Hijau", bright green leaf and "Lab". */
   .nav-wordmark {
+    --mark-bar: #eef5ef;
+    --mark-leaf: #4ade80;
+  }
+  .nav-wordmark .wm-a {
+    color: #eef5ef;
+  }
+  .nav-wordmark .wm-b {
     color: #4ade80;
   }
 
@@ -310,7 +318,14 @@ body {
       rgb(240 247 242 / 0.6);
   }
   header:not([data-tone="dark"]) .nav-wordmark {
-    color: var(--color-brand);
+    --mark-bar: #066b35;
+    --mark-leaf: #43c75a;
+  }
+  header:not([data-tone="dark"]) .nav-wordmark .wm-a {
+    color: #066b35;
+  }
+  header:not([data-tone="dark"]) .nav-wordmark .wm-b {
+    color: #43c75a;
   }
   header:not([data-tone="dark"]) .nav-pill:not([aria-current]):not(.nav-pill-cta) {
     background-color: rgb(255 255 255 / 0.55);
@@ -619,4 +634,19 @@ body {
   .film-grain {
     display: none;
   }
+}
+
+/* ---------- Logo (components/BrandMark.tsx + wordmark) ---------- */
+@layer components {
+.font-brand {
+  font-family: var(--font-brand), var(--font-geist-sans), sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.wm-a {
+  color: #066b35;
+}
+.wm-b {
+  color: #43c75a;
+}
 }

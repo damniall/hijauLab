@@ -1,17 +1,16 @@
 import { ImageResponse } from "next/og";
+import { BrandMark } from "@/components/BrandMark";
 
-/** Square HijauLab icon rendered as PNG (favicon, apple icon, PWA icons). */
+/**
+ * Square HijauLab icon rendered as PNG (favicon, apple icon, PWA icons):
+ * the leaf-H mark on white. Maskable icons keep the mark inside the safe zone.
+ */
 export function brandIcon(size: number, maskable = false) {
-  const pad = maskable ? size * 0.12 : 0;
+  const mark = size * (maskable ? 0.56 : 0.78);
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", background: "#1f6f4a", borderRadius: maskable ? 0 : size * 0.22 }}>
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", padding: pad }}>
-          <div style={{ fontSize: size * 0.42, lineHeight: 1 }}>🌱</div>
-          {size >= 128 && (
-            <div style={{ fontSize: size * 0.13, color: "#e8f3ed", fontWeight: 800, marginTop: size * 0.03 }}>HijauLab</div>
-          )}
-        </div>
+      <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", background: "#ffffff", borderRadius: maskable ? 0 : size * 0.22 }}>
+        <BrandMark width={mark} height={(mark * 248) / 279} bar="#066b35" leaf="#43c75a" />
       </div>
     ),
     { width: size, height: size },

@@ -2,14 +2,20 @@ import type { CSSProperties } from "react";
 import Link from "next/link";
 import { HeaderNav } from "./HeaderNav";
 import { HeaderShell } from "./HeaderShell";
+import { BrandMark } from "./BrandMark";
 import { signOut, toggleLang } from "@/lib/actions/session";
 import type { Profile } from "@/lib/types";
 import type { Dict, Lang } from "@/lib/i18n/dictionaries";
 
+/** Full logo (mark + two-tone wordmark) for light backgrounds. */
 export function Logo() {
   return (
-    <span className="text-lg font-extrabold tracking-tight text-brand">
-      <span aria-hidden="true">🌱 </span>HijauLab
+    <span className="brand-logo inline-flex items-center gap-2 text-xl">
+      <BrandMark className="h-7 w-auto" />
+      <span className="font-brand">
+        <span className="wm-a">Hijau</span>
+        <span className="wm-b">Lab</span>
+      </span>
     </span>
   );
 }
@@ -18,12 +24,12 @@ export function Logo() {
 function HeaderLogo() {
   const word = "HijauLab".split("");
   return (
-    <span className="nav-wordmark flex items-center text-lg font-extrabold tracking-tight">
-      <span aria-hidden="true" className="px-1">🌱</span>
+    <span className="nav-wordmark flex items-center text-lg" aria-label="HijauLab">
+      <BrandMark className="mx-1 h-6 w-auto" />
       <span className="nav-collapsible" style={{ "--i": 0 } as CSSProperties}>
         <span>
           {word.map((ch, i) => (
-            <span key={i} className="nav-letter" style={{ "--l": word.length - 1 - i } as CSSProperties}>{ch}</span>
+            <span key={i} aria-hidden="true" className={`nav-letter font-brand ${i < 5 ? "wm-a" : "wm-b"}`} style={{ "--l": word.length - 1 - i } as CSSProperties}>{ch}</span>
           ))}
         </span>
       </span>

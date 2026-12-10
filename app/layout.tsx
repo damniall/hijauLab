@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Urbanist } from "next/font/google";
 import "./globals.css";
 import { Header } from "@/components/Header";
 import { BottomNav } from "@/components/BottomNav";
@@ -12,6 +12,8 @@ import { getProfile } from "@/lib/server/auth";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+/** Logo wordmark only (geometric, heavy, like the HijauLab logo artwork). */
+const brandFont = Urbanist({ variable: "--font-brand", subsets: ["latin"], weight: "800" });
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = dictionaries[await getLang()];
@@ -37,7 +39,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const showTabs = Boolean(profile?.onboarded);
 
   return (
-    <html lang={lang === "ms" ? "ms" : "en"} className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+    <html lang={lang === "ms" ? "ms" : "en"} className={`${geistSans.variable} ${geistMono.variable} ${brandFont.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col font-sans">
         <SmoothScroll />
         <LangProvider lang={lang}>
