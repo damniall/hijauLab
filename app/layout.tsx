@@ -4,6 +4,7 @@ import "./globals.css";
 import { Header } from "@/components/Header";
 import { BottomNav } from "@/components/BottomNav";
 import { ChatWidget } from "@/components/ChatWidget";
+import { SmoothScroll } from "@/components/SmoothScroll";
 import { LangProvider } from "@/components/LangProvider";
 import { getLang } from "@/lib/i18n/server";
 import { dictionaries } from "@/lib/i18n/dictionaries";
@@ -38,6 +39,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang={lang === "ms" ? "ms" : "en"} className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col font-sans">
+        <SmoothScroll />
         <LangProvider lang={lang}>
           <Header profile={profile} lang={lang} t={t} />
           <main className={`mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 print:max-w-none print:p-0 ${showTabs ? "pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-8" : ""}`}>{children}</main>

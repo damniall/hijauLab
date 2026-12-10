@@ -16,7 +16,7 @@ export function HeaderNav({ links, label }: { links: { href: string; label: stri
       {links.map((l, i) => {
         const active = l.href === "/" ? pathname === "/" : pathname === l.href || pathname.startsWith(`${l.href}/`);
         const pill = (
-          <Link href={l.href} aria-current={active ? "page" : undefined} className="nav-pill block">
+          <Link href={l.href} aria-current={active ? "page" : undefined} className="nav-pill nav-link block">
             {l.label}
           </Link>
         );

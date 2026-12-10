@@ -152,7 +152,7 @@ export function InsightCharts({ stats, priceMin, priceMax }: { stats: ConceptSta
         {stats.reasons.length === 0 ? (
           <p className="text-sm text-muted">{t("chart.noReasons")}</p>
         ) : (
-          <ul className="max-h-56 space-y-1.5 overflow-y-auto text-sm">
+          <ul data-lenis-prevent className="max-h-56 space-y-1.5 overflow-y-auto text-sm">
             {stats.reasons.slice(0, 20).map((r, i) => (
               <li key={i} className="rounded-lg bg-surface-2 px-2 py-1">“{r}”</li>
             ))}

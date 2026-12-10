@@ -46,14 +46,14 @@ export function Header({ profile, lang, t }: { profile: Profile | null; lang: La
 
   return (
     <HeaderShell>
-      <div className="nav-outer flex h-14 items-center justify-center px-2 sm:px-4">
+      <div className="flex h-14 items-center justify-center px-2 sm:px-3">
         <div className="nav-bar relative flex min-w-0 items-center rounded-md p-1.5">
         <span aria-hidden="true" className="nav-tint pointer-events-none absolute inset-0 rounded-[inherit]" />
         <Link href="/" aria-label={t["common.homeLink"]} className="relative shrink-0 pr-2">
           <HeaderLogo />
         </Link>
         <HeaderNav links={links} label={t["common.main"]} />
-        <div className="relative ml-auto flex shrink-0 items-center gap-1.5 pl-3">
+        <div className="relative ml-auto flex shrink-0 items-center pl-3">
           <form action={toggleLang}>
             <input type="hidden" name="lang" value={lang === "en" ? "ms" : "en"} />
             <button
@@ -67,20 +67,20 @@ export function Header({ profile, lang, t }: { profile: Profile | null; lang: La
           {profile ? (
             <>
               <span className="nav-collapsible hidden lg:grid" style={{ "--i": links.length } as CSSProperties}>
-                <span>
+                <span className="pl-1.5">
                   <Link href="/profile" className="nav-pill block max-w-40 truncate">
                     {profile.name ?? t["nav.profile"]}
                   </Link>
                 </span>
               </span>
-              <form action={signOut}>
+              <form action={signOut} className="pl-1.5">
                 <button type="submit" className="nav-pill nav-pill-sm">
                   {t["nav.logout"]}
                 </button>
               </form>
             </>
           ) : (
-            <Link href="/login" className="nav-pill nav-pill-cta">
+            <Link href="/login" className="nav-pill nav-pill-cta ml-1.5">
               {t["nav.login"]}
             </Link>
           )}

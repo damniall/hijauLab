@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "lenis/dist/lenis.css";
 
 /* Light green theme shared by the landing page and the whole app. */
 @theme inline {
@@ -165,25 +166,16 @@ body {
   }
 }
 
-/* ---------- Header: pill bar that gets a tint past 10px and collapses on scroll ----------
-   HeaderShell sets data-glass and data-collapsed; everything here is CSS transitions.
-   No backdrop blur (it repaints every frame on a sticky element): the tint is a plain
-   semi-opaque colour, which reads well on its own. */
+/* ---------- Header: floating pill bar + viewport frame ----------
+   HeaderShell sets data-glass (past 10px) and data-collapsed (desktop, after 80px down).
+   Everything here is CSS transitions. No backdrop blur (it repaints every frame on a
+   sticky element): the tint is a plain semi-opaque colour, which reads well on its own.
+   Measurements follow the reference: 3px pills, 12px/500 labels, 6px rhythm. */
 @layer components {
-  .nav-outer {
-    background-color: var(--color-canvas);
-    transition: background-color 0.35s ease;
-  }
-  header[data-tone="dark"] .nav-outer {
-    background-color: #0a120f;
-  }
-  header[data-glass] .nav-outer {
-    background-color: transparent;
-  }
-
   .nav-bar {
     flex: 1 1 auto;
-    max-width: 80rem;
+    max-width: 100rem;
+    border-radius: 4px;
     /* Expanding: the bar widens first, then the pills unfold (delays below). */
     transition: flex-grow 0.45s cubic-bezier(0.4, 0, 0, 1);
   }
@@ -193,43 +185,40 @@ body {
     transition-delay: 0.3s;
   }
 
+  /* Tint: ink at 55%, on every page, once you scroll. */
   .nav-tint {
-    background-color: rgb(255 255 255 / 0.82);
-    box-shadow: 0 1px 0 var(--color-line), 0 8px 24px -12px rgb(16 32 26 / 0.25);
+    background-color: rgb(16 32 26 / 0.55);
     opacity: 0;
     transition: opacity 0.25s ease-in;
-  }
-  header[data-tone="dark"] .nav-tint {
-    background-color: rgb(10 18 15 / 0.72);
-    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08);
   }
   header[data-glass] .nav-tint {
     opacity: 1;
     transition: opacity 0.35s ease-out;
   }
+  header[data-glass] .text-brand,
   header[data-tone="dark"] .text-brand {
     color: #4ade80;
   }
 
-  /* Pills: light, square-ish (3px), with a green fill that rises from the bottom on hover. */
+  /* Pills: pale green "cream", 3px radius, a green fill that rises from the bottom on hover. */
   .nav-pill {
     position: relative;
     isolation: isolate;
     overflow: hidden;
     white-space: nowrap;
+    text-align: left;
     border-radius: 3px;
-    border: 1px solid var(--color-line);
-    background-color: var(--color-surface);
+    background-color: #eef5ef;
     color: var(--color-ink);
-    padding: 0.5rem 0.8rem;
-    font-size: 0.8125rem;
+    padding: 0.625rem 0.75rem;
+    font-size: 0.75rem;
     font-weight: 500;
-    letter-spacing: 0.01em;
+    letter-spacing: 0.03em;
     line-height: 1;
   }
-  header[data-tone="dark"] .nav-pill {
-    border-color: transparent;
-    background-color: #eef5ef;
+  /* At the top of a light page there is no tint, so give the pills an edge. */
+  header:not([data-glass]):not([data-tone="dark"]) .nav-pill:not([aria-current]):not(.nav-pill-cta) {
+    box-shadow: inset 0 0 0 1px var(--color-line-strong);
   }
   .nav-pill::after {
     content: "";
@@ -245,35 +234,51 @@ body {
   .nav-pill:not([aria-current]):focus-visible::after {
     transform: scaleY(1);
   }
+  .nav-pill:focus-visible {
+    outline: 2px solid #4ade80;
+    outline-offset: 2px;
+  }
   .nav-pill[aria-current] {
-    border-color: var(--color-ink);
     background-color: var(--color-ink);
-    color: #f0fdf4;
-    font-weight: 600;
+    color: #eef5ef;
+  }
+  header[data-tone="dark"]:not([data-glass]) .nav-pill[aria-current] {
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22);
   }
   .nav-pill[aria-current]::before {
     content: "";
     display: inline-block;
     width: 8px;
     height: 8px;
-    margin-right: 0.5rem;
+    margin-right: 0.625rem;
     border-radius: 1px;
     background-color: #4ade80;
+    vertical-align: -1px;
+  }
+  .nav-link {
+    min-width: 0;
+  }
+  @media (min-width: 1280px) {
+    .nav-link {
+      min-width: 7.5rem;
+    }
+  }
+  @media (min-width: 1536px) {
+    .nav-link {
+      min-width: 9.375rem;
+    }
   }
   .nav-pill-sm {
-    padding-inline: 0.6rem;
-    font-weight: 600;
+    padding-inline: 0.75rem;
   }
-  .nav-pill-cta,
-  header[data-tone="dark"] .nav-pill-cta {
-    border-color: var(--color-brand);
-    background-color: var(--color-brand);
-    color: var(--color-on-brand);
-    padding-inline: 1.4rem;
+  .nav-pill-cta {
+    background-color: #4ade80;
+    color: #0a120f;
+    padding-inline: 2.25rem;
     font-weight: 700;
   }
   .nav-pill-cta::after {
-    background-color: var(--color-brand-dark);
+    background-color: #eef5ef;
   }
 
   /* Folding items: a one-column grid whose track goes 1fr -> 0fr, plus a scaleX squash.
@@ -310,15 +315,37 @@ body {
     opacity: 0;
     transition: opacity 0.3s ease-in calc(var(--l, 0) * 25ms);
   }
+
+  /* Viewport frame: one fixed box whose huge shadow masks everything outside it.
+     Full bleed at the top; past 10px it insets 6px with 8px corners, so the page
+     looks mounted. */
+  .view-frame {
+    position: fixed;
+    inset: -1px;
+    pointer-events: none;
+    border-radius: 0;
+    box-shadow: 0 0 0 100vmax var(--color-canvas);
+    transition:
+      inset 0.6s cubic-bezier(0.19, 1, 0.22, 1),
+      border-radius 0.3s ease;
+  }
+  header[data-glass] .view-frame {
+    inset: 6px;
+    border-radius: 8px;
+    transition:
+      inset 0.8s cubic-bezier(0.19, 1, 0.22, 1),
+      border-radius 0.48s ease 0.32s;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .nav-bar,
   .nav-tint,
-  .nav-outer,
   .nav-collapsible,
   .nav-collapsible .nav-pill,
-  .nav-letter {
+  .nav-letter,
+  .view-frame {
     transition: none !important;
   }
 }
+

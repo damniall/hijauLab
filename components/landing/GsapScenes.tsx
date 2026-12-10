@@ -122,7 +122,7 @@ export function GsapScenes() {
               scrollTrigger: desktop
                 ? {
                     trigger: heroPin,
-                    start: "top top+=56",
+                    start: "top top",
                     end: "+=320%",
                     scrub: 0.6,
                     pin: true,

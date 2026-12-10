@@ -14,6 +14,7 @@ const UP = 30; // scroll this far up in one go to expand
  *   the logo, the current page and the account buttons folds away; 30px of
  *   scrolling up (or reaching the top) unfolds it. The distance resets when the
  *   direction flips, so small trackpad jitters don't toggle it.
+ * - The viewport frame (.view-frame) insets 6px with rounded corners on data-glass.
  * All motion is CSS (globals.css, "Header"); this only sets two attributes.
  */
 export function HeaderShell({ children }: { children: ReactNode }) {
@@ -80,6 +81,7 @@ export function HeaderShell({ children }: { children: ReactNode }) {
       className="group sticky top-0 z-30 pt-[env(safe-area-inset-top)] print:hidden"
     >
       {children}
+      <div aria-hidden="true" className="view-frame" />
     </header>
   );
 }

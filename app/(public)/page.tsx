@@ -151,25 +151,25 @@ export default async function LandingPage() {
   ];
 
   return (
-    <div data-gsap="story" className="landing-dark relative -mb-6 -mt-6 ml-[calc(50%-50vw)] w-screen bg-canvas text-ink">
+    <div data-gsap="story" className="landing-dark relative -mb-6 -mt-20 ml-[calc(50%-50vw)] w-screen bg-canvas text-ink">
       <GsapScenes />
 
       {/* ====== 1. HERO: dark, 3D camera dive (field -> plant -> roots), HUD ====== */}
       <section data-tone="dark" data-gsap="hero" className="relative isolate overflow-hidden bg-[#0a120f] text-white">
-        <div data-gsap="hero-pin" className="relative flex min-h-[calc(100svh-3.5rem)] items-end px-5 pb-16 pt-24 sm:px-10 lg:items-center lg:pb-10">
+        <div data-gsap="hero-pin" className="relative flex min-h-svh items-end px-5 pb-16 pt-32 sm:px-10 lg:items-center lg:pb-10">
           {/* CSS fallback behind the canvas (no WebGL / before it loads) */}
           <div aria-hidden="true" className="absolute inset-0 -z-20 bg-[radial-gradient(ellipse_at_65%_30%,rgba(120,170,110,0.35),transparent_60%),linear-gradient(to_bottom,#2c4632,#16261b)]" />
           <FieldDive className="absolute inset-0 -z-10 h-full w-full" />
           <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-[#0a120f]/80 via-transparent to-transparent lg:bg-gradient-to-r lg:from-[#0a120f]/75 lg:via-[#0a120f]/20" />
 
-          <div aria-hidden="true" className="absolute right-5 top-20 hidden text-right font-mono text-[11px] leading-5 text-white/50 sm:block sm:right-10">
+          <div aria-hidden="true" className="absolute right-5 top-24 hidden text-right font-mono text-[11px] leading-5 text-white/50 sm:block sm:right-10">
             <p>{t("x.hudStage")} <span data-gsap="hud-stage" className="font-bold text-white">01</span> / 06</p>
             <p>{t("x.hudStreams")} <span className="font-bold text-white">{streamList.length || 7}</span></p>
             <p>{t("x.hudSpend")} <span className="font-bold text-white">RM0</span></p>
           </div>
 
           {/* Desktop dive: headlines swap (rule draws, text rises, settles) as the camera moves. */}
-          <div data-gsap="dive-overlay" aria-hidden="true" className="pointer-events-none invisible absolute inset-x-0 bottom-0 hidden items-end justify-between gap-6 px-10 pb-10 lg:flex">
+          <div data-gsap="dive-overlay" aria-hidden="true" className="pointer-events-none invisible absolute inset-x-0 bottom-0 hidden items-end justify-between gap-6 px-10 pb-28 lg:flex">
             <div>
               <p className="flex items-center gap-2.5 font-mono text-xs uppercase tracking-[0.05em] text-white/80">
                 <span className="h-2 w-2 rounded-[1px] bg-[#4ade80]" />
