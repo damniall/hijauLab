@@ -168,8 +168,7 @@ body {
 
 /* ---------- Header: floating pill bar + viewport frame ----------
    HeaderShell sets data-glass (past 10px) and data-collapsed (desktop, after 80px down).
-   Everything here is CSS transitions. No backdrop blur (it repaints every frame on a
-   sticky element): the tint is a plain semi-opaque colour, which reads well on its own.
+   Everything here is CSS transitions.
    Measurements follow the reference: 3px pills, 12px/500 labels, 6px rhythm. */
 @layer components {
   .nav-bar {
@@ -185,22 +184,31 @@ body {
     transition-delay: 0.3s;
   }
 
-  /* Tint: ink at 55%, on every page, once you scroll. */
+  /* Glass bar: dark frosted tint + a small backdrop blur, a soft top highlight and a
+     hairline edge. Always on (so the pills read on any page); it deepens once you scroll.
+     The blur is allowed here only because the bar is a thin strip (see CLAUDE.md). */
   .nav-tint {
-    background-color: rgb(16 32 26 / 0.55);
-    opacity: 0;
-    transition: opacity 0.25s ease-in;
+    background:
+      linear-gradient(to bottom, rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.03) 55%, rgb(255 255 255 / 0)),
+      rgb(14 26 20 / 0.42);
+    -webkit-backdrop-filter: blur(14px) saturate(1.6);
+    backdrop-filter: blur(14px) saturate(1.6);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.28),
+      inset 0 0 0 1px rgb(255 255 255 / 0.12),
+      0 10px 30px -12px rgb(0 0 0 / 0.45);
+    transition: background-color 0.35s ease-out;
   }
   header[data-glass] .nav-tint {
-    opacity: 1;
-    transition: opacity 0.35s ease-out;
+    background:
+      linear-gradient(to bottom, rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.03) 55%, rgb(255 255 255 / 0)),
+      rgb(14 26 20 / 0.6);
   }
-  header[data-glass] .text-brand,
-  header[data-tone="dark"] .text-brand {
+  .nav-bar .text-brand {
     color: #4ade80;
   }
 
-  /* Pills: pale green "cream", 3px radius, a green fill that rises from the bottom on hover. */
+  /* Pills: frosted glass chips with white text; a green fill rises from the bottom on hover. */
   .nav-pill {
     position: relative;
     isolation: isolate;
@@ -208,27 +216,31 @@ body {
     white-space: nowrap;
     text-align: left;
     border-radius: 3px;
-    background-color: #eef5ef;
-    color: var(--color-ink);
+    background-color: rgb(255 255 255 / 0.1);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.22),
+      inset 0 0 0 1px rgb(255 255 255 / 0.12);
+    color: rgb(255 255 255 / 0.92);
     padding: 0.625rem 0.75rem;
     font-size: 0.75rem;
     font-weight: 500;
     letter-spacing: 0.03em;
     line-height: 1;
-  }
-  /* At the top of a light page there is no tint, so give the pills an edge. */
-  header:not([data-glass]):not([data-tone="dark"]) .nav-pill:not([aria-current]):not(.nav-pill-cta) {
-    box-shadow: inset 0 0 0 1px var(--color-line-strong);
+    transition: color 0.3s ease-out;
   }
   .nav-pill::after {
     content: "";
     position: absolute;
     inset: 0;
     z-index: -1;
-    background-color: #bbf7d0;
+    background-color: #4ade80;
     transform: scaleY(0);
     transform-origin: bottom;
     transition: transform 0.3s ease-out;
+  }
+  .nav-pill:not([aria-current]):hover,
+  .nav-pill:not([aria-current]):focus-visible {
+    color: #0a120f;
   }
   .nav-pill:not([aria-current]):hover::after,
   .nav-pill:not([aria-current]):focus-visible::after {
@@ -238,12 +250,12 @@ body {
     outline: 2px solid #4ade80;
     outline-offset: 2px;
   }
+  /* Current page: the one solid chip, frosted white with dark text and a green square. */
   .nav-pill[aria-current] {
-    background-color: var(--color-ink);
-    color: #eef5ef;
-  }
-  header[data-tone="dark"]:not([data-glass]) .nav-pill[aria-current] {
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22);
+    background-color: rgb(255 255 255 / 0.9);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6);
+    color: #0a120f;
+    font-weight: 600;
   }
   .nav-pill[aria-current]::before {
     content: "";
@@ -252,7 +264,7 @@ body {
     height: 8px;
     margin-right: 0.625rem;
     border-radius: 1px;
-    background-color: #4ade80;
+    background-color: #16a34a;
     vertical-align: -1px;
   }
   .nav-link {
@@ -273,12 +285,47 @@ body {
   }
   .nav-pill-cta {
     background-color: #4ade80;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45);
     color: #0a120f;
     padding-inline: 2.25rem;
     font-weight: 700;
   }
   .nav-pill-cta::after {
-    background-color: #eef5ef;
+    background-color: #ffffff;
+  }
+
+  /* Light pages: the same glass, frosted white with dark text (dark glass is for dark scenes). */
+  header:not([data-tone="dark"]) .nav-tint {
+    background:
+      linear-gradient(to bottom, rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.35)),
+      rgb(240 247 242 / 0.45);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.9),
+      inset 0 0 0 1px rgb(16 32 26 / 0.08),
+      0 10px 30px -14px rgb(16 32 26 / 0.3);
+  }
+  header:not([data-tone="dark"])[data-glass] .nav-tint {
+    background:
+      linear-gradient(to bottom, rgb(255 255 255 / 0.75), rgb(255 255 255 / 0.45)),
+      rgb(240 247 242 / 0.6);
+  }
+  header:not([data-tone="dark"]) .nav-bar .text-brand {
+    color: var(--color-brand);
+  }
+  header:not([data-tone="dark"]) .nav-pill:not([aria-current]):not(.nav-pill-cta) {
+    background-color: rgb(255 255 255 / 0.55);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.9),
+      inset 0 0 0 1px rgb(16 32 26 / 0.1);
+    color: var(--color-ink);
+  }
+  header:not([data-tone="dark"]) .nav-pill[aria-current] {
+    background-color: var(--color-ink);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.15);
+    color: #f0fdf4;
+  }
+  header:not([data-tone="dark"]) .nav-pill[aria-current]::before {
+    background-color: #4ade80;
   }
 
   /* Folding items: a one-column grid whose track goes 1fr -> 0fr, plus a scaleX squash.
