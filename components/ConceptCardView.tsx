@@ -1,6 +1,8 @@
 "use client";
 
 import { useT } from "./LangProvider";
+import { useState } from "react";
+import { ChevronDown } from "lucide-react";
 
 import { StreamIcon } from "./StreamIcon";
 import { StreamCover } from "./StreamCover";
@@ -24,8 +26,13 @@ function formatRM(n: number) {
 }
 
 /** Visual concept card used in the builder preview, the swipe feed and shared links. */
-export function ConceptCardView({ card, showCanvas = false }: { card: CardData; showCanvas?: boolean }) {
+/**
+ * showCanvas: true shows the circular canvas; "toggle" hides it behind a
+ * "See business model" button (swipe feed, keeps the vote buttons in view).
+ */
+export function ConceptCardView({ card, showCanvas = false }: { card: CardData; showCanvas?: boolean | "toggle" }) {
   const { t } = useT();
+  const [modelOpen, setModelOpen] = useState(false);
   const canvasRows: [string, string | undefined][] = card.canvas
     ? [
         [t("concept.canvas.inputs"), card.canvas.inputs],
@@ -72,7 +79,19 @@ export function ConceptCardView({ card, showCanvas = false }: { card: CardData; 
             {card.impact}
           </p>
         )}
-        {showCanvas && canvasRows.some(([, v]) => v) && (
+        {showCanvas === "toggle" && canvasRows.some(([, v]) => v) && (
+          <button
+            type="button"
+            data-no-drag
+            aria-expanded={modelOpen}
+            onClick={() => setModelOpen((o) => !o)}
+            className="inline-flex items-center gap-1 text-sm font-semibold text-brand hover:underline"
+          >
+            {modelOpen ? t("card.hideModel") : t("card.showModel")}
+            <ChevronDown className={`h-4 w-4 transition ${modelOpen ? "rotate-180" : ""}`} aria-hidden="true" />
+          </button>
+        )}
+        {(showCanvas === true || (showCanvas === "toggle" && modelOpen)) && canvasRows.some(([, v]) => v) && (
           <div>
             <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted">{t("card.canvas")}</p>
             <dl className="grid grid-cols-2 gap-2 text-xs">

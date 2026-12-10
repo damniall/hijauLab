@@ -1,14 +1,74 @@
 "use client";
 
-import { PartyPopper } from "lucide-react";
+import { BookOpen, Check, Hand, HelpCircle, ListChecks, PartyPopper, X } from "lucide-react";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { castVote } from "@/lib/actions/votes";
 import { ConceptCardView, type CardData } from "./ConceptCardView";
 import { SurveyDialog } from "./SurveyDialog";
 import { useT } from "./LangProvider";
+import { format } from "@/lib/i18n/dictionaries";
 
 export type DeckCard = CardData & { id: string };
+
+const HOWTO_KEY = "hijaulab-howto-seen";
+
+/** First-visit explainer for Uji Bersama; dismissible and reopenable. */
+function HowItWorks() {
+  const { t } = useT();
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    try {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time read of a saved preference
+      if (!localStorage.getItem(HOWTO_KEY)) setOpen(true);
+    } catch {
+      /* ignore */
+    }
+  }, []);
+  const close = () => {
+    setOpen(false);
+    try {
+      localStorage.setItem(HOWTO_KEY, "1");
+    } catch {
+      /* ignore */
+    }
+  };
+  if (!open) {
+    return (
+      <p className="text-center">
+        <button type="button" onClick={() => setOpen(true)} className="inline-flex items-center gap-1 text-xs font-semibold text-muted hover:text-brand">
+          <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" /> {t("howto.open")}
+        </button>
+      </p>
+    );
+  }
+  const steps = [
+    { Icon: BookOpen, title: t("howto.s1"), desc: t("howto.s1d") },
+    { Icon: Hand, title: t("howto.s2"), desc: t("howto.s2d") },
+    { Icon: ListChecks, title: t("howto.s3"), desc: t("howto.s3d") },
+  ];
+  return (
+    <section aria-labelledby="howto-title" className="card border-brand/40 bg-brand-light/60">
+      <h2 id="howto-title" className="text-sm font-bold">{t("howto.title")}</h2>
+      <ol className="mt-3 grid gap-3 sm:grid-cols-3">
+        {steps.map((s, i) => (
+          <li key={i} className="flex gap-3 sm:flex-col sm:gap-2">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand text-on-brand">
+              <s.Icon className="h-4 w-4" aria-hidden="true" />
+            </span>
+            <span>
+              <span className="block text-sm font-semibold">{i + 1}. {s.title}</span>
+              <span className="block text-xs text-muted">{s.desc}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+      <div className="mt-3 text-right">
+        <button type="button" onClick={close} className="btn-primary px-4 py-1.5 text-xs">{t("howto.ok")}</button>
+      </div>
+    </section>
+  );
+}
 
 const THRESHOLD = 110; // px of drag before a swipe counts
 
@@ -89,10 +149,12 @@ export function SwipeDeck({ cards, userEmail }: { cards: DeckCard[]; userEmail: 
   const hint = dx > 40 ? "yes" : dx < -40 ? "no" : null;
 
   return (
-    <div className="mx-auto max-w-md space-y-4">
-      <p className="text-center text-xs text-muted" aria-live="polite">
-        {index + 1} / {cards.length}
+    <div className="mx-auto max-w-xl space-y-4">
+      <HowItWorks />
+      <p className="text-center text-sm font-semibold text-muted" aria-live="polite">
+        {cards.length - index === 1 ? t("val.waitingOne") : format(t("val.waiting"), { n: cards.length - index })}
       </p>
+      <div className="mx-auto max-w-md space-y-4">
       <div className="relative">
         {cards[index + 1] && (
           <div className="pointer-events-none absolute inset-0 scale-95 opacity-60" aria-hidden="true">
@@ -108,6 +170,8 @@ export function SwipeDeck({ cards, userEmail }: { cards: DeckCard[]; userEmail: 
           }}
           onPointerDown={(e) => {
             if (pendingVote || leaving) return;
+            // Let buttons inside the card (e.g. "See business model") work normally.
+            if ((e.target as HTMLElement).closest("button, a, [data-no-drag]")) return;
             startX.current = e.clientX;
             setDragging(true);
             e.currentTarget.setPointerCapture(e.pointerId);
@@ -125,7 +189,7 @@ export function SwipeDeck({ cards, userEmail }: { cards: DeckCard[]; userEmail: 
             setDx(0);
           }}
         >
-          <ConceptCardView card={card} showCanvas />
+          <ConceptCardView card={card} showCanvas="toggle" />
           {hint && (
             <span
               aria-hidden="true"
@@ -142,27 +206,27 @@ export function SwipeDeck({ cards, userEmail }: { cards: DeckCard[]; userEmail: 
       {error && <p role="alert" className="text-center text-sm text-red-700">{error}</p>}
       {toast && <p role="status" className="text-center text-sm font-semibold text-brand">{toast}</p>}
 
-      <div className="flex justify-center gap-6">
+      <div className="grid grid-cols-2 gap-3">
         <button
           type="button"
           onClick={() => vote(false)}
           disabled={Boolean(leaving)}
-          aria-label={t("val.no")}
-          className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-red-500 bg-surface text-2xl text-red-700 shadow hover:bg-red-500/10 disabled:opacity-50"
+          className="flex items-center justify-center gap-2 rounded-full border-2 border-red-500 bg-surface px-4 py-3.5 text-base font-bold text-red-700 shadow-sm transition hover:bg-red-500/10 disabled:opacity-50"
         >
-          ✕
+          <X className="h-5 w-5" aria-hidden="true" /> {t("val.no")}
         </button>
         <button
           type="button"
           onClick={() => vote(true)}
           disabled={Boolean(leaving)}
-          aria-label={t("val.yes")}
-          className="flex h-16 w-16 items-center justify-center rounded-full bg-brand text-2xl text-on-brand shadow hover:bg-brand-dark disabled:opacity-50"
+          className="flex items-center justify-center gap-2 rounded-full bg-brand px-4 py-3.5 text-base font-bold text-on-brand shadow-sm transition hover:bg-brand-dark disabled:opacity-50"
         >
-          ✓
+          <Check className="h-5 w-5" aria-hidden="true" /> {t("val.yesBtn")}
         </button>
       </div>
-      <p className="text-center text-xs text-muted">← {t("val.no")} · {t("val.yes")} →</p>
+      <p className="text-center text-xs text-muted">{t("val.tip")}</p>
+
+      </div>
 
       {pendingVote && (
         <SurveyDialog
