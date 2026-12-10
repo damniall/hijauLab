@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 
 /**
  * Desktop top navigation (lg and up): a row of pills. The current page is the
- * dark pill with a green square. When the header collapses on scroll, every
+ * solid pill with a green dot. When the header collapses on scroll, every
  * other pill folds away (see .nav-collapsible in globals.css).
  */
 export function HeaderNav({ links, label }: { links: { href: string; label: string }[]; label: string }) {
@@ -24,7 +24,7 @@ export function HeaderNav({ links, label }: { links: { href: string; label: stri
           <span key={l.href} className="pl-1.5">{pill}</span>
         ) : (
           <span key={l.href} className="nav-collapsible" style={{ "--i": i } as CSSProperties}>
-            <span className="pl-1.5">{pill}</span>
+            <span>{pill}</span>
           </span>
         );
       })}
