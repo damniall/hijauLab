@@ -90,5 +90,32 @@ export const FIELD_FILM: Film = {
   ],
 };
 
+/**
+ * The farm film: two long takes. Tractors at sunset, the drone diving into the
+ * flowers -> one safflower, the camera sliding down its stem to the soil -> roots
+ * (public/media/farm, 12 s each, 48 fps, both scrubbed).
+ */
+export const FARM_FILM: Film = {
+  layers: [
+    { src: "/media/farm/aerial.mp4", poster: "/media/farm/aerial.jpg", out: [0.36, 0.44], time: [0, 0.44], scale: (p, _i, o) => 1.02 + 0.04 * sstep(0, 0.36, p) + 0.25 * o },
+    {
+      src: "/media/farm/flower.mp4",
+      poster: "/media/farm/flower.jpg",
+      in: [0.36, 0.44],
+      time: [0.36, 0.8],
+      scale: (_p, i) => 1.1 - 0.06 * i,
+      blurIn: [0.37, 0.44, 12],
+      drop: [0.76, 0.85],
+      parallax: 1.3,
+    },
+  ],
+  roots: { on: [0.76, 0.84], rise: [0.76, 0.85], reveal: [0.78, 0.98], cam: [0.84, 1] },
+  ranges: [
+    [0.1, 0.34],
+    [0.46, 0.74],
+    [0.84, 2],
+  ],
+};
+
 /** The film on the landing page. */
-export const FILM = FIELD_FILM;
+export const FILM = FARM_FILM;
