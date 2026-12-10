@@ -209,7 +209,8 @@ export function ScrollFilm({ eyebrow, heads, caps, loadingLabel, loadFailedLabel
     const scrub = (v: HTMLVideoElement, t: number) => {
       if (!v.duration || v.readyState < 1) return;
       const want = clamp(t) * (v.duration - 0.05);
-      if (!v.seeking && Math.abs(v.currentTime - want) > 1 / 40) v.currentTime = want;
+      // Seek once the wanted time is more than ~half a frame away (clips are 30-60 fps).
+      if (!v.seeking && Math.abs(v.currentTime - want) > 1 / 100) v.currentTime = want;
     };
     let target = 0;
     let prog = 0;
