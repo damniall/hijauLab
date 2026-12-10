@@ -123,7 +123,7 @@ export function GsapScenes() {
                 ? {
                     trigger: heroPin,
                     start: "top top",
-                    end: "+=320%",
+                    end: "+=620%",
                     scrub: 0.6,
                     pin: true,
                     onUpdate: (s) => {

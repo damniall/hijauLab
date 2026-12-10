@@ -158,7 +158,7 @@ export default async function LandingPage() {
       <section data-tone="dark" data-gsap="hero" className="relative isolate overflow-hidden bg-[#0a120f] text-white">
         <div data-gsap="hero-pin" className="relative flex min-h-svh items-end px-5 pb-16 pt-32 sm:px-10 lg:items-center lg:pb-10">
           {/* CSS fallback behind the canvas (no WebGL / before it loads) */}
-          <div aria-hidden="true" className="absolute inset-0 -z-20 bg-[radial-gradient(ellipse_at_65%_30%,rgba(120,170,110,0.35),transparent_60%),linear-gradient(to_bottom,#2c4632,#16261b)]" />
+          <div aria-hidden="true" className="absolute inset-0 -z-20 bg-[radial-gradient(ellipse_at_65%_30%,rgba(226,185,74,0.35),transparent_60%),linear-gradient(to_bottom,#6d6436,#2f341f)]" />
           <FieldDive className="absolute inset-0 -z-10 h-full w-full" />
           <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-[#0a120f]/80 via-transparent to-transparent lg:bg-gradient-to-r lg:from-[#0a120f]/75 lg:via-[#0a120f]/20" />
 

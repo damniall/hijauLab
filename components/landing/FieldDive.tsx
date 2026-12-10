@@ -4,16 +4,17 @@ import { useEffect, useRef } from "react";
 
 /**
  * Hero background: one continuous camera dive, scrubbed by scroll.
- * An aerial view of green and straw fields drops down to a single swaying plant
+ * An aerial view of golden-hour fields drops down to a single swaying plant
  * (soft bokeh around it), then the ground fades away to show glowing roots.
  * Story: waste at scale -> one idea -> real roots (people who vote).
  *
  * Scroll progress (0..1) is written by GsapScenes to `data-progress` on the canvas.
  * Performance rules (see CLAUDE.md, landing page):
  * - three.js loads dynamically once the browser is idle; never in the first bundle.
- * - Renders at 45-65% of CSS resolution, no antialiasing; depth of field only on
- *   desktop, and it is the first thing dropped if frames get slow (then resolution,
- *   then a still frame).
+ * - Starts sharp (device pixel ratio up to 1.5, full grass) like the reference scene.
+ *   Depth of field is desktop only and the first thing dropped if frames get slow,
+ *   then resolution steps down to 35%, then it switches to still frames. Phones get
+ *   fewer grass blades.
  * - Pauses off-screen. Software renderers and reduced motion get still frames.
  * - If WebGL is unavailable the canvas stays hidden and the CSS gradient shows.
  */
@@ -38,7 +39,7 @@ export function FieldDive({ className = "" }: { className?: string }) {
 
       let renderer: InstanceType<typeof THREE.WebGLRenderer>;
       try {
-        renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance" });
+        renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
       } catch {
         return; // no WebGL: the CSS gradient behind stays
       }
@@ -50,24 +51,25 @@ export function FieldDive({ className = "" }: { className?: string }) {
       const narrow = window.innerWidth < 768;
       const light = still || narrow;
 
-      let scale = still ? 0.35 : narrow ? 0.45 : 0.62;
+      // Start sharp (like the reference) and step down only if frames are slow.
+      let scale = still ? 0.35 : Math.min(window.devicePixelRatio || 1, narrow ? 1.25 : 1.5);
       renderer.setPixelRatio(scale);
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.05;
 
       const scene = new THREE.Scene();
-      const HAZE = new THREE.Color("#35523d");
-      const BLACK = new THREE.Color("#030604");
+      const HAZE = new THREE.Color("#6d6436");
+      const BLACK = new THREE.Color("#030403");
       const bg = HAZE.clone();
       scene.background = bg;
       const fog = new THREE.FogExp2(HAZE.clone(), 0.012);
       scene.fog = fog;
       const camera = new THREE.PerspectiveCamera(38, 1, 0.05, 400);
 
-      const hemi = new THREE.HemisphereLight("#dff3e2", "#1f2e22", 1.5);
-      const sun = new THREE.DirectionalLight("#ffd48a", 3.2);
+      const hemi = new THREE.HemisphereLight("#f1dca6", "#4a4628", 1.5);
+      const sun = new THREE.DirectionalLight("#ffb25a", 3.4);
       sun.position.set(-6, 5, -10);
-      const fill = new THREE.DirectionalLight("#bfe3d0", 1.3);
+      const fill = new THREE.DirectionalLight("#c8d3da", 1.3);
       fill.position.set(4, 3, 8);
       scene.add(hemi, sun, fill);
 
@@ -79,18 +81,18 @@ export function FieldDive({ className = "" }: { className?: string }) {
         return s - Math.floor(s);
       };
       const C = (h: string) => new THREE.Color(h);
-      const STRAW = C("#a3903f"), GREEN = C("#3d7a3a"), OLIVE = C("#62702e"), DARK = C("#1d3b25"), ROAD = C("#4d4638");
+      const GOLD = C("#b8932c"), OLIVE = C("#56602c"), DARK = C("#2f341f"), ROAD = C("#6f6146");
       const fieldColor = (x: number, z: number, out: InstanceType<typeof THREE.Color>) => {
         const cx = Math.floor((x + 6 * Math.sin(z * 0.025)) / 10), cz = Math.floor(z / 15);
         const h = hash(cx, cz);
-        out.copy(h < 0.22 ? STRAW : h < 0.55 ? GREEN : h < 0.8 ? OLIVE : DARK);
+        out.copy(h < 0.38 ? GOLD : h < 0.72 ? OLIVE : DARK);
         out.multiplyScalar(0.82 + 0.18 * Math.sin(x * 5.5));
         if (Math.abs((((x + 23) % 46) + 46) % 46 - 23) < 0.7 && Math.hypot(x, z) > 10) out.copy(ROAD);
         return out;
       };
 
       // ---------- ground ----------
-      const gGeo = new THREE.PlaneGeometry(320, 320, light ? 110 : 160, light ? 110 : 160);
+      const gGeo = new THREE.PlaneGeometry(320, 320, light ? 140 : 220, light ? 140 : 220);
       gGeo.rotateX(-Math.PI / 2);
       {
         const p = gGeo.attributes.position, col = new Float32Array(p.count * 3), c = new THREE.Color();
@@ -136,10 +138,11 @@ export function FieldDive({ className = "" }: { className?: string }) {
         }`,
         fragmentShader: `uniform float uFade; varying vec3 vCol; varying float vH;
         #include <fog_pars_fragment>
-        void main(){ vec3 col=vCol+vec3(1.,.85,.45)*pow(vH,4.)*.2; gl_FragColor=vec4(col,uFade);
+        void main(){ vec3 col=vCol+vec3(1.,.7,.3)*pow(vH,4.)*.22; gl_FragColor=vec4(col,uFade);
           #include <fog_fragment>
         }`,
       });
+      const grassMeshes: InstanceType<typeof THREE.Mesh>[] = [];
       const grassField = (count: number, rMin: number, rMax: number, hMin: number, hMax: number) => {
         const g = new THREE.InstancedBufferGeometry();
         g.index = blade.index;
@@ -159,17 +162,17 @@ export function FieldDive({ className = "" }: { className?: string }) {
         const m = new THREE.Mesh(g, grassMat);
         m.frustumCulled = false;
         scene.add(m);
+        grassMeshes.push(m);
       };
-      const k = light ? 0.38 : 1;
-      grassField(Math.round(26000 * k), 6, 90, 0.5, 1.1);
-      grassField(Math.round(5000 * k), 0.25, 5, 0.55, 1.35);
-      grassField(Math.round(11000 * k), 4, 12, 0.5, 1.25);
-      grassField(Math.round(11000 * k), 10, 26, 0.5, 1.15);
+      grassField(light ? 26000 : 70000, 6, 90, 0.5, 1.1);
+      grassField(light ? 4000 : 8000, 0.25, 5, 0.55, 1.35);
+      grassField(light ? 9000 : 22000, 4, 12, 0.5, 1.25);
+      grassField(light ? 9000 : 22000, 10, 26, 0.5, 1.15);
 
       // ---------- hero plant: serrated leaves and a spiky green flower head ----------
-      const MIDRIB = C("#d3e8c8"), LEAF = C("#3f6e3a");
+      const MIDRIB = C("#c9d1b4"), LEAF = C("#46593a");
       const leafGeo = (len: number, wid: number) => {
-        const N = 22;
+        const N = 26;
         const w = (i: number) => {
           const t = i / N;
           let v = Math.sin(Math.PI * Math.pow(t, 0.72)) * wid;
@@ -192,8 +195,8 @@ export function FieldDive({ className = "" }: { className?: string }) {
         return g;
       };
       const leafMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, side: THREE.DoubleSide });
-      const budMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45, side: THREE.DoubleSide, emissive: "#14532d", emissiveIntensity: 0.6 });
-      const stemMat = new THREE.MeshStandardMaterial({ color: "#3f5a32", roughness: 0.6 });
+      const budMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45, side: THREE.DoubleSide, emissive: "#3b1904", emissiveIntensity: 0.6 });
+      const stemMat = new THREE.MeshStandardMaterial({ color: "#4b5838", roughness: 0.6 });
       type Sway = { o: InstanceType<typeof THREE.Object3D>; base: number; ph: number; amp: number; z?: boolean };
       const sway: Sway[] = [];
       const cone = new THREE.ConeGeometry(0.007, 0.24, 4, 3);
@@ -201,7 +204,7 @@ export function FieldDive({ className = "" }: { className?: string }) {
       {
         const p = cone.attributes.position, col = new Float32Array(p.count * 3), c = new THREE.Color();
         for (let i = 0; i < p.count; i++) {
-          c.copy(C("#ecfccb")).lerp(C("#22c55e"), Math.min(1, (p.getY(i) / 0.24) * 1.2));
+          c.copy(C("#f0c35a")).lerp(C("#d9541f"), Math.min(1, (p.getY(i) / 0.24) * 1.2));
           c.toArray(col, i * 3);
         }
         cone.setAttribute("color", new THREE.BufferAttribute(col, 3));
@@ -215,7 +218,7 @@ export function FieldDive({ className = "" }: { className?: string }) {
         const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.045, H, 8), stemMat);
         stem.position.y = H / 2;
         root.add(stem);
-        const n = 30;
+        const n = 38;
         for (let i = 0; i < n; i++) {
           const t = i / n, pivot = new THREE.Group();
           pivot.position.y = 0.12 + t * (H - 0.45);
@@ -229,17 +232,17 @@ export function FieldDive({ className = "" }: { className?: string }) {
         const head = new THREE.Group();
         head.position.y = H;
         root.add(head);
-        for (let i = 0; i < 26; i++) {
+        for (let i = 0; i < 34; i++) {
           const b = new THREE.Mesh(leafGeo(0.24 + rnd() * 0.06, 0.07), leafMat), p = new THREE.Group();
           p.rotation.y = i * 2.39996;
-          b.rotation.x = -(0.25 + (i / 26) * 0.85);
-          b.position.y = -0.05 + (i / 26) * 0.05;
+          b.rotation.x = -(0.25 + (i / 34) * 0.85);
+          b.position.y = -0.05 + (i / 34) * 0.05;
           p.add(b);
           head.add(p);
         }
-        const spikes = new THREE.InstancedMesh(cone, budMat, 150);
+        const spikes = new THREE.InstancedMesh(cone, budMat, 170);
         const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
-        for (let i = 0; i < 150; i++) {
+        for (let i = 0; i < 170; i++) {
           const a = rnd() * Math.PI * 2, tilt = Math.pow(rnd(), 0.8) * 0.62;
           e.set(Math.cos(a) * tilt, 0, Math.sin(a) * tilt);
           q.setFromEuler(e);
@@ -252,19 +255,17 @@ export function FieldDive({ className = "" }: { className?: string }) {
       makePlant(1, 0, 0, 0);
       makePlant(0.55, 1.05, 0.85, 2);
       makePlant(0.8, -2.3, -3.2, 4);
-      if (!light) {
-        makePlant(0.9, 3, -5, 1);
-        makePlant(0.7, -4.5, -7, 3);
-      }
+      makePlant(0.9, 3, -5, 1);
+      makePlant(0.7, -4.5, -7, 3);
 
       // ---------- bokeh dust: soft green discs that drift ----------
-      const BN = light ? 220 : 420;
+      const BN = light ? 260 : 520;
       const bp = new Float32Array(BN * 3), bs = new Float32Array(BN), bc = new Float32Array(BN * 3);
       for (let i = 0; i < BN; i++) {
         const a = rnd() * Math.PI * 2, r = 5 + rnd() * 24;
         bp.set([Math.cos(a) * r, 0.4 + rnd() * 4.2, Math.sin(a) * r - 4], i * 3);
         bs[i] = 0.3 + rnd() * 1.1;
-        (rnd() < 0.5 ? C("#86efac") : rnd() < 0.5 ? C("#bef264") : C("#f7fee7")).toArray(bc, i * 3);
+        (rnd() < 0.5 ? C("#e2b94a") : rnd() < 0.5 ? C("#9aa04a") : C("#f1e3b0")).toArray(bc, i * 3);
       }
       const bGeo = new THREE.BufferGeometry();
       bGeo.setAttribute("position", new THREE.BufferAttribute(bp, 3));
@@ -320,7 +321,7 @@ export function FieldDive({ className = "" }: { className?: string }) {
         fragmentShader: `uniform float uTime,uReveal; varying float vD;
         void main(){ float show=smoothstep(uReveal,uReveal-.06,vD);
           float pulse=exp(-pow((fract(vD*3.+uTime*.32)-.5)*7.,2.));
-          vec3 col=mix(vec3(.16,.30,.26),vec3(.45,1.,.62),pulse*.85+(1.-vD)*.25);
+          vec3 col=mix(vec3(.30,.38,.48),vec3(.55,1.,.92),pulse*.85+(1.-vD)*.25);
           gl_FragColor=vec4(col*show*(.28+.75*pulse)*(1.-vD*.6),1.); }`,
       });
       const roots = new THREE.LineSegments(rGeo, rMat);
@@ -411,6 +412,9 @@ export function FieldDive({ className = "" }: { className?: string }) {
         gMat.depthWrite = world > 0.99;
         ground.visible = world > 0.01;
         grassMat.uniforms.uFade.value = world;
+        // Faded grass would still write depth and hide the roots; skip it entirely.
+        grassMat.depthWrite = world > 0.99;
+        for (const g of grassMeshes) g.visible = world > 0.01;
         grassMat.uniforms.uTime.value = t;
         grassMat.uniforms.uWind.value = still ? 0.4 : 1;
         bMat.uniforms.uFade.value = sstep(0.26, 0.42, p) * (1 - sstep(0.58, 0.68, p));
@@ -444,7 +448,7 @@ export function FieldDive({ className = "" }: { className?: string }) {
         if (avg <= 30) return;
         if (bokeh.enabled) bokeh.enabled = false;
         else if (scale > 0.36) {
-          scale = Math.max(0.35, scale * 0.75);
+          scale = Math.max(0.35, scale * 0.7);
           renderer.setPixelRatio(scale);
           composer.setPixelRatio(scale);
           resize();
