@@ -204,7 +204,7 @@ body {
       linear-gradient(to bottom, rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.03) 55%, rgb(255 255 255 / 0)),
       rgb(14 26 20 / 0.6);
   }
-  .nav-bar .text-brand {
+  .nav-wordmark {
     color: #4ade80;
   }
 
@@ -309,7 +309,7 @@ body {
       linear-gradient(to bottom, rgb(255 255 255 / 0.75), rgb(255 255 255 / 0.45)),
       rgb(240 247 242 / 0.6);
   }
-  header:not([data-tone="dark"]) .nav-bar .text-brand {
+  header:not([data-tone="dark"]) .nav-wordmark {
     color: var(--color-brand);
   }
   header:not([data-tone="dark"]) .nav-pill:not([aria-current]):not(.nav-pill-cta) {
@@ -414,4 +414,209 @@ body {
 }
 .video-dialog::backdrop {
   background: transparent;
+}
+
+/* ---------- Scroll film (landing hero, components/scroll-film) ----------
+   Fixed-to-viewport stage inside a 760vh section: three scrubbed video layers,
+   the roots canvas, a dark top/bottom shade and film grain. The CSS blur on the
+   rows and flower clips is applied only while a transition runs (ScrollFilm). */
+.film {
+  --film-m: max(18px, 2.08vw);
+}
+.film-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: #050504;
+}
+.film-stage video,
+.film-stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  will-change: transform, opacity;
+}
+.film-stage .film-later {
+  opacity: 0;
+}
+.film-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(180deg, #0006 0, #0000 22%, #0000 55%, #000a 100%);
+}
+.film-grain {
+  position: absolute;
+  inset: -50%;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  animation: film-grain 0.9s steps(6) infinite;
+}
+@keyframes film-grain {
+  0% { transform: translate(0, 0); }
+  20% { transform: translate(-4%, 3%); }
+  40% { transform: translate(3%, -2%); }
+  60% { transform: translate(-2%, -4%); }
+  80% { transform: translate(4%, 2%); }
+  100% { transform: translate(0, 0); }
+}
+.film-ov {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 5;
+  padding: 0 var(--film-m) 7rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+  pointer-events: none;
+}
+.film-eb {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  font: 12px/1 var(--font-geist-mono), monospace;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 12px #0008;
+  visibility: hidden;
+}
+.film-eb i {
+  width: 8px;
+  height: 8px;
+  border-radius: 1px;
+  background: #4ade80;
+}
+.film-heads {
+  position: relative;
+  height: clamp(52px, 6vw, 110px);
+}
+.film-tr {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  font-weight: 500;
+  font-size: clamp(44px, 5.2vw, 96px);
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+  text-shadow: 0 2px 30px #0005;
+}
+.film-ln {
+  display: inline-block;
+  position: relative;
+  overflow: hidden;
+  padding-bottom: 0.1em;
+}
+.film-tx {
+  display: inline-block;
+}
+.film-rule {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.05em;
+  height: 2px;
+  background: currentColor;
+  transform-origin: left center;
+}
+.film-side {
+  position: relative;
+  width: min(300px, 42vw);
+  min-height: 150px;
+}
+.film-cap {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  opacity: 0;
+  pointer-events: none;
+}
+.film-cap.on {
+  pointer-events: auto;
+}
+.film-cap p {
+  margin-bottom: 16px;
+  font-size: 13.5px;
+  line-height: 1.4;
+  text-wrap: pretty;
+  text-shadow: 0 1px 14px #000a;
+}
+.film-btn {
+  display: block;
+  padding: 17px;
+  border-radius: 3px;
+  background: #4ade80;
+  color: #0a120f;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  transition: background-color 0.2s;
+}
+.film-btn:hover {
+  background: #efebe1;
+}
+.film-btn:focus-visible {
+  outline: 2px solid #efebe1;
+  outline-offset: 2px;
+}
+@media (max-width: 600px) {
+  .film-ov {
+    flex-direction: column;
+    align-items: stretch;
+    padding-bottom: 36px;
+  }
+  .film-side {
+    width: 100%;
+    min-height: 130px;
+  }
+  .film-tr {
+    white-space: normal;
+  }
+}
+.film-load {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  z-index: 6;
+  translate: -50% 0;
+  font: 11px/1 var(--font-geist-mono), monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: center;
+  color: #efebe1b3;
+  pointer-events: none;
+  transition: opacity 0.8s ease;
+}
+.film-load.done {
+  opacity: 0;
+}
+.film-load b {
+  display: block;
+  width: 180px;
+  height: 1px;
+  margin: 8px auto 0;
+  overflow: hidden;
+  background: #ffffff22;
+}
+.film-load b span {
+  display: block;
+  height: 100%;
+  background: #4ade80;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.25s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .film-grain {
+    display: none;
+  }
 }

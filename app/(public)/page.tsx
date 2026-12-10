@@ -6,7 +6,7 @@ import { LiveIdeaCard, type LiveCounts } from "@/components/landing/LiveIdeaCard
 import { ConceptCardView, type CardData } from "@/components/ConceptCardView";
 import { GsapScenes } from "@/components/landing/GsapScenes";
 import { ShaderCanvas } from "@/components/landing/ShaderCanvas";
-import { FieldDive } from "@/components/landing/FieldDive";
+import { ScrollFilm } from "@/components/scroll-film/ScrollFilm";
 import { PitchVideo } from "@/components/landing/PitchVideo";
 import { VoxelSphere } from "@/components/landing/VoxelSphere";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -156,76 +156,45 @@ export default async function LandingPage() {
     <div data-gsap="story" className="landing-dark relative -mb-6 -mt-20 ml-[calc(50%-50vw)] w-screen bg-canvas text-ink">
       <GsapScenes />
 
-      {/* ====== 1. HERO: dark, 3D camera dive (field -> plant -> roots), HUD ====== */}
-      <section data-tone="dark" data-gsap="hero" className="relative isolate overflow-hidden bg-[#0a120f] text-white">
-        <div data-gsap="hero-pin" className="relative flex min-h-svh items-end px-5 pb-16 pt-32 sm:px-10 lg:items-center lg:pb-10">
-          {/* CSS fallback behind the canvas (no WebGL / before it loads) */}
-          <div aria-hidden="true" className="absolute inset-0 -z-20 bg-[radial-gradient(ellipse_at_65%_30%,rgba(226,185,74,0.35),transparent_60%),linear-gradient(to_bottom,#6d6436,#2f341f)]" />
-          <FieldDive className="absolute inset-0 -z-10 h-full w-full" />
-          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-[#0a120f]/80 via-transparent to-transparent lg:bg-gradient-to-r lg:from-[#0a120f]/75 lg:via-[#0a120f]/20" />
-
-          <div aria-hidden="true" className="absolute right-5 top-24 hidden text-right font-mono text-[11px] leading-5 text-white/50 sm:block sm:right-10">
-            <p>{t("x.hudStage")} <span data-gsap="hud-stage" className="font-bold text-white">01</span> / 06</p>
+      {/* ====== 1. HERO: scroll film (aerial -> rows -> one flower -> roots), headlines swap ====== */}
+      <ScrollFilm
+        eyebrow={t("dive.eyebrow")}
+        heads={[t("dive.h1"), t("dive.h2"), t("dive.h3")]}
+        caps={[
+          { text: t("dive.c1") },
+          { text: t("dive.c2"), href: startHref, label: t("landing.cta") },
+          { text: t("dive.c3"), href: "/validate", label: t("nav.validate") },
+        ]}
+        loadingLabel={t("film.loading")}
+        loadFailedLabel={t("film.failed")}
+      >
+        <div className="relative z-10 flex h-full items-end px-5 pb-16 pt-32 text-white sm:px-10 lg:items-center lg:pb-10">
+          <div data-film="hero-copy" aria-hidden="true" className="absolute right-5 top-24 hidden text-right font-mono text-[11px] leading-5 text-white/60 sm:right-10 sm:block">
+            <p>{t("x.hudStage")} <span className="font-bold text-white">01</span> / 06</p>
             <p>{t("x.hudStreams")} <span className="font-bold text-white">{streamList.length || 7}</span></p>
             <p>{t("x.hudSpend")} <span className="font-bold text-white">RM0</span></p>
           </div>
 
-          {/* Desktop dive: headlines swap (rule draws, text rises, settles) as the camera moves. */}
-          <div data-gsap="dive-overlay" aria-hidden="true" className="pointer-events-none invisible absolute inset-x-0 bottom-0 hidden items-end justify-between gap-6 px-10 pb-28 lg:flex">
-            <div>
-              <p className="flex items-center gap-2.5 font-mono text-xs uppercase tracking-[0.05em] text-white/80">
-                <span className="h-2 w-2 rounded-[1px] bg-[#4ade80]" />
-                {t("dive.eyebrow")}
-              </p>
-              <div className="relative mt-3 h-[clamp(52px,6vw,110px)] w-[60vw]">
-                {[t("dive.h1"), t("dive.h2"), t("dive.h3")].map((h) => (
-                  <p key={h} data-gsap="dive-head" className="absolute bottom-0 left-0 whitespace-nowrap text-[clamp(44px,5.2vw,96px)] font-medium leading-[0.95] tracking-[-0.035em]">
-                    <span className="dive-ln relative inline-block overflow-hidden pb-[0.1em]">
-                      <span className="dive-tx inline-block">{h}</span>
-                      <span className="dive-rule absolute inset-x-0 bottom-[0.05em] h-0.5 bg-white" />
-                    </span>
-                  </p>
-                ))}
-              </div>
-            </div>
-            <div className="relative min-h-40 w-[300px]">
-              {[
-                { c: t("dive.c1") },
-                { c: t("dive.c2"), href: startHref, label: t("landing.cta") },
-                { c: t("dive.c3"), href: "/validate", label: t("nav.validate") },
-              ].map((cap) => (
-                <div key={cap.c} data-gsap="dive-cap" className="absolute bottom-0 right-0 w-full opacity-0">
-                  <p className="mb-4 text-sm leading-snug text-white/85">{cap.c}</p>
-                  {cap.href && (
-                    <Link href={cap.href} tabIndex={-1} className="block rounded-[3px] bg-[#4ade80] py-4 text-center text-sm font-bold text-[#0a120f] transition hover:bg-white">
-                      {cap.label}
-                    </Link>
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
-
           {/* Pitch video (Mux): only shown once NEXT_PUBLIC_MUX_PLAYBACK_ID is set. */}
           {muxId && (
-            <div data-gsap="hero-copy" className="absolute bottom-12 right-10 z-10 hidden lg:block">
+            <div data-film="hero-copy" className="absolute bottom-12 right-10 hidden lg:block">
               <PitchVideo playbackId={muxId} variant="card" />
             </div>
           )}
 
-          <div data-gsap="hero-copy" className="relative w-full max-w-6xl">
-            <Eyebrow className="rise text-white/55">{t("x.eyebrow")}</Eyebrow>
-            <h1 className="mt-6 text-[clamp(4.2rem,13vw,10.5rem)] font-black leading-[0.84] tracking-[-0.065em]">
+          <div data-film="hero-copy" className="relative w-full max-w-6xl">
+            <Eyebrow className="rise text-white/70">{t("x.eyebrow")}</Eyebrow>
+            <h1 className="mt-6 text-[clamp(4.2rem,13vw,10.5rem)] font-black leading-[0.84] tracking-[-0.065em] [text-shadow:0_2px_30px_#0005]">
               <span className="rise block" style={{ animationDelay: "80ms" }}>{t("x.h1a")}</span>
               <span className="rise block" style={{ animationDelay: "200ms" }}>{t("x.h1b")}</span>
               <span className="rise block text-[#4ade80]" style={{ animationDelay: "320ms" }}>{t("x.h1c")}</span>
             </h1>
-            <p className="rise mt-8 max-w-md text-base text-white/65 sm:text-lg" style={{ animationDelay: "440ms" }}>{t("x.sub")}</p>
+            <p className="rise mt-8 max-w-md text-base text-white/80 [text-shadow:0_1px_14px_#000a] sm:text-lg" style={{ animationDelay: "440ms" }}>{t("x.sub")}</p>
             <div className="rise mt-8 flex flex-wrap gap-3" style={{ animationDelay: "540ms" }}>
               <Link href={startHref} className="rounded-full bg-white px-7 py-3 text-base font-bold text-[#0a120f] transition hover:bg-[#4ade80]">
                 {t("landing.cta")} →
               </Link>
-              <Link href="/validate" className="rounded-full border border-white/25 px-7 py-3 text-base font-bold text-white transition hover:border-white">
+              <Link href="/validate" className="rounded-full border border-white/40 px-7 py-3 text-base font-bold text-white transition hover:border-white">
                 {t("landing.ctaSwipe")}
               </Link>
               {muxId && (
@@ -236,7 +205,7 @@ export default async function LandingPage() {
             </div>
           </div>
         </div>
-      </section>
+      </ScrollFilm>
 
       {/* ====== 2. THE PROBLEM: dark, words fill in ====== */}
       <section data-tone="dark" className="relative bg-[#0a120f] px-5 text-white sm:px-10">

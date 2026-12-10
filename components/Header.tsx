@@ -18,7 +18,7 @@ export function Logo() {
 function HeaderLogo() {
   const word = "HijauLab".split("");
   return (
-    <span className="flex items-center text-lg font-extrabold tracking-tight text-brand">
+    <span className="nav-wordmark flex items-center text-lg font-extrabold tracking-tight">
       <span aria-hidden="true" className="px-1">🌱</span>
       <span className="nav-collapsible" style={{ "--i": 0 } as CSSProperties}>
         <span>

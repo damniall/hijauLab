@@ -4,7 +4,7 @@ import { useEffect } from "react";
 
 /**
  * Scroll choreography for the landing page (desktop pins scenes; phones get
- * lighter scroll-linked versions). Story: field-to-roots dive -> the problem -> how it
+ * lighter scroll-linked versions). Story: scroll film (ScrollFilm) -> the problem -> how it
  * works -> live ideas reel -> validate -> verdict bloom -> voices -> stats -> CTA.
  *
  * Performance and accessibility rules:
@@ -55,87 +55,7 @@ export function GsapScenes() {
             ? { trigger, start: "top top+=56", end: `+=${len}`, scrub: 0.6, pin: true, anticipatePin: 1, ...extra }
             : { trigger, start: "top 70%", end: "bottom 40%", scrub: 0.6, ...extra };
 
-        // 1. Hero: the camera dives from the fields into one plant, then below to its roots.
-        // Desktop pins the hero for a long scroll and swaps three headlines; phones just
-        // scrub the dive while the hero scrolls away.
-        const heroPin = one("hero-pin");
-        const field = one<HTMLCanvasElement>("field");
-        const heads = all("dive-head");
-        const caps = all("dive-cap");
-        const overlay = one("dive-overlay");
-        const tls: (gsap.core.Timeline | undefined)[] = [];
-        const show = (i: number) => {
-          const h = heads[i];
-          const ln = h.querySelector(".dive-ln"), tx = h.querySelector(".dive-tx"), rule = h.querySelector(".dive-rule");
-          tls[i]?.kill();
-          // Rule draws, text rises to sit 25% low in its mask, pauses, then settles as the rule leaves.
-          tls[i] = gsap
-            .timeline()
-            .set(ln, { overflow: "hidden" })
-            .set(rule, { transformOrigin: "left center" })
-            .fromTo(rule, { scaleX: 0 }, { scaleX: 1, duration: 0.45, ease: "power2.out" }, 0)
-            .fromTo(tx, { yPercent: 120 }, { yPercent: 25, duration: 0.9, ease: "power3.out" }, 0.2)
-            .set(ln, { overflow: "visible" }, 1.45)
-            .to(tx, { yPercent: 0, duration: 0.55, ease: "power2.out" }, 1.45)
-            .set(rule, { transformOrigin: "right center" }, 1.49)
-            .to(rule, { scaleX: 0, duration: 0.5, ease: "power2.out" }, 1.49);
-          gsap.to(caps[i], { opacity: 1, y: 0, pointerEvents: "auto", duration: 0.6, delay: 0.35, ease: "power2.out" });
-        };
-        const hide = (i: number) => {
-          const h = heads[i];
-          const ln = h.querySelector(".dive-ln"), tx = h.querySelector(".dive-tx"), rule = h.querySelector(".dive-rule");
-          tls[i]?.kill();
-          tls[i] = gsap
-            .timeline()
-            .set(rule, { transformOrigin: "left center" })
-            .to(rule, { scaleX: 1, duration: 0.3, ease: "power2.out" }, 0)
-            .set(ln, { overflow: "hidden" }, 0.05)
-            .to(tx, { yPercent: 120, duration: 0.55, ease: "power3.out" }, 0.05)
-            .to(rule, { scaleX: 0, duration: 0.3, ease: "power2.out" }, 0.65);
-          gsap.to(caps[i], { opacity: 0, y: 12, pointerEvents: "none", duration: 0.3, ease: "power2.in" });
-        };
-        const RANGES = [
-          [0.2, 0.43],
-          [0.43, 0.66],
-          [0.66, 1.01],
-        ];
-        let activeHead = -1;
-        const updateHeads = (p: number) => {
-          const next = RANGES.findIndex(([a, b]) => p >= a && p < b);
-          if (next === activeHead) return;
-          // The eyebrow shows only while a headline is up (it would sit over the hero copy otherwise).
-          if (overlay) gsap.to(overlay, { autoAlpha: next > -1 ? 1 : 0, duration: 0.4, overwrite: "auto" });
-          if (activeHead > -1) hide(activeHead);
-          if (next > -1) gsap.delayedCall(activeHead > -1 ? 0.35 : 0, () => activeHead === next && show(next));
-          activeHead = next;
-        };
-        if (heroPin) {
-          const setP = (s: ScrollTrigger) => field && (field.dataset.progress = s.progress.toFixed(4));
-          if (desktop && overlay && heads.length === 3 && caps.length === 3) {
-            gsap.set(overlay, { autoAlpha: 0 });
-            gsap.set(heads.map((h) => h.querySelector(".dive-tx")), { yPercent: 120 });
-            gsap.set(heads.map((h) => h.querySelector(".dive-rule")), { scaleX: 0 });
-            gsap.set(caps, { opacity: 0, y: 12, pointerEvents: "none" });
-          }
-          gsap
-            .timeline({
-              scrollTrigger: desktop
-                ? {
-                    trigger: heroPin,
-                    start: "top top",
-                    end: "+=620%",
-                    scrub: 0.6,
-                    pin: true,
-                    onUpdate: (s) => {
-                      setP(s);
-                      if (overlay) updateHeads(s.progress);
-                    },
-                  }
-                : { trigger: heroPin, start: "top top", end: "bottom top", scrub: 0.6, onUpdate: setP },
-            })
-            .to(all("hero-copy"), { yPercent: -18, opacity: 0, ease: "none", duration: desktop ? 0.15 : 0.7 }, desktop ? 0.03 : 0.2)
-            .set({}, {}, 1);
-        }
+        // 1. Hero: the scroll film runs itself (components/scroll-film/ScrollFilm).
 
         // 2. The problem: words fill in.
         const words = all("word");
