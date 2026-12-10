@@ -240,11 +240,13 @@ export function ScrollFilm({ eyebrow, heads, caps, loadingLabel, loadFailedLabel
       const py = RM ? 0 : ms.y * -10;
       const H = window.innerHeight;
 
+      // Zoom is lower than the prototype (aerial 1.04-1.12, rows 1.25-1.10) because the
+      // 1600px aerial and 720p rows clips looked soft when enlarged; 1.02 still covers the parallax.
       // 1. aerial: scrubbed 0 -> 37%, slow push-in, then dives (zoom + fade) into the rows
       const aOut = sstep(0.29, 0.37, p);
       scrub(vA, p / 0.37);
       vA.style.opacity = String(1 - aOut);
-      vA.style.transform = `translate(${px}px,${py}px) scale(${1.04 + 0.08 * sstep(0, 0.3, p) + 0.35 * aOut})`;
+      vA.style.transform = `translate(${px}px,${py}px) scale(${1.02 + 0.05 * sstep(0, 0.3, p) + 0.3 * aOut})`;
       vA.style.visibility = aOut > 0.999 ? "hidden" : "visible";
 
       // 2. rows flyover: scrubbed 29% -> 57%, pushes forward, then blurs out into the flower
@@ -252,7 +254,7 @@ export function ScrollFilm({ eyebrow, heads, caps, loadingLabel, loadFailedLabel
       const rOut = sstep(0.5, 0.57, p);
       scrub(vR, (p - 0.29) / 0.28);
       vR.style.opacity = String(rIn * (1 - rOut));
-      vR.style.transform = `translate(${px}px,${py}px) scale(${1.25 - 0.15 * rIn + 0.4 * rOut})`;
+      vR.style.transform = `translate(${px}px,${py}px) scale(${1.12 - 0.09 * rIn + 0.4 * rOut})`;
       vR.style.filter = rOut > 0.02 ? `blur(${(rOut * 10).toFixed(1)}px)` : "none";
       vR.style.visibility = rIn < 0.001 || rOut > 0.999 ? "hidden" : "visible";
 
