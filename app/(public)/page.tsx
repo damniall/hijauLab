@@ -7,6 +7,7 @@ import { ConceptCardView, type CardData } from "@/components/ConceptCardView";
 import { GsapScenes } from "@/components/landing/GsapScenes";
 import { ShaderCanvas } from "@/components/landing/ShaderCanvas";
 import { FieldDive } from "@/components/landing/FieldDive";
+import { PitchVideo } from "@/components/landing/PitchVideo";
 import { VoxelSphere } from "@/components/landing/VoxelSphere";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getSession } from "@/lib/server/auth";
@@ -142,6 +143,7 @@ export default async function LandingPage() {
   const deck = (featured.length ? featured : [fallbackCard]).slice(0, 3);
   const reel = featured.length ? featured : [];
   const startHref = user ? "/generate" : "/login";
+  const muxId = process.env.NEXT_PUBLIC_MUX_PLAYBACK_ID?.trim() ?? "";
   const problemWords = t("story.problem").split(" ");
   const stats = [
     { n: people.count ?? 0, label: t("x.statsPeople") },
@@ -204,6 +206,13 @@ export default async function LandingPage() {
             </div>
           </div>
 
+          {/* Pitch video (Mux): only shown once NEXT_PUBLIC_MUX_PLAYBACK_ID is set. */}
+          {muxId && (
+            <div data-gsap="hero-copy" className="absolute bottom-12 right-10 z-10 hidden lg:block">
+              <PitchVideo playbackId={muxId} variant="card" />
+            </div>
+          )}
+
           <div data-gsap="hero-copy" className="relative w-full max-w-6xl">
             <Eyebrow className="rise text-white/55">{t("x.eyebrow")}</Eyebrow>
             <h1 className="mt-6 text-[clamp(4.2rem,13vw,10.5rem)] font-black leading-[0.84] tracking-[-0.065em]">
@@ -219,6 +228,11 @@ export default async function LandingPage() {
               <Link href="/validate" className="rounded-full border border-white/25 px-7 py-3 text-base font-bold text-white transition hover:border-white">
                 {t("landing.ctaSwipe")}
               </Link>
+              {muxId && (
+                <span className="lg:hidden">
+                  <PitchVideo playbackId={muxId} variant="button" />
+                </span>
+              )}
             </div>
           </div>
         </div>

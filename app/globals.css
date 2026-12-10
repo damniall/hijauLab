@@ -396,3 +396,22 @@ body {
   }
 }
 
+/* ---------- Pitch video dialog: fades in and out (Chromium/Safari; others just appear) ---------- */
+.video-dialog {
+  opacity: 0;
+  transition:
+    opacity 0.35s ease-out,
+    overlay 0.35s allow-discrete,
+    display 0.35s allow-discrete;
+}
+.video-dialog[open] {
+  opacity: 1;
+}
+@starting-style {
+  .video-dialog[open] {
+    opacity: 0;
+  }
+}
+.video-dialog::backdrop {
+  background: transparent;
+}
