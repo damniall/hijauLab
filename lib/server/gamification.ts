@@ -88,21 +88,39 @@ export const WEEKLY_CHALLENGES: Challenge[] = [
 export type LeaderRow = { userId: string; name: string; state: string | null; points: number; votes?: number };
 export type TopIdea = { id: string; title: string; votes: number; yes: number; pct: number };
 
+/** Seeded demo accounts (scripts/seed-demo.mjs) are kept off the leaderboard. */
+const DEMO_DOMAIN = "@hijaulab.test";
+
+async function demoUserIds(db: ReturnType<typeof createAdminClient>): Promise<Set<string>> {
+  const ids = new Set<string>();
+  for (let page = 1; page <= 10; page++) {
+    const { data, error } = await db.auth.admin.listUsers({ page, perPage: 1000 });
+    if (error || !data) break;
+    for (const u of data.users) if (u.email?.toLowerCase().endsWith(DEMO_DOMAIN)) ids.add(u.id);
+    if (data.users.length < 1000) break;
+  }
+  return ids;
+}
+
 export async function getLeaderboard(): Promise<{ week: LeaderRow[]; allTime: LeaderRow[]; ideas: TopIdea[] }> {
   const db = createAdminClient();
   const since = weekStart().toISOString();
 
-  const [{ data: weekVotes }, { data: weekSurveys }, { data: top }] = await Promise.all([
+  const [{ data: weekVotes }, { data: weekSurveys }, demoIds] = await Promise.all([
     db.from("votes").select("id, user_id, concept_id, would_buy").gte("created_at", since).limit(10000),
     db.from("survey_answers").select("vote_id").gte("created_at", since).limit(10000),
-    db.from("profiles").select("id, name, state, points").gt("points", 0).order("points", { ascending: false }).limit(10),
+    demoUserIds(db),
   ]);
+  let topQuery = db.from("profiles").select("id, name, state, points").gt("points", 0).order("points", { ascending: false }).limit(10);
+  if (demoIds.size) topQuery = topQuery.not("id", "in", `(${[...demoIds].join(",")})`);
+  const { data: top } = await topQuery;
 
   // Weekly points use the same rules as the database triggers: 10 per vote, 5 per survey.
   const votes = (weekVotes ?? []) as { id: string; user_id: string; concept_id: string; would_buy: boolean }[];
   const voteOwner = new Map(votes.map((v) => [v.id, v.user_id]));
   const weekly = new Map<string, { points: number; votes: number }>();
   for (const v of votes) {
+    if (demoIds.has(v.user_id)) continue;
     const row = weekly.get(v.user_id) ?? { points: 0, votes: 0 };
     row.points += 10;
     row.votes += 1;
