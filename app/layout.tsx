@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 export async function generateMetadata(): Promise<Metadata> {
   const t = dictionaries[await getLang()];
   return {
-    title: { default: "HijauLab: Idea hijau, diuji bersama", template: "%s · HijauLab" },
+    title: { default: `HijauLab: ${t.tagline}`, template: "%s · HijauLab" },
     description: t["meta.description"],
     applicationName: "HijauLab",
     appleWebApp: { capable: true, title: "HijauLab", statusBarStyle: "default" },

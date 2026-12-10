@@ -140,7 +140,7 @@ export default async function LandingPage() {
   const fallbackCard = sampleCard(t, oil ? (lang === "ms" ? oil.name_ms : oil.name_en) : "");
   const deck = (featured.length ? featured : [fallbackCard]).slice(0, 3);
   const reel = featured.length ? featured : [];
-  const startHref = user ? "/dashboard" : "/login";
+  const startHref = user ? "/generate" : "/login";
   const problemWords = t("story.problem").split(" ");
   const stats = [
     { n: people.count ?? 0, label: t("x.statsPeople") },

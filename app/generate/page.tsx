@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { GenerateForm } from "./GenerateForm";
+import { LabOverview } from "@/components/LabOverview";
 import { requireProfile } from "@/lib/server/auth";
 import { getT } from "@/lib/i18n/server";
 import type { WasteStream } from "@/lib/types";
@@ -22,6 +23,7 @@ export default async function GeneratePage() {
         <p className="text-sm text-muted">{t("gen.sub")}</p>
       </header>
       <GenerateForm streams={streams} lang={lang} defaultState={profile.state ?? ""} defaultSkills={profile.skills ?? ""} />
+      <LabOverview supabase={supabase} profile={profile} />
     </div>
   );
 }

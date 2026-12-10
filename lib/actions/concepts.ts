@@ -33,7 +33,7 @@ export async function saveConcept(
     const { error } = await supabase.from("concepts").update(update).eq("id", id).eq("owner_id", auth.user.id);
     if (error) return { error: await msg("err.saveConcept") };
     revalidatePath(`/concepts/${id}`);
-    revalidatePath("/dashboard");
+    revalidatePath("/generate");
     return { id };
   }
 
@@ -43,7 +43,7 @@ export async function saveConcept(
     .select("id")
     .single();
   if (error || !data) return { error: await msg("err.saveConcept") };
-  revalidatePath("/dashboard");
+  revalidatePath("/generate");
   return { id: (data as { id: string }).id };
 }
 
@@ -55,6 +55,6 @@ export async function setPublished(id: string, published: boolean): Promise<{ er
   const { error } = await supabase.from("concepts").update({ published }).eq("id", id).eq("owner_id", auth.user.id);
   if (error) return { error: await msg("err.updateConcept") };
   revalidatePath(`/concepts/${id}`);
-  revalidatePath("/dashboard");
+  revalidatePath("/generate");
   return {};
 }

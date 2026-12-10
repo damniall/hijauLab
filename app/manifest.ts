@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "HijauLab: Idea hijau, diuji bersama",
     short_name: "HijauLab",
     description: "Generate sustainable business ideas with AI and validate them with the community.",
-    start_url: "/dashboard",
+    start_url: "/generate",
     display: "standalone",
     background_color: "#f6faf7",
     theme_color: "#15803d",

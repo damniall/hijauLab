@@ -32,7 +32,7 @@ export const getProfile = cache(async (): Promise<Profile | null> => {
 });
 
 /** Signed-in user who finished onboarding, or redirect. */
-export async function requireProfile(next = "/dashboard") {
+export async function requireProfile(next = "/generate") {
   const { supabase, user } = await getSession();
   if (!user) redirect(`/login?next=${encodeURIComponent(next)}`);
   const profile = await getProfile();
@@ -42,6 +42,6 @@ export async function requireProfile(next = "/dashboard") {
 
 export async function requireAdmin() {
   const ctx = await requireProfile("/admin");
-  if (!ctx.profile.is_admin) redirect("/dashboard");
+  if (!ctx.profile.is_admin) redirect("/generate");
   return ctx;
 }

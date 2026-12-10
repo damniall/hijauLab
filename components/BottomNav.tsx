@@ -7,7 +7,7 @@ import { usePathname } from "next/navigation";
 import { useT } from "./LangProvider";
 
 const ITEMS = [
-  { href: "/dashboard", key: "nav.home", Icon: House },
+  { href: "/", key: "nav.home", Icon: House },
   { href: "/generate", key: "nav.generate", Icon: Sparkles },
   { href: "/ideas", key: "nav.ideas", Icon: ClipboardList },
   { href: "/validate", key: "nav.validate", Icon: Hand },

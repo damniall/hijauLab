@@ -51,7 +51,7 @@ export default async function ConceptDashboardPage({ params }: PageProps<"/conce
   return (
     <div className="space-y-6">
       <header className="space-y-2">
-        <Link href="/dashboard" className="text-sm text-muted hover:text-brand">← {t("common.back")}</Link>
+        <Link href="/generate#concepts" className="text-sm text-muted hover:text-brand">← {t("common.back")}</Link>
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="text-3xl font-black tracking-tight sm:text-4xl">{concept.title}</h1>
           <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${concept.hidden ? "bg-red-500/15 text-red-800" : concept.published ? "bg-brand-light text-brand-dark" : "bg-surface-2 text-muted"}`}>

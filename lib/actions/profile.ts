@@ -31,7 +31,7 @@ export async function saveProfile(_prev: FormState, formData: FormData): Promise
 
   revalidatePath("/", "layout");
   if (formData.get("from") === "onboarding") {
-    redirect(parsed.data.role === "validator" ? "/validate" : "/dashboard");
+    redirect(parsed.data.role === "validator" ? "/validate" : "/generate");
   }
   return { ok: true };
 }

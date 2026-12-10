@@ -16,7 +16,7 @@ export function Logo() {
 export function Header({ profile, lang, t }: { profile: Profile | null; lang: Lang; t: Dict }) {
   const links = profile?.onboarded
     ? [
-        { href: "/dashboard", label: t["nav.home"] },
+        { href: "/", label: t["nav.home"] },
         { href: "/generate", label: t["nav.generate"] },
         { href: "/ideas", label: t["nav.ideas"] },
         { href: "/validate", label: t["nav.validate"] },
@@ -29,7 +29,7 @@ export function Header({ profile, lang, t }: { profile: Profile | null; lang: La
   return (
     <HeaderShell>
       <div className="mx-auto flex h-14 max-w-6xl items-center gap-4 px-4 sm:px-6">
-        <Link href={profile?.onboarded ? "/dashboard" : "/"} aria-label={t["common.homeLink"]} className="shrink-0">
+        <Link href="/" aria-label={t["common.homeLink"]} className="shrink-0">
           <Logo />
         </Link>
         <HeaderNav links={links} label={t["common.main"]} />

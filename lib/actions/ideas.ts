@@ -18,7 +18,7 @@ async function ctx() {
 
 function done() {
   revalidatePath("/ideas");
-  revalidatePath("/dashboard");
+  revalidatePath("/generate");
 }
 
 export async function createIdea(input: z.input<typeof ideaSchema>): Promise<{ error?: string }> {
