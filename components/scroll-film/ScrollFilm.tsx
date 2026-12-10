@@ -3,20 +3,11 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { TitleReveal, type FilmCaption } from "./TitleReveal";
 import type { RootsCanvas } from "./RootsCanvas";
+import { FILM, sstep } from "./films";
 
 const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
-const sstep = (a: number, b: number, x: number) => {
-  const t = clamp((x - a) / (b - a));
-  return t * t * (3 - 2 * t);
-};
+const CLIPS = FILM.layers;
 
-const CLIPS = [
-  { src: "/media/aerial.mp4", poster: "/media/aerial.jpg" },
-  { src: "/media/rows.mp4", poster: "/media/rows.jpg" },
-  { src: "/media/flower.mp4", poster: "/media/flower.jpg" },
-] as const;
-
-/** Which headline shows for a given progress: [from, to). */
 const RM_QUERY = "(prefers-reduced-motion: reduce)";
 const subscribeRM = (cb: () => void) => {
   const mq = window.matchMedia(RM_QUERY);
@@ -24,11 +15,6 @@ const subscribeRM = (cb: () => void) => {
   return () => mq.removeEventListener("change", cb);
 };
 
-const RANGES: [number, number][] = [
-  [0.1, 0.3],
-  [0.55, 0.69],
-  [0.75, 2],
-];
 
 type Props = {
   eyebrow: string;
@@ -43,15 +29,16 @@ type Props = {
 
 /**
  * The landing hero: one continuous camera dive in a 760vh section.
- * A sticky stage holds three scrubbed video layers (aerial -> rows -> one
- * flower), then a WebGL root system as the camera drops below ground.
+ * A sticky stage holds the video layers of FILM (films.ts: scrubbed or looping
+ * clips that fade, zoom and blur into each other), then a WebGL root system as
+ * the camera drops below ground.
  * Progress comes from one ScrollTrigger (top top -> bottom bottom) and is
  * smoothed per frame: prog += (target - prog) * (1 - exp(-dt * 6)).
  *
  * The first-frame posters and the hero heading show at once; the clips stream
  * in as blobs (real MB progress), scrubbing starts as soon as each one is
  * ready. Save-Data keeps the posters only. Reduced motion: no grain, no
- * parallax, the flower stays paused.
+ * parallax, looping clips stay paused.
  *
  * Unmount kills the ScrollTrigger and ticker callback, aborts the downloads,
  * revokes the blob URLs and disposes the WebGL renderer.
@@ -70,9 +57,11 @@ export function ScrollFilm({ eyebrow, heads, caps, loadingLabel, loadFailedLabel
   useEffect(() => {
     const RM = reduced;
     const sec = section.current;
-    const [vA, vR, vF] = videos.current;
+    const vids = CLIPS.map((_, i) => videos.current[i]);
     const rc = rootsEl.current;
-    if (!sec || !vA || !vR || !vF || !rc) return;
+    if (!sec || !rc || vids.some((v) => !v)) return;
+    const vs = vids as HTMLVideoElement[];
+    const loops = CLIPS.map((c) => c.time === "loop");
 
     let cancelled = false;
     const cleanups: (() => void)[] = [];
@@ -98,9 +87,8 @@ export function ScrollFilm({ eyebrow, heads, caps, loadingLabel, loadFailedLabel
     }
 
     /* ---------- load the clips as blobs, with real progress ---------- */
-    const vids = [vA, vR, vF];
-    const got = [0, 0, 0];
-    const tot = [0, 0, 0];
+    const got = CLIPS.map(() => 0);
+    const tot = CLIPS.map(() => 0);
     const mb = (n: number) => (n / 1048576).toFixed(1);
     const progress = () => {
       const g = got.reduce((a, b) => a + b, 0);
@@ -128,7 +116,7 @@ export function ScrollFilm({ eyebrow, heads, caps, loadingLabel, loadFailedLabel
     const unlock = (v: HTMLVideoElement) =>
       v
         .play()
-        .then(() => v !== vF && v.pause())
+        .then(() => !loops[vs.indexOf(v)] && v.pause())
         .catch(() => {});
     const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
     progress();
@@ -141,7 +129,7 @@ export function ScrollFilm({ eyebrow, heads, caps, loadingLabel, loadFailedLabel
             new Promise<HTMLVideoElement>((res) => {
               urls.push(u);
               if (cancelled) return;
-              const v = vids[i];
+              const v = vs[i];
               v.addEventListener("loadeddata", () => res(v), { once: true });
               v.src = u;
               v.load();
@@ -155,16 +143,19 @@ export function ScrollFilm({ eyebrow, heads, caps, loadingLabel, loadFailedLabel
           setLoader("done");
         })
         .catch(() => !cancelled && setLoader("failed"));
-      ready[1].then((v) => !cancelled && unlock(v)).catch(() => {});
-      ready[2]
-        .then((v) => {
-          if (!cancelled) v.currentTime = 0;
-        })
-        .catch(() => {});
+      ready.slice(1).forEach((rdy, k) =>
+        rdy
+          .then((v) => {
+            if (cancelled) return;
+            if (loops[k + 1]) v.currentTime = 0;
+            else void unlock(v);
+          })
+          .catch(() => {}),
+      );
     }
     cleanups.push(() => {
       abort.abort();
-      vids.forEach((v) => {
+      vs.forEach((v) => {
         v.pause();
         v.removeAttribute("src");
         v.load();
@@ -185,7 +176,7 @@ export function ScrollFilm({ eyebrow, heads, caps, loadingLabel, loadFailedLabel
     let onScreen = true;
     const io = new IntersectionObserver(([e]) => {
       onScreen = e.isIntersecting;
-      if (!onScreen && !vF.paused) vF.pause();
+      if (!onScreen) vs.forEach((v) => !v.paused && v.pause());
     });
     io.observe(sec);
     cleanups.push(() => io.disconnect());
@@ -240,44 +231,39 @@ export function ScrollFilm({ eyebrow, heads, caps, loadingLabel, loadFailedLabel
       const py = RM ? 0 : ms.y * -10;
       const H = window.innerHeight;
 
-      // Zoom is lower than the prototype (aerial 1.04-1.12, rows 1.25-1.10) because the
-      // 1600px aerial and 720p rows clips looked soft when enlarged; 1.02 still covers the parallax.
-      // 1. aerial: scrubbed 0 -> 37%, slow push-in, then dives (zoom + fade) into the rows
-      const aOut = sstep(0.29, 0.37, p);
-      scrub(vA, p / 0.37);
-      vA.style.opacity = String(1 - aOut);
-      vA.style.transform = `translate(${px}px,${py}px) scale(${1.02 + 0.05 * sstep(0, 0.3, p) + 0.3 * aOut})`;
-      vA.style.visibility = aOut > 0.999 ? "hidden" : "visible";
+      // Each clip: fade in/out, scrub (or loop), zoom, blur while arriving or leaving,
+      // and for the last one the drop below ground (slide up 55vh, darken, mask).
+      CLIPS.forEach((c, k) => {
+        const v = vs[k];
+        const i = c.in ? sstep(c.in[0], c.in[1], p) : 1;
+        const o = c.out ? sstep(c.out[0], c.out[1], p) : 0;
+        const down = c.drop ? sstep(c.drop[0], c.drop[1], p) : 0;
+        if (c.time !== "loop") scrub(v, (p - c.time[0]) / (c.time[1] - c.time[0]));
+        v.style.opacity = String(i * (1 - o));
+        const k2 = c.parallax ?? 1;
+        v.style.transform = `translate(${px * k2}px,${py * k2 - down * H * 0.55}px) scale(${c.scale(p, i, o)})`;
+        const blur = Math.max(c.blurIn ? (1 - sstep(c.blurIn[0], c.blurIn[1], p)) * c.blurIn[2] : 0, c.blurOut ? o * c.blurOut : 0);
+        const f = (blur > 0.3 ? `blur(${blur.toFixed(1)}px) ` : "") + (down > 0 ? `brightness(${(1 - 0.85 * down).toFixed(3)})` : "");
+        v.style.filter = f || "none";
+        if (c.drop) {
+          const mk = down > 0 ? `linear-gradient(#000 ${(78 - 50 * down).toFixed(1)}%, transparent ${(100 - 40 * down).toFixed(1)}%)` : "none";
+          v.style.maskImage = mk;
+          v.style.setProperty("-webkit-mask-image", mk);
+        }
+        const vis = i * (1 - o) > 0.001 && down < 0.999;
+        v.style.visibility = vis ? "visible" : "hidden";
+        if (c.time === "loop") {
+          if (vis && v.paused && v.readyState > 1 && !RM) v.play().catch(() => {});
+          if (!vis && !v.paused) v.pause();
+        }
+      });
 
-      // 2. rows flyover: scrubbed 29% -> 57%, pushes forward, then blurs out into the flower
-      const rIn = sstep(0.29, 0.37, p);
-      const rOut = sstep(0.5, 0.57, p);
-      scrub(vR, (p - 0.29) / 0.28);
-      vR.style.opacity = String(rIn * (1 - rOut));
-      vR.style.transform = `translate(${px}px,${py}px) scale(${1.12 - 0.09 * rIn + 0.4 * rOut})`;
-      vR.style.filter = rOut > 0.02 ? `blur(${(rOut * 10).toFixed(1)}px)` : "none";
-      vR.style.visibility = rIn < 0.001 || rOut > 0.999 ? "hidden" : "visible";
-
-      // 3. flower: arrives out of focus, settles sharp and sways; then the camera drops below ground
-      const fIn = sstep(0.5, 0.6, p);
-      const fDown = sstep(0.68, 0.77, p);
-      vF.style.opacity = String(fIn);
-      const fb = (1 - sstep(0.52, 0.6, p)) * 14;
-      vF.style.filter = (fb > 0.3 ? `blur(${fb.toFixed(1)}px) ` : "") + (fDown > 0 ? `brightness(${(1 - 0.85 * fDown).toFixed(3)})` : "") || "none";
-      vF.style.transform = `translate(${px * 1.3}px,${py * 1.3 - fDown * H * 0.55}px) scale(${1.28 - 0.2 * fIn + 0.06 * sstep(0.6, 0.69, p)})`;
-      const mk = fDown > 0 ? `linear-gradient(#000 ${(78 - 50 * fDown).toFixed(1)}%, transparent ${(100 - 40 * fDown).toFixed(1)}%)` : "none";
-      vF.style.maskImage = mk;
-      vF.style.setProperty("-webkit-mask-image", mk);
-      const fVis = fIn > 0.001 && fDown < 0.999;
-      vF.style.visibility = fVis ? "visible" : "hidden";
-      if (fVis && vF.paused && vF.readyState > 1 && !RM) vF.play().catch(() => {});
-      if (!fVis && !vF.paused) vF.pause();
-
-      // 4. roots: rise into view as the flower slides up, reveal and pulse
-      const rootsOn = sstep(0.68, 0.76, p);
+      // Roots: rise into view as the last clip slides up, grow and pulse.
+      const R = FILM.roots;
+      const rootsOn = sstep(R.on[0], R.on[1], p);
       rc.style.opacity = String(rootsOn);
-      rc.style.transform = `translateY(${(1 - fDown) * 45}vh)`;
-      if (rootsOn > 0.001) roots?.render(p, t, ms);
+      rc.style.transform = `translateY(${(1 - sstep(R.rise[0], R.rise[1], p)) * 45}vh)`;
+      if (rootsOn > 0.001) roots?.render(p, R.reveal, R.cam, t, ms);
 
       // Hero copy leaves before the first headline arrives.
       const raw = 1 - sstep(0.02, 0.09, p);
@@ -291,7 +277,7 @@ export function ScrollFilm({ eyebrow, heads, caps, loadingLabel, loadFailedLabel
         });
       }
 
-      const next = RANGES.findIndex(([a, b]) => p >= a && p < b);
+      const next = FILM.ranges.findIndex(([a, b]) => p >= a && p < b);
       if (next !== shownHead) {
         shownHead = next;
         setActive(next);
@@ -337,7 +323,7 @@ export function ScrollFilm({ eyebrow, heads, caps, loadingLabel, loadFailedLabel
               poster={c.poster}
               muted
               playsInline
-              loop={i === 2}
+              loop={c.time === "loop"}
               preload="none"
             />
           ))}

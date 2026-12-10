@@ -84,11 +84,14 @@ export class RootsCanvas {
     this.renderer.setSize(width, height, false);
   }
 
-  /** p = smoothed film progress, t = seconds, mouse = smoothed pointer (-0.5..0.5). */
-  render(p: number, t: number, mouse: { x: number; y: number }) {
-    this.mat.uniforms.uReveal.value = sstep(0.7, 0.97, p) * 1.08;
+  /**
+   * p = smoothed film progress, reveal/cam = the film's progress ranges for the
+   * growth and the camera move, t = seconds, mouse = smoothed pointer (-0.5..0.5).
+   */
+  render(p: number, reveal: [number, number], cam: [number, number], t: number, mouse: { x: number; y: number }) {
+    this.mat.uniforms.uReveal.value = sstep(reveal[0], reveal[1], p) * 1.08;
     this.mat.uniforms.uTime.value = t;
-    const d = sstep(0.76, 1, p);
+    const d = sstep(cam[0], cam[1], p);
     this.cam.position.set(mouse.x * 0.6, -1.45 - 1.1 * d - mouse.y * 0.3, 6.4 - 0.7 * d);
     this.cam.lookAt(0, -1.55 - 1.1 * d, 0);
     this.renderer.render(this.scene, this.cam);

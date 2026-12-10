@@ -287,6 +287,17 @@ body {
     background-color: #ffffff;
   }
 
+  /* Phones: a smaller oval (tighter pills, smaller text). */
+  @media (max-width: 639px) {
+    .nav-pill {
+      padding: 0.5rem 0.7rem;
+      font-size: 0.6875rem;
+    }
+    .nav-pill-cta {
+      padding-inline: 1rem;
+    }
+  }
+
   /* Light pages: the same glass, frosted white with dark text (dark glass is for dark scenes). */
   header:not([data-tone="dark"]) .nav-tint {
     background:

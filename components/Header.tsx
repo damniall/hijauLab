@@ -24,8 +24,8 @@ export function Logo() {
 function HeaderLogo() {
   const word = "HijauLab".split("");
   return (
-    <span className="nav-wordmark flex items-center text-lg" aria-label="HijauLab">
-      <BrandMark className="ml-1 h-6 w-auto" />
+    <span className="nav-wordmark flex items-center text-base sm:text-lg" aria-label="HijauLab">
+      <BrandMark className="ml-1 h-5 w-auto sm:h-6" />
       <span className="nav-collapsible" style={{ "--i": 0 } as CSSProperties}>
         <span>
           {word.map((ch, i) => (
@@ -53,13 +53,13 @@ export function Header({ profile, lang, t }: { profile: Profile | null; lang: La
   return (
     <HeaderShell>
       <div className="flex h-14 items-center justify-center px-2 sm:px-3">
-        <div className="nav-bar relative flex min-w-0 items-center p-1.5 pl-3">
+        <div className="nav-bar relative flex min-w-0 items-center p-1 pl-2 sm:p-1.5 sm:pl-3">
         <span aria-hidden="true" className="nav-tint pointer-events-none absolute inset-0 rounded-[inherit]" />
         <Link href="/" aria-label={t["common.homeLink"]} className="relative shrink-0 pr-2">
           <HeaderLogo />
         </Link>
         <HeaderNav links={links} label={t["common.main"]} />
-        <div className="relative flex shrink-0 items-center pl-2">
+        <div className="relative flex shrink-0 items-center pl-1.5 sm:pl-2">
           <form action={toggleLang}>
             <input type="hidden" name="lang" value={lang === "en" ? "ms" : "en"} />
             <button
