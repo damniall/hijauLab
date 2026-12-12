@@ -44,7 +44,7 @@ export function ConceptCardView({ card, showCanvas = false }: { card: CardData; 
     : [];
   return (
     <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-md">
-      <div className="relative aspect-[16/9] w-full bg-gradient-to-br from-emerald-900 via-emerald-700 to-emerald-500">
+      <div className={`relative w-full bg-gradient-to-br ${card.image_url ? "aspect-[16/9]" : "h-24"} from-emerald-900 via-emerald-700 to-emerald-500`}>
         {card.image_url ? (
           <img src={card.image_url} alt="" className="h-full w-full object-cover" draggable={false} />
         ) : (

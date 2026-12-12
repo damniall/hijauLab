@@ -24,7 +24,7 @@ export function LiveIdeaCard({
       href={`/validate/${card.id}`}
       className="group flex h-full flex-col overflow-hidden rounded-3xl border border-line bg-surface shadow-sm transition duration-300 hover:-translate-y-1.5 hover:border-brand/50 hover:shadow-xl hover:shadow-emerald-950/10"
     >
-      <div className="relative aspect-[16/10] overflow-hidden">
+      <div className={`relative overflow-hidden ${card.image_url ? "aspect-[16/10]" : "h-24"}`}>
         <div className="h-full w-full transition duration-500 group-hover:scale-105">
           {card.image_url ? (
             <img src={card.image_url} alt="" className="h-full w-full object-cover" />
