@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react";
 export type ScrollEvents = {
   /** Fires with true once the page is scrolled past 10px, false back at the top. */
   pastTop?: (past: boolean) => void;
-  /** 80px of scrolling down in one direction (wide screens only). */
+  /** 80px of scrolling down in one direction (wide screens with a mouse or trackpad only). */
   collapse?: () => void;
   /** 30px of scrolling up, the top 80px, or the screen getting narrow. */
   expand?: () => void;
@@ -20,7 +20,7 @@ const UP = 30;
  * The distance travelled resets whenever the direction flips, so small
  * trackpad jitters never toggle the header. Lenis scrolls the window, so the
  * native scroll event sees every smoothed frame. Collapse is disabled below
- * `minWidth` (the header stays open on phones and tablets).
+ * `minWidth` and on touch screens (the header stays open on phones and tablets).
  */
 export function useScrollEvents(events: ScrollEvents, minWidth = 1024) {
   const ref = useRef(events);
@@ -29,7 +29,9 @@ export function useScrollEvents(events: ScrollEvents, minWidth = 1024) {
   });
 
   useEffect(() => {
-    const wide = window.matchMedia(`(min-width: ${minWidth}px)`);
+    // Touch screens (iPad) never fold: there is no hover and scrolling back up to find
+    // the pills again is not obvious there.
+    const wide = window.matchMedia(`(min-width: ${minWidth}px) and (hover: hover) and (pointer: fine)`);
     let last = window.scrollY;
     let acc = 0;
     let dir = 0;

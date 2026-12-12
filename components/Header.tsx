@@ -39,6 +39,12 @@ function HeaderLogo() {
 }
 
 export function Header({ profile, lang, t }: { profile: Profile | null; lang: Lang; t: Dict }) {
+  // Pages anyone can open (signed out, or not onboarded yet).
+  const publicLinks = [
+    { href: "/", label: t["nav.home"] },
+    { href: "/leaderboard", label: t["nav.leaderboard"] },
+    { href: "/resources", label: t["nav.resources"] },
+  ];
   const links = profile?.onboarded
     ? [
         { href: "/", label: t["nav.home"] },
@@ -49,15 +55,9 @@ export function Header({ profile, lang, t }: { profile: Profile | null; lang: La
         { href: "/resources", label: t["nav.resources"] },
         ...(profile.is_admin ? [{ href: "/admin", label: t["nav.admin"] }] : []),
       ]
-    : [];
-  // Phone and tablet dropdown: every page (signed out: the public ones), plus the profile.
-  const menu = profile
-    ? [...(links.length ? links : [{ href: "/", label: t["nav.home"] }]), { href: "/profile", label: profile.name ?? t["nav.profile"] }]
-    : [
-        { href: "/", label: t["nav.home"] },
-        { href: "/leaderboard", label: t["nav.leaderboard"] },
-        { href: "/resources", label: t["nav.resources"] },
-      ];
+    : publicLinks;
+  // Phone and tablet dropdown: the same pages, plus the profile when signed in.
+  const menu = profile ? [...links, { href: "/profile", label: profile.name ?? t["nav.profile"] }] : links;
 
   return (
     <HeaderShell>
