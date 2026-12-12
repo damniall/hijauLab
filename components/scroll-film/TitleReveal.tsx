@@ -73,7 +73,7 @@ export function TitleReveal({ eyebrow, heads, caps, active, reduced }: Props) {
               // Hidden once drawn away: a 2px rule at scaleX(0) can still leave a dot on phones.
               .set(rule, { autoAlpha: 0 }),
           );
-          done(gsap.to(capEls[i], { opacity: 1, y: 0, duration: 0.6, delay: 0.35, ease: "power2.out" }));
+          done(gsap.to(capEls[i], { opacity: 1, y: 0, duration: 0.6, delay: 0.35, ease: "power2.out", overwrite: true }));
           capEls[i].classList.add("on");
           capEls[i].inert = false;
         });
@@ -90,7 +90,7 @@ export function TitleReveal({ eyebrow, heads, caps, active, reduced }: Props) {
               .to(rule, { scaleX: 0, duration: 0.3, ease: "power2.out" }, 0.65)
               .set(rule, { autoAlpha: 0 }),
           );
-          done(gsap.to(capEls[i], { opacity: 0, y: 12, duration: 0.3, ease: "power2.in" }));
+          done(gsap.to(capEls[i], { opacity: 0, y: 12, duration: 0.3, ease: "power2.in", overwrite: true }));
           capEls[i].classList.remove("on");
           capEls[i].inert = true;
         });
@@ -120,7 +120,7 @@ export function TitleReveal({ eyebrow, heads, caps, active, reduced }: Props) {
   }, [active, ready]);
 
   return (
-    <div ref={root} className="film-ov">
+    <div ref={root} className="film-ov" data-ready={ready ? "" : undefined}>
       <div>
         <p className="film-eb">
           <i />

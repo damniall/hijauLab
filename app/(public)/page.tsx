@@ -184,7 +184,7 @@ export default async function LandingPage() {
 
           <div data-film="hero-copy" className="relative w-full max-w-6xl">
             <Eyebrow className="rise text-white/70">{t("x.eyebrow")}</Eyebrow>
-            <h1 className="mt-6 text-[clamp(4.2rem,13vw,10.5rem)] font-black leading-[0.84] tracking-[-0.065em] [text-shadow:0_2px_30px_#0005]">
+            <h1 className="mt-6 text-[clamp(3.6rem,min(13vw,17svh),10.5rem)] font-black leading-[0.84] tracking-[-0.065em] [text-shadow:0_2px_30px_#0005]">
               <span className="rise block" style={{ animationDelay: "80ms" }}>{t("x.h1a")}</span>
               <span className="rise block" style={{ animationDelay: "200ms" }}>{t("x.h1b")}</span>
               <span className="rise block text-[#4ade80]" style={{ animationDelay: "320ms" }}>{t("x.h1c")}</span>

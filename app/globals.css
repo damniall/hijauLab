@@ -564,6 +564,12 @@ body {
   gap: 24px;
   pointer-events: none;
 }
+/* Headlines and captions stay hidden until GSAP has set their start state, so a
+   slow or failed script load never stacks every headline over the hero. */
+.film-ov:not([data-ready]) .film-heads,
+.film-ov:not([data-ready]) .film-side {
+  visibility: hidden;
+}
 .film-eb {
   display: flex;
   align-items: center;
@@ -676,6 +682,13 @@ body {
     display: inline-block;
     padding: 14px 30px;
     font-size: 15px;
+  }
+}
+/* Signed in below lg, the tab bar and the "Ask HijauLab" button float over the
+   bottom of the stage: lift the headlines and captions clear of them. */
+@media (max-width: 1023px) {
+  body:has(.bottom-nav) .film-ov {
+    padding-bottom: calc(10rem + env(safe-area-inset-bottom));
   }
 }
 /* Portrait phones and tablets: a 16:9 clip stretched to full height is zoomed in
