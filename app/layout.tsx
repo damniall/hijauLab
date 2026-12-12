@@ -9,6 +9,7 @@ import { LangProvider } from "@/components/LangProvider";
 import { getLang } from "@/lib/i18n/server";
 import { dictionaries } from "@/lib/i18n/dictionaries";
 import { getProfile } from "@/lib/server/auth";
+import { SITE_URL } from "@/lib/config";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
@@ -18,10 +19,12 @@ const brandFont = Urbanist({ variable: "--font-brand", subsets: ["latin"], weigh
 export async function generateMetadata(): Promise<Metadata> {
   const t = dictionaries[await getLang()];
   return {
+    metadataBase: new URL(SITE_URL),
     title: { default: `HijauLab: ${t.tagline}`, template: "%s · HijauLab" },
     description: t["meta.description"],
     applicationName: "HijauLab",
     appleWebApp: { capable: true, title: "HijauLab", statusBarStyle: "default" },
+    openGraph: { siteName: "HijauLab", type: "website", locale: "en_MY" },
   };
 }
 

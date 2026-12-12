@@ -3,7 +3,8 @@ import { createClient } from "@supabase/supabase-js";
 
 /**
  * Service-role client. Bypasses RLS, so only use it after checking the caller
- * is an admin (or in the keep-alive cron). Never import from client code.
+ * is an admin, in the keep-alive cron, or for the CSV export after checking the
+ * caller owns the concept (it returns anonymous rows only). Never import from client code.
  */
 export function createAdminClient() {
   return createClient(

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import QRCode from "qrcode";
+import { Download } from "lucide-react";
 import { InsightCharts } from "@/components/InsightCharts";
 import { ImpactCard } from "@/components/ImpactCard";
 import { estimateImpact } from "@/lib/impact";
@@ -92,9 +93,21 @@ export default async function ConceptDashboardPage({ params }: PageProps<"/conce
         </div>
       </section>
 
-      {concept.published && !concept.hidden && <SharePanel url={shareUrl} qr={qr} />}
+      {concept.published && !concept.hidden && <SharePanel url={shareUrl} qr={qr} title={concept.title} />}
 
       <ImpactCard impact={impact} lang={lang} t={dictionaries[lang]} />
+
+      {stats.total_votes > 0 && (
+        <section className="card flex flex-wrap items-center justify-between gap-3">
+          <div className="min-w-0 flex-1 basis-64">
+            <h2 className="font-bold">{t("export.csv")}</h2>
+            <p className="text-sm text-muted">{t("export.hint")}</p>
+          </div>
+          <a href={`/concepts/${id}/export`} download className="btn-outline">
+            <Download className="h-4 w-4" aria-hidden="true" /> CSV
+          </a>
+        </section>
+      )}
 
       <InsightCharts stats={stats} priceMin={Number(concept.price_min)} priceMax={Number(concept.price_max)} />
     </div>

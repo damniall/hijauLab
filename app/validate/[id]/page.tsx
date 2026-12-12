@@ -5,6 +5,8 @@ import { notFound } from "next/navigation";
 import { SwipeDeck } from "@/components/SwipeDeck";
 import { ConceptCardView } from "@/components/ConceptCardView";
 import { Comments } from "./Comments";
+import { ShareButtons } from "@/components/ShareButtons";
+import { SITE_URL } from "@/lib/config";
 import { getSession } from "@/lib/server/auth";
 import { getT } from "@/lib/i18n/server";
 import { toDeckCard } from "@/lib/cards";
@@ -13,10 +15,14 @@ import type { Comment, Concept, WasteStream } from "@/lib/types";
 export async function generateMetadata({ params }: PageProps<"/validate/[id]">): Promise<Metadata> {
   const { id } = await params;
   const { supabase } = await getSession();
-  const { data } = await supabase.from("concepts").select("title").eq("id", id).maybeSingle();
-  const title = (data as { title: string } | null)?.title;
+  const { data } = await supabase.from("concepts").select("title, problem").eq("id", id).maybeSingle();
+  const row = data as { title: string; problem: string } | null;
   const { t } = await getT();
-  return { title: title ? format(t("val.metaWouldBuy"), { title }) : t("idea.concept") };
+  if (!row) return { title: t("idea.concept") };
+  const title = format(t("val.metaWouldBuy"), { title: row.title });
+  const description = row.problem ? row.problem.slice(0, 180) : t("og.cta");
+  // Link previews: the title, problem and the generated card image (opengraph-image.tsx).
+  return { title, description, openGraph: { title, description, siteName: "HijauLab", type: "website" }, twitter: { card: "summary_large_image", title, description } };
 }
 
 // Public share / QR target for a single card (E6).
@@ -62,6 +68,16 @@ export default async function SharedConceptPage({ params }: PageProps<"/validate
         </>
       ) : (
         <SwipeDeck cards={[card]} userEmail={user.email ?? ""} />
+      )}
+
+      {concept.published && !concept.hidden && (
+        <section aria-labelledby="share-idea" className="card space-y-3">
+          <div>
+            <h2 id="share-idea" className="font-bold">{t("share.title")}</h2>
+            <p className="text-sm text-muted">{t("share.hint")}</p>
+          </div>
+          <ShareButtons url={`${SITE_URL}/validate/${id}`} title={concept.title} message={t("dash.waMsg")} />
+        </section>
       )}
 
       <Comments conceptId={id} comments={(comments ?? []) as Comment[]} canPost={Boolean(user) && concept.published} />

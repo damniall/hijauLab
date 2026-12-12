@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import { setPublished } from "@/lib/actions/concepts";
 import { useT } from "@/components/LangProvider";
+import { ShareButtons } from "@/components/ShareButtons";
 
 export function ConceptActions({ id, published }: { id: string; published: boolean }) {
   const { t } = useT();
@@ -32,30 +33,16 @@ export function ConceptActions({ id, published }: { id: string; published: boole
 }
 
 /** Share link + QR code for offline vote collection at bazaars (E6). */
-export function SharePanel({ url, qr }: { url: string; qr: string }) {
+export function SharePanel({ url, qr, title }: { url: string; qr: string; title: string }) {
   const { t } = useT();
-  const [copied, setCopied] = useState(false);
   return (
     <section aria-labelledby="share-title" className="card flex flex-col items-center gap-4 sm:flex-row">
       <img src={qr} alt={t("dash.qrAlt")} width={140} height={140} className="rounded-lg border border-line" />
       <div className="w-full min-w-0 space-y-2">
         <h2 id="share-title" className="font-bold">{t("dash.share")}</h2>
         <p className="truncate rounded-lg bg-surface-2 px-2 py-1 font-mono text-xs">{url}</p>
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            className="btn-outline px-3 py-1.5 text-xs"
-            onClick={async () => {
-              await navigator.clipboard.writeText(url);
-              setCopied(true);
-              setTimeout(() => setCopied(false), 2000);
-            }}
-          >
-            {copied ? t("dash.copied") : t("dash.copy")}
-          </button>
-          <a href={`https://wa.me/?text=${encodeURIComponent(`${t("dash.waMsg")} ${url}`)}`} target="_blank" rel="noreferrer" className="btn-ghost px-3 py-1.5 text-xs">
-            WhatsApp
-          </a>
+        <div className="flex flex-wrap items-center gap-2">
+          <ShareButtons url={url} title={title} message={t("dash.waMsg")} />
           <a href={qr} download="hijaulab-qr.png" className="btn-ghost px-3 py-1.5 text-xs">{t("dash.downloadQr")}</a>
         </div>
       </div>

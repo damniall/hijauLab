@@ -10,7 +10,11 @@ export const AI_LIMIT_PER_HOUR = 10;
 /** Assistant chat messages allowed per user per hour (cheaper, shorter calls). */
 export const CHAT_LIMIT_PER_HOUR = 30;
 
-export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+/** Public address for share links, QR codes and link previews. On Vercel it falls back
+ *  to the production domain when NEXT_PUBLIC_SITE_URL is not set. */
+export const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000");
 
 export const MALAYSIAN_STATES = [
   "Johor", "Kedah", "Kelantan", "Melaka", "Negeri Sembilan", "Pahang", "Perak",
