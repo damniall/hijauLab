@@ -611,15 +611,6 @@ body {
 .film-tx {
   display: inline-block;
 }
-.film-rule {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0.05em;
-  height: 2px;
-  background: currentColor;
-  transform-origin: left center;
-}
 .film-side {
   position: relative;
   width: min(300px, 42vw);
