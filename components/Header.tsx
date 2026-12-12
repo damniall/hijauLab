@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import Link from "next/link";
 import { HeaderNav } from "./HeaderNav";
 import { HeaderShell } from "./HeaderShell";
+import { MobileMenu } from "./MobileMenu";
 import { BrandMark } from "./BrandMark";
 import { signOut, toggleLang } from "@/lib/actions/session";
 import type { Profile } from "@/lib/types";
@@ -49,6 +50,14 @@ export function Header({ profile, lang, t }: { profile: Profile | null; lang: La
         ...(profile.is_admin ? [{ href: "/admin", label: t["nav.admin"] }] : []),
       ]
     : [];
+  // Phone and tablet dropdown: every page (signed out: the public ones), plus the profile.
+  const menu = profile
+    ? [...(links.length ? links : [{ href: "/", label: t["nav.home"] }]), { href: "/profile", label: profile.name ?? t["nav.profile"] }]
+    : [
+        { href: "/", label: t["nav.home"] },
+        { href: "/leaderboard", label: t["nav.leaderboard"] },
+        { href: "/resources", label: t["nav.resources"] },
+      ];
 
   return (
     <HeaderShell>
@@ -79,7 +88,7 @@ export function Header({ profile, lang, t }: { profile: Profile | null; lang: La
                   </Link>
                 </span>
               </span>
-              <form action={signOut} className="pl-1.5">
+              <form action={signOut} className="hidden pl-1.5 lg:block">
                 <button type="submit" className="nav-pill nav-pill-sm">
                   {t["nav.logout"]}
                 </button>
@@ -90,6 +99,7 @@ export function Header({ profile, lang, t }: { profile: Profile | null; lang: La
               {t["nav.login"]}
             </Link>
           )}
+          <MobileMenu items={menu} label={t["common.main"]} openLabel={t["nav.menu"]} closeLabel={t["nav.menuClose"]} logoutLabel={profile ? t["nav.logout"] : undefined} />
         </div>
         </div>
       </div>

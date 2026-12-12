@@ -17,6 +17,8 @@ const en = {
   "nav.leaderboard": "Leaderboard",
   "nav.login": "Log in",
   "nav.logout": "Log out",
+  "nav.menu": "Menu",
+  "nav.menuClose": "Close menu",
   "lang.switch": "BM",
 
   "landing.hero": "Test your green business idea before you spend a single ringgit.",
@@ -520,6 +522,8 @@ const ms: Dict = {
   "nav.leaderboard": "Kedudukan",
   "nav.login": "Log masuk",
   "nav.logout": "Log keluar",
+  "nav.menu": "Menu",
+  "nav.menuClose": "Tutup menu",
   "lang.switch": "EN",
 
   "landing.hero": "Uji idea perniagaan hijau anda sebelum belanja walau seringgit.",

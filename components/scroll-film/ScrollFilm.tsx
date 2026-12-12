@@ -247,7 +247,7 @@ export function ScrollFilm({ eyebrow, heads, caps, loadingLabel, loadFailedLabel
         const f = (blur > 0.3 ? `blur(${blur.toFixed(1)}px) ` : "") + (down > 0 ? `brightness(${(1 - 0.85 * down).toFixed(3)})` : "");
         v.style.filter = f || "none";
         if (c.drop) {
-          const mk = down > 0 ? `linear-gradient(#000 ${(78 - 50 * down).toFixed(1)}%, transparent ${(100 - 40 * down).toFixed(1)}%)` : "none";
+          const mk = down > 0 ? `linear-gradient(#000 ${(78 - 50 * down).toFixed(1)}%, transparent ${(100 - 40 * down).toFixed(1)}%)` : ""; // "" keeps the CSS mask (portrait)
           v.style.maskImage = mk;
           v.style.setProperty("-webkit-mask-image", mk);
         }

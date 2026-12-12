@@ -347,6 +347,84 @@ body {
     background-color: #4ade80;
   }
 
+  /* Phone menu (components/MobileMenu.tsx): a glass panel under the capsule.
+     Dark glass on dark scenes, frosted white on light pages. */
+  .nav-menu {
+    z-index: 40;
+    border-radius: 1.5rem;
+    background: rgb(14 26 20 / 0.86);
+    -webkit-backdrop-filter: blur(14px) saturate(1.6);
+    backdrop-filter: blur(14px) saturate(1.6);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.2),
+      inset 0 0 0 1px rgb(255 255 255 / 0.1),
+      0 24px 50px -20px rgb(0 0 0 / 0.6);
+    color: rgb(255 255 255 / 0.92);
+    animation: nav-menu-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  @keyframes nav-menu-in {
+    from {
+      opacity: 0;
+      transform: translateY(-8px) scale(0.98);
+    }
+  }
+  .nav-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    border-radius: 1rem;
+    padding: 0.85rem 1rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    text-align: left;
+    transition: background-color 0.2s;
+  }
+  .nav-menu-item:hover,
+  .nav-menu-item:focus-visible {
+    background-color: rgb(255 255 255 / 0.1);
+  }
+  .nav-menu-item:focus-visible {
+    outline: 2px solid #4ade80;
+    outline-offset: -2px;
+  }
+  .nav-menu-item[aria-current] {
+    background-color: rgb(255 255 255 / 0.92);
+    color: #0a120f;
+    font-weight: 600;
+  }
+  .nav-menu-item[aria-current]::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 9999px;
+    background-color: #16a34a;
+  }
+  .nav-menu-sep {
+    border-top: 1px solid rgb(255 255 255 / 0.12);
+  }
+  header:not([data-tone="dark"]) .nav-menu {
+    background: rgb(250 253 250 / 0.92);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.9),
+      inset 0 0 0 1px rgb(16 32 26 / 0.08),
+      0 24px 50px -20px rgb(16 32 26 / 0.35);
+    color: var(--color-ink);
+  }
+  header:not([data-tone="dark"]) .nav-menu-item:hover,
+  header:not([data-tone="dark"]) .nav-menu-item:focus-visible {
+    background-color: rgb(16 32 26 / 0.06);
+  }
+  header:not([data-tone="dark"]) .nav-menu-item[aria-current] {
+    background-color: var(--color-ink);
+    color: #f0fdf4;
+  }
+  header:not([data-tone="dark"]) .nav-menu-item[aria-current]::before {
+    background-color: #4ade80;
+  }
+  header:not([data-tone="dark"]) .nav-menu-sep {
+    border-color: rgb(16 32 26 / 0.1);
+  }
+
   /* Folding items: a one-column grid whose track goes 1fr -> 0fr, plus a scaleX squash.
      --i staggers them (30ms apart). */
   .nav-collapsible {
@@ -399,6 +477,9 @@ body {
   .nav-collapsible .nav-pill,
   .nav-letter {
     transition: none !important;
+  }
+  .nav-menu {
+    animation: none;
   }
 }
 
@@ -559,7 +640,7 @@ body {
 .film-btn {
   display: block;
   padding: 17px;
-  border-radius: 3px;
+  border-radius: 9999px;
   background: #4ade80;
   color: #0a120f;
   font-size: 13px;
@@ -584,8 +665,27 @@ body {
     width: 100%;
     min-height: 130px;
   }
+  .film-cap {
+    top: 0;
+    bottom: auto;
+  }
   .film-tr {
     white-space: normal;
+  }
+  .film-btn {
+    display: inline-block;
+    padding: 14px 30px;
+    font-size: 15px;
+  }
+}
+/* Portrait phones and tablets: a 16:9 clip stretched to full height is zoomed in
+   3-4x and looks soft and oversized. The clips fill the top 64% instead and fade
+   into the dark stage, where the headlines sit. */
+@media (orientation: portrait) and (max-width: 1024px) {
+  .film-stage video {
+    height: 64%;
+    -webkit-mask-image: linear-gradient(#000 70%, transparent);
+    mask-image: linear-gradient(#000 70%, transparent);
   }
 }
 .film-load {

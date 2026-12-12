@@ -48,7 +48,7 @@ export function TitleReveal({ eyebrow, heads, caps, active, reduced }: Props) {
         const tls: (gsap.core.Timeline | undefined)[] = [];
         const done = <T extends gsap.core.Animation>(a: T) => (reduced ? a.progress(1) : a);
         gsap.set(lines.map((h) => h.querySelector(".film-tx")), { yPercent: 120 });
-        gsap.set(lines.map((h) => h.querySelector(".film-rule")), { scaleX: 0 });
+        gsap.set(lines.map((h) => h.querySelector(".film-rule")), { scaleX: 0, autoAlpha: 0 });
         gsap.set(capEls, { opacity: 0, y: 12 });
         gsap.set(eb, { autoAlpha: 0 });
 
@@ -63,13 +63,15 @@ export function TitleReveal({ eyebrow, heads, caps, active, reduced }: Props) {
             gsap
               .timeline()
               .set(ln, { overflow: "hidden" })
-              .set(rule, { transformOrigin: "left center" })
+              .set(rule, { transformOrigin: "left center", autoAlpha: 1 })
               .fromTo(rule, { scaleX: 0 }, { scaleX: 1, duration: 0.45, ease: "power2.out" }, 0)
               .fromTo(tx, { yPercent: 120 }, { yPercent: 25, duration: 0.9, ease: "power3.out" }, 0.2)
               .set(ln, { overflow: "visible" }, 1.45)
               .to(tx, { yPercent: 0, duration: 0.55, ease: "power2.out" }, 1.45)
               .set(rule, { transformOrigin: "right center" }, 1.49)
-              .to(rule, { scaleX: 0, duration: 0.5, ease: "power2.out" }, 1.49),
+              .to(rule, { scaleX: 0, duration: 0.5, ease: "power2.out" }, 1.49)
+              // Hidden once drawn away: a 2px rule at scaleX(0) can still leave a dot on phones.
+              .set(rule, { autoAlpha: 0 }),
           );
           done(gsap.to(capEls[i], { opacity: 1, y: 0, duration: 0.6, delay: 0.35, ease: "power2.out" }));
           capEls[i].classList.add("on");
@@ -81,11 +83,12 @@ export function TitleReveal({ eyebrow, heads, caps, active, reduced }: Props) {
           tls[i] = done(
             gsap
               .timeline()
-              .set(rule, { transformOrigin: "left center" })
+              .set(rule, { transformOrigin: "left center", autoAlpha: 1 })
               .to(rule, { scaleX: 1, duration: 0.3, ease: "power2.out" }, 0)
               .set(ln, { overflow: "hidden" }, 0.05)
               .to(tx, { yPercent: 120, duration: 0.55, ease: "power3.out" }, 0.05)
-              .to(rule, { scaleX: 0, duration: 0.3, ease: "power2.out" }, 0.65),
+              .to(rule, { scaleX: 0, duration: 0.3, ease: "power2.out" }, 0.65)
+              .set(rule, { autoAlpha: 0 }),
           );
           done(gsap.to(capEls[i], { opacity: 0, y: 12, duration: 0.3, ease: "power2.in" }));
           capEls[i].classList.remove("on");
