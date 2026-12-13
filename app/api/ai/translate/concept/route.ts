@@ -65,15 +65,8 @@ export async function POST(request: NextRequest) {
     .update({ translations: { ...(c.translations ?? {}), [parsed.data.to]: text } })
     .eq("id", c.id)
     .eq("owner_id", user.id);
-  if (error) {
-    // Before migration 0004 there is no translations column: fall back to rewriting in place.
-    const { error: fallbackError } = await supabase
-      .from("concepts")
-      .update({ ...text, canvas: c.canvas ? text.canvas : null })
-      .eq("id", c.id)
-      .eq("owner_id", user.id);
-    if (fallbackError) return jsonError(await msg("err.updateConcept"), 500);
-  }
+  // Never fall back to overwriting the owner's text: that would lose the original language.
+  if (error) return jsonError(await msg("err.updateConcept"), 500);
 
   revalidatePath(`/concepts/${c.id}`);
   revalidatePath(`/validate/${c.id}`);
