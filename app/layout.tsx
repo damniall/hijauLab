@@ -10,6 +10,7 @@ import { getLang } from "@/lib/i18n/server";
 import { dictionaries } from "@/lib/i18n/dictionaries";
 import { getProfile } from "@/lib/server/auth";
 import { SITE_URL } from "@/lib/config";
+import { EARLY_INSTALL_SCRIPT } from "@/lib/install-prompt";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
@@ -44,6 +45,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang={lang === "ms" ? "ms" : "en"} className={`${geistSans.variable} ${geistMono.variable} ${brandFont.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col font-sans">
+        {/* Keeps Chrome's one-time install event for the "Download app" button. */}
+        <script dangerouslySetInnerHTML={{ __html: EARLY_INSTALL_SCRIPT }} />
         <SmoothScroll />
         <LangProvider lang={lang}>
           <Header profile={profile} lang={lang} t={t} />

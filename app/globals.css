@@ -424,6 +424,20 @@ body {
   header:not([data-tone="dark"]) .nav-menu-sep {
     border-color: rgb(16 32 26 / 0.1);
   }
+  /* "Download app" row at the top of the phone menu. */
+  .nav-menu-sep-b {
+    border-bottom: 1px solid rgb(255 255 255 / 0.12);
+  }
+  header:not([data-tone="dark"]) .nav-menu-sep-b {
+    border-color: rgb(16 32 26 / 0.1);
+  }
+  .nav-menu-install,
+  .nav-menu-install:hover,
+  .nav-menu-install:focus-visible {
+    background-color: #4ade80;
+    color: #0a120f;
+    font-weight: 600;
+  }
 
   /* Folding items: a one-column grid whose track goes 1fr -> 0fr, plus a scaleX squash.
      --i staggers them (30ms apart). */

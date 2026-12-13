@@ -4,6 +4,7 @@ import { HeaderNav } from "./HeaderNav";
 import { HeaderShell } from "./HeaderShell";
 import { MobileMenu } from "./MobileMenu";
 import { UpdatesBell } from "./UpdatesBell";
+import { InstallApp } from "./InstallApp";
 import { BrandMark } from "./BrandMark";
 import { signOut, toggleLang } from "@/lib/actions/session";
 import type { Profile } from "@/lib/types";
@@ -72,6 +73,7 @@ export function Header({ profile, lang, t }: { profile: Profile | null; lang: La
         </Link>
         <HeaderNav links={links} label={t["common.main"]} />
         <div className="relative flex shrink-0 items-center pl-1.5 sm:pl-2">
+          <InstallApp />
           <form action={toggleLang}>
             <input type="hidden" name="lang" value={lang === "en" ? "ms" : "en"} />
             <button
@@ -103,7 +105,9 @@ export function Header({ profile, lang, t }: { profile: Profile | null; lang: La
               {t["nav.login"]}
             </Link>
           )}
-          <MobileMenu items={menu} label={t["common.main"]} openLabel={t["nav.menu"]} closeLabel={t["nav.menuClose"]} logoutLabel={profile ? t["nav.logout"] : undefined} />
+          <MobileMenu items={menu} label={t["common.main"]} openLabel={t["nav.menu"]} closeLabel={t["nav.menuClose"]} logoutLabel={profile ? t["nav.logout"] : undefined}>
+            <InstallApp variant="menu" />
+          </MobileMenu>
         </div>
         </div>
       </div>

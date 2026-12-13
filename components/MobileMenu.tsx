@@ -13,7 +13,7 @@ type Item = { href: string; label: string };
  * drops a glass panel with every page, plus log out. Closes on a link tap,
  * Escape, or a tap outside.
  */
-export function MobileMenu({ items, label, openLabel, closeLabel, logoutLabel }: { items: Item[]; label: string; openLabel: string; closeLabel: string; logoutLabel?: string }) {
+export function MobileMenu({ items, label, openLabel, closeLabel, logoutLabel, children }: { items: Item[]; label: string; openLabel: string; closeLabel: string; logoutLabel?: string; children?: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const id = useId();
@@ -50,6 +50,7 @@ export function MobileMenu({ items, label, openLabel, closeLabel, logoutLabel }:
       </button>
       {open && (
         <nav id={id} aria-label={label} className="nav-menu fixed inset-x-3 top-[calc(env(safe-area-inset-top)+4rem)] mx-auto max-w-sm p-2" data-lenis-prevent>
+          {children && <div className="nav-menu-sep-b mb-1 pb-1">{children}</div>}
           <ul>
             {items.map((l) => {
               const active = l.href === "/" ? pathname === "/" : pathname === l.href || pathname.startsWith(`${l.href}/`);
