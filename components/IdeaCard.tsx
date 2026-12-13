@@ -11,6 +11,7 @@ import { moveIdea, setIdeaStatus, updateIdea } from "@/lib/actions/ideas";
 import { SCAMPER, type ScamperTechnique } from "@/lib/config";
 import type { Idea } from "@/lib/types";
 import { useT } from "./LangProvider";
+import { looksMalay } from "@/lib/lang-guess";
 
 const SCAMPER_LABEL: Record<ScamperTechnique, DictKey> = {
   substitute: "scamper.substitute",
@@ -32,12 +33,9 @@ const SCAMPER_HINT: Record<ScamperTechnique, DictKey> = {
   reverse: "scamper.reverseHint",
 };
 
-const MALAY_WORDS = /\b(yang|dan|untuk|dengan|kepada|daripada|ini|pelajar|sisa|jualan|setiap|boleh|kos|secara)\b/gi;
-
-/** Rough guess at the language an idea is written in, to offer translation the other way. */
-function looksMalay(i: Idea) {
-  const text = [i.title, i.concept, i.customer, i.revenue_model].join(" ");
-  return (text.match(MALAY_WORDS)?.length ?? 0) >= 3;
+/** Text used to guess the language an idea is written in. */
+function ideaText(i: Idea) {
+  return [i.title, i.concept, i.customer, i.revenue_model].join(" ");
 }
 
 type Props = {
@@ -62,7 +60,7 @@ export function IdeaCard({ idea: ideaProp, streamSlug, rankable, onRemixed, onSt
   const [local, setLocal] = useState<(IdeaValues & { id: string }) | null>(null);
   const idea: Idea = local && local.id === ideaProp.id ? { ...ideaProp, ...local } : ideaProp;
   const [translating, setTranslating] = useState(false);
-  const toLang = looksMalay(idea) ? "en" : "ms";
+  const toLang = looksMalay(ideaText(idea)) ? "en" : "ms";
 
   async function translate() {
     setTranslating(true);

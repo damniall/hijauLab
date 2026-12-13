@@ -83,6 +83,11 @@ export const translateInput = z.object({
   to: z.enum(["en", "ms"]),
 });
 
+export const translateConceptInput = z.object({
+  conceptId: z.uuid(),
+  to: z.enum(["en", "ms"]),
+});
+
 export const reportInput = z.object({
   conceptId: z.uuid(),
 });
@@ -102,6 +107,20 @@ export const aiIdea = z.object({
   customer: z.string().describe("Specific target customer in Malaysia"),
   revenue_model: z.string().describe("How it makes money, with indicative prices in RM"),
   impact: z.string().describe("Environmental and social impact, concrete where possible"),
+});
+
+export const aiConceptText = z.object({
+  title: z.string(),
+  problem: z.string(),
+  solution: z.string(),
+  impact: z.string(),
+  canvas: z.object({
+    inputs: z.string(),
+    waste_reused: z.string(),
+    customers: z.string(),
+    revenue: z.string(),
+    cost: z.string(),
+  }),
 });
 
 export const aiIdeas = z.object({

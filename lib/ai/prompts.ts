@@ -85,6 +85,18 @@ A short catchy business name may stay as it is if it is already a brand name.
 - Impact: ${idea.impact}`;
 }
 
+export function translateConceptPrompt(
+  c: { title: string; problem: string; solution: string; impact: string; canvas: Record<string, string> },
+  to: Lang,
+) {
+  const target = to === "ms" ? "Bahasa Melayu (Malaysia)" : "clear, simple English";
+  return `Translate this concept card into ${target}.
+Keep the meaning exactly the same. Do not add, remove or change any facts, numbers, RM prices, quantities, place names or brand names.
+Keep each field about the same length. Leave empty fields empty. A business name that is a brand may stay as it is.
+
+${JSON.stringify(c, null, 2)}`;
+}
+
 export function reportSystem(lang: Lang) {
   return `${MALAYSIA_CONTEXT}
 You write short viability reports from real validation data. Use ONLY the numbers given; never invent statistics, survey results or market sizes.

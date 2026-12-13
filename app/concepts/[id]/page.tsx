@@ -8,6 +8,7 @@ import { ImpactCard } from "@/components/ImpactCard";
 import { estimateImpact } from "@/lib/impact";
 import { dictionaries } from "@/lib/i18n/dictionaries";
 import { ConceptActions, SharePanel } from "./ConceptActions";
+import { looksMalay } from "@/lib/lang-guess";
 import { requireProfile } from "@/lib/server/auth";
 import { getT } from "@/lib/i18n/server";
 import { format } from "@/lib/i18n/dictionaries";
@@ -59,7 +60,11 @@ export default async function ConceptDashboardPage({ params }: PageProps<"/conce
             {concept.hidden ? t("concept.hidden") : concept.published ? t("concept.published") : t("concept.draft")}
           </span>
         </div>
-        <ConceptActions id={id} published={concept.published} />
+        <ConceptActions
+          id={id}
+          published={concept.published}
+          translateTo={looksMalay([concept.title, concept.problem, concept.solution, concept.impact].join(" ")) ? "en" : "ms"}
+        />
       </header>
 
       <section aria-label={t("dash.title")} className="grid grid-cols-2 gap-3 md:grid-cols-4">
