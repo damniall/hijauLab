@@ -1,6 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
+import { notifyNewIdea } from "@/lib/server/push";
 import { msg, zodMsg } from "@/lib/server/messages";
 import { verifiedUser } from "@/lib/server/auth";
 import { redirect } from "next/navigation";
@@ -54,8 +56,11 @@ export async function setPublished(id: string, published: boolean): Promise<{ er
   const supabase = await createClient();
   const auth = { user: await verifiedUser(supabase) };
   if (!auth.user) redirect("/login");
+  const { data: before } = await supabase.from("concepts").select("published").eq("id", id).eq("owner_id", auth.user.id).maybeSingle();
   const { error } = await supabase.from("concepts").update({ published }).eq("id", id).eq("owner_id", auth.user.id);
   if (error) return { error: await msg("err.updateConcept") };
+  // Push "new idea" only when a card goes public, after the response is sent.
+  if (published && before && !(before as { published: boolean }).published) after(() => notifyNewIdea(id));
   revalidatePath(`/concepts/${id}`);
   revalidatePath("/generate");
   return {};

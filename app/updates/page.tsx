@@ -10,6 +10,7 @@ import { localizeConcept } from "@/lib/concept-lang";
 import { StreamIcon } from "@/components/StreamIcon";
 import { UPDATES_SEEN_COOKIE, commentsOnMyCards, publishedWhen, recentPublished, seenSince } from "@/lib/updates";
 import { MarkSeen } from "./MarkSeen";
+import { PushToggle } from "@/components/PushToggle";
 import type { Concept, WasteStream } from "@/lib/types";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -55,6 +56,8 @@ export default async function UpdatesPage() {
         <p className="text-sm text-muted">{t("updates.sub")}</p>
         <p className="mt-1 text-xs text-muted">{t("updates.seenNote")}</p>
       </header>
+
+      <PushToggle />
 
       <section aria-labelledby="new-ideas" className="space-y-3">
         <h2 id="new-ideas" className="flex items-center gap-2 text-lg font-bold">
