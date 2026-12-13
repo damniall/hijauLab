@@ -73,7 +73,7 @@ npm run dev                  # http://localhost:3000
 | `GEMINI_FALLBACK_MODEL` | Comma-separated list, default `gemini-flash-lite-latest,gemini-3.5-flash-lite,gemini-3-flash-preview`. Tried in order when the main model is overloaded (503), rate limited (429) or too slow, so a demo keeps working on the free tier. |
 | `CRON_SECRET` | Any long random string. Protects `/api/cron/keep-alive`. |
 | `NEXT_PUBLIC_SITE_URL` | Used in share links and QR codes, e.g. `https://hijaulab.vercel.app` |
-| `MIN_VOTES` | Optional. Votes needed before the report unlocks (default 30 in production, 5 in dev). |
+| `MIN_VOTES` | Optional. Votes needed before the report unlocks (default 5). |
 | `DEMO_PASSWORD` | Only for the seed script |
 
 ### 4. Seed demo data (recommended before presenting)

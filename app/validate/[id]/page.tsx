@@ -10,14 +10,15 @@ import { SITE_URL } from "@/lib/config";
 import { getSession } from "@/lib/server/auth";
 import { getT } from "@/lib/i18n/server";
 import { toDeckCard } from "@/lib/cards";
+import { localizeConcept } from "@/lib/concept-lang";
 import type { Comment, Concept, WasteStream } from "@/lib/types";
 
 export async function generateMetadata({ params }: PageProps<"/validate/[id]">): Promise<Metadata> {
   const { id } = await params;
   const { supabase } = await getSession();
-  const { data } = await supabase.from("concepts").select("title, problem").eq("id", id).maybeSingle();
-  const row = data as { title: string; problem: string } | null;
-  const { t } = await getT();
+  const { data } = await supabase.from("concepts").select("*").eq("id", id).maybeSingle();
+  const { t, lang } = await getT();
+  const row = data ? localizeConcept(data as Concept, lang) : null;
   if (!row) return { title: t("idea.concept") };
   const title = format(t("val.metaWouldBuy"), { title: row.title });
   const description = row.problem ? row.problem.slice(0, 180) : t("og.cta");

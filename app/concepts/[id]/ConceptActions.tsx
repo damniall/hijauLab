@@ -8,7 +8,7 @@ import { setPublished } from "@/lib/actions/concepts";
 import { useT } from "@/components/LangProvider";
 import { ShareButtons } from "@/components/ShareButtons";
 
-export function ConceptActions({ id, published, translateTo }: { id: string; published: boolean; translateTo: "en" | "ms" }) {
+export function ConceptActions({ id, published, translateTo, hasTranslation }: { id: string; published: boolean; translateTo: "en" | "ms"; hasTranslation: boolean }) {
   const { t } = useT();
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -52,7 +52,11 @@ export function ConceptActions({ id, published, translateTo }: { id: string; pub
       <Link href={`/validate/${id}`} className="btn-ghost px-3 py-1.5 text-xs">{t("concept.preview")}</Link>
       <button type="button" disabled={translating} onClick={translate} title={t("concept.translateHint")} className="btn-ghost px-3 py-1.5 text-xs">
         <Languages className="h-3.5 w-3.5" aria-hidden="true" />{" "}
-        {translating ? t("idea.translating") : translateTo === "en" ? t("idea.translateToEn") : t("idea.translateToMs")}
+        {translating
+          ? t("idea.translating")
+          : translateTo === "en"
+            ? t(hasTranslation ? "concept.updateEn" : "concept.addEn")
+            : t(hasTranslation ? "concept.updateMs" : "concept.addMs")}
       </button>
       {error && <p role="alert" className="text-xs text-red-700">{error}</p>}
     </div>

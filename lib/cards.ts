@@ -1,8 +1,10 @@
+import { localizeConcept } from "@/lib/concept-lang";
 import type { Concept, WasteStream } from "./types";
 import type { Lang } from "./i18n/dictionaries";
 import type { DeckCard } from "@/components/SwipeDeck";
 
-export function toDeckCard(c: Concept, streams: WasteStream[], lang: Lang): DeckCard {
+export function toDeckCard(original: Concept, streams: WasteStream[], lang: Lang): DeckCard {
+  const c = localizeConcept(original, lang);
   const s = streams.find((x) => x.id === c.stream_id);
   return {
     id: c.id,

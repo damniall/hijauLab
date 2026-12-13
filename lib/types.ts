@@ -40,6 +40,14 @@ export interface Idea {
   created_at: string;
 }
 
+export interface ConceptText {
+  title: string;
+  problem: string;
+  solution: string;
+  impact: string;
+  canvas: Canvas;
+}
+
 export interface Canvas {
   inputs: string;
   waste_reused: string;
@@ -61,6 +69,8 @@ export interface Concept {
   price_max: number;
   impact: string;
   canvas: Canvas | null;
+  /** AI translation into the other language (migration 0004; missing before it runs). */
+  translations?: Partial<Record<"en" | "ms", ConceptText>> | null;
   published: boolean;
   hidden: boolean;
   featured: boolean;

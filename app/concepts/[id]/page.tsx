@@ -48,6 +48,7 @@ export default async function ConceptDashboardPage({ params }: PageProps<"/conce
   const shareUrl = `${SITE_URL}/validate/${id}`;
   const qr = await QRCode.toDataURL(shareUrl, { margin: 1, width: 240, color: { dark: "#174f36", light: "#ffffff" } });
   const unlocked = stats.total_votes >= MIN_VOTES;
+  const translateTo = looksMalay([concept.title, concept.problem, concept.solution, concept.impact].join(" ")) ? "en" : "ms";
   const median = stats.median_price === null ? "–" : `RM${Number(stats.median_price).toFixed(2)}`;
 
   return (
@@ -63,7 +64,8 @@ export default async function ConceptDashboardPage({ params }: PageProps<"/conce
         <ConceptActions
           id={id}
           published={concept.published}
-          translateTo={looksMalay([concept.title, concept.problem, concept.solution, concept.impact].join(" ")) ? "en" : "ms"}
+          translateTo={translateTo}
+          hasTranslation={Boolean(concept.translations?.[translateTo])}
         />
       </header>
 

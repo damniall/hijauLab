@@ -32,6 +32,8 @@ export async function saveConcept(
     void _ignored;
     const { error } = await supabase.from("concepts").update(update).eq("id", id).eq("owner_id", auth.user.id);
     if (error) return { error: await msg("err.saveConcept") };
+    // The stored translation no longer matches the edited text. Ignored before migration 0004.
+    await supabase.from("concepts").update({ translations: {} }).eq("id", id).eq("owner_id", auth.user.id);
     revalidatePath(`/concepts/${id}`);
     revalidatePath("/generate");
     return { id };

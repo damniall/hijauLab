@@ -1,6 +1,8 @@
 import { createClient } from "@supabase/supabase-js";
 import { conceptCard, siteCard, OG_SIZE } from "@/lib/og";
 import { dictionaries } from "@/lib/i18n/dictionaries";
+import { localizeConcept } from "@/lib/concept-lang";
+import type { Concept } from "@/lib/types";
 import { getLang } from "@/lib/i18n/server";
 
 // Link preview for a shared concept card: title, waste stream, planned price and the
@@ -10,7 +12,7 @@ export const alt = "HijauLab concept card";
 export const size = OG_SIZE;
 export const contentType = "image/png";
 
-type Row = { title: string; problem: string; price_min: number; price_max: number; image_url: string | null; waste_streams: { slug: string; name_en: string; name_ms: string } | null };
+type Row = { title: string; problem: string; translations?: Concept["translations"]; price_min: number; price_max: number; image_url: string | null; waste_streams: { slug: string; name_en: string; name_ms: string } | null };
 
 export default async function Image({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -21,13 +23,13 @@ export default async function Image({ params }: { params: Promise<{ id: string }
   });
   const { data } = await supabase
     .from("concepts")
-    .select("title, problem, price_min, price_max, image_url, waste_streams(slug, name_en, name_ms)")
+    .select("*, waste_streams(slug, name_en, name_ms)")
     .eq("id", id)
     .eq("published", true)
     .eq("hidden", false)
     .maybeSingle();
-  const c = data as Row | null;
-  if (!c) return siteCard({ tagline: t["og.site"] });
+  if (!data) return siteCard({ tagline: t["og.site"] });
+  const c = localizeConcept(data as Row, lang);
   const s = c.waste_streams;
   return conceptCard({
     title: c.title,

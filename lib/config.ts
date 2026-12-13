@@ -2,7 +2,7 @@
 export const MIN_VOTES = (() => {
   const fromEnv = Number(process.env.MIN_VOTES);
   if (Number.isFinite(fromEnv) && fromEnv > 0) return fromEnv;
-  return process.env.NODE_ENV === "production" ? 30 : 5;
+  return 5;
 })();
 
 /** AI calls allowed per user, per kind, per hour. */

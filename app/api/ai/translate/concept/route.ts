@@ -11,7 +11,7 @@ export const maxDuration = 60;
 
 const EMPTY_CANVAS = { inputs: "", waste_reused: "", customers: "", revenue: "", cost: "" };
 
-/** Rewrites the text of one of the caller's concept cards in the other language, in place. */
+/** Translates one of the caller's concept cards into the other language and stores it beside the original. */
 export async function POST(request: NextRequest) {
   const parsed = translateConceptInput.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return jsonError(await zodMsg(parsed.error), 400);
@@ -45,26 +45,35 @@ export async function POST(request: NextRequest) {
   }
 
   const cut = (s: string, n: number) => s.trim().slice(0, n);
+  const text = {
+    title: cut(out.title, 120) || c.title,
+    problem: cut(out.problem, 800) || c.problem,
+    solution: cut(out.solution, 800) || c.solution,
+    impact: cut(out.impact, 500),
+    canvas: {
+      inputs: cut(out.canvas.inputs, 300),
+      waste_reused: cut(out.canvas.waste_reused, 300),
+      customers: cut(out.canvas.customers, 300),
+      revenue: cut(out.canvas.revenue, 300),
+      cost: cut(out.canvas.cost, 300),
+    },
+  };
+
+  // Keep the owner's text and store the other language next to it, so voters see their own.
   const { error } = await supabase
     .from("concepts")
-    .update({
-      title: cut(out.title, 120) || c.title,
-      problem: cut(out.problem, 800) || c.problem,
-      solution: cut(out.solution, 800) || c.solution,
-      impact: cut(out.impact, 500),
-      canvas: c.canvas
-        ? {
-            inputs: cut(out.canvas.inputs, 300),
-            waste_reused: cut(out.canvas.waste_reused, 300),
-            customers: cut(out.canvas.customers, 300),
-            revenue: cut(out.canvas.revenue, 300),
-            cost: cut(out.canvas.cost, 300),
-          }
-        : null,
-    })
+    .update({ translations: { ...(c.translations ?? {}), [parsed.data.to]: text } })
     .eq("id", c.id)
     .eq("owner_id", user.id);
-  if (error) return jsonError(await msg("err.updateConcept"), 500);
+  if (error) {
+    // Before migration 0004 there is no translations column: fall back to rewriting in place.
+    const { error: fallbackError } = await supabase
+      .from("concepts")
+      .update({ ...text, canvas: c.canvas ? text.canvas : null })
+      .eq("id", c.id)
+      .eq("owner_id", user.id);
+    if (fallbackError) return jsonError(await msg("err.updateConcept"), 500);
+  }
 
   revalidatePath(`/concepts/${c.id}`);
   revalidatePath(`/validate/${c.id}`);
