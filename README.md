@@ -144,8 +144,8 @@ npm run seed:demo  # demo data
 
 ## Team
 
-- Muhammad Fareez Danial Bin Mohd Ashadi Azwan: Leader, lead developer (AI ideation, backend, admin)
-- Adil Nafeez Bin Mohd Nizam: UI/UX, validation module
+- Muhammad Fareez Danial Bin Mohd Ashadi Azwan: Leader, lead developer, UI/UX, validation module (AI ideation, backend, admin)
+- Adil Nafeez Bin Mohd Nizam: 
 
 ## Disclaimer
 
