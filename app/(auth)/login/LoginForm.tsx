@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { useT } from "@/components/LangProvider";
@@ -108,6 +109,11 @@ export function LoginForm({ next, authError }: { next: string; authError: boolea
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
+            {mode === "login" && (
+              <Link href="/forgot-password" className="mt-1.5 inline-block text-xs text-brand underline-offset-2 hover:underline">
+                {t("auth.forgot")}
+              </Link>
+            )}
           </div>
           {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
           {info && <p role="status" className="rounded-lg bg-brand-light p-2 text-sm text-brand-dark">{info}</p>}
