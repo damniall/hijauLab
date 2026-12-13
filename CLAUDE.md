@@ -45,6 +45,8 @@ Supabase (Postgres, Auth, RLS). Migrations are in [supabase/migrations/](supabas
 
 ## Deploy and repo
 
+- **Auth:** email and password. The Google button on /login shows only when `NEXT_PUBLIC_AUTH_GOOGLE=true` (the Google provider is off in Supabase). Supabase's built-in mailer only sends to project team members, so "Confirm email" must stay off in Auth > Providers > Email (or a custom SMTP set) or new users never get their confirmation link.
+
 - Hosted on Vercel from GitHub `damniall/hijauLab` (`main`). Env vars are in [.env.example](.env.example). Never commit `.env.local`.
 - The repo stays **private** until the final submission step; making it public is the last task.
 - Do not copy code from other repos without a licence. Reimplement ideas in our own code.

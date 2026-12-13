@@ -6,6 +6,10 @@ import { createClient } from "@/lib/supabase/client";
 import { useT } from "@/components/LangProvider";
 import { Logo } from "@/components/Header";
 
+// Google sign-in only works once the provider is enabled in Supabase (Auth > Providers > Google).
+// Until then the button would only show an "Unsupported provider" error, so it stays hidden.
+const GOOGLE_ON = process.env.NEXT_PUBLIC_AUTH_GOOGLE === "true";
+
 export function LoginForm({ next, authError }: { next: string; authError: boolean }) {
   const { t } = useT();
   const router = useRouter();
@@ -73,15 +77,19 @@ export function LoginForm({ next, authError }: { next: string; authError: boolea
           <p className="text-sm text-muted italic">{t("taglineMs")}</p>
         </div>
 
-        <button type="button" onClick={onGoogle} className="btn-outline w-full">
-          <span aria-hidden="true">G</span> {t("auth.google")}
-        </button>
+        {GOOGLE_ON && (
+          <>
+            <button type="button" onClick={onGoogle} className="btn-outline w-full">
+              <span aria-hidden="true">G</span> {t("auth.google")}
+            </button>
 
-        <div className="flex items-center gap-3 text-xs text-muted">
-          <span className="h-px flex-1 bg-track" />
-          {t("auth.or")}
-          <span className="h-px flex-1 bg-track" />
-        </div>
+            <div className="flex items-center gap-3 text-xs text-muted">
+              <span className="h-px flex-1 bg-track" />
+              {t("auth.or")}
+              <span className="h-px flex-1 bg-track" />
+            </div>
+          </>
+        )}
 
         <form onSubmit={onSubmit} className="space-y-3">
           <div>

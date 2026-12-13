@@ -168,7 +168,9 @@ export default async function LandingPage() {
         loadingLabel={t("film.loading")}
         loadFailedLabel={t("film.failed")}
       >
-        <div className="relative z-10 flex h-full items-end px-5 pb-16 pt-32 text-white sm:px-10 lg:items-center lg:pb-10">
+        {/* Covers the whole stage above the film captions: let clicks through, except on the hero copy itself
+            (the film hides it with visibility once it fades, so it never blocks the caption buttons). */}
+        <div className="pointer-events-none relative z-10 flex h-full items-end px-5 pb-16 pt-32 text-white sm:px-10 lg:items-center lg:pb-10">
           <div data-film="hero-copy" aria-hidden="true" className="absolute right-5 top-24 hidden text-right font-mono text-[11px] leading-5 text-white/60 sm:right-10 sm:block">
             <p>{t("x.hudStage")} <span className="font-bold text-white">01</span> / 06</p>
             <p>{t("x.hudStreams")} <span className="font-bold text-white">{streamList.length || 7}</span></p>
@@ -177,12 +179,12 @@ export default async function LandingPage() {
 
           {/* Pitch video (Mux): only shown once NEXT_PUBLIC_MUX_PLAYBACK_ID is set. */}
           {muxId && (
-            <div data-film="hero-copy" className="absolute bottom-12 right-10 hidden lg:block">
+            <div data-film="hero-copy" className="pointer-events-auto absolute bottom-12 right-10 hidden lg:block">
               <PitchVideo playbackId={muxId} variant="card" />
             </div>
           )}
 
-          <div data-film="hero-copy" className="relative w-full max-w-6xl">
+          <div data-film="hero-copy" className="pointer-events-auto relative w-full max-w-6xl">
             <Eyebrow className="rise text-white/70">{t("x.eyebrow")}</Eyebrow>
             <h1 className="mt-6 text-[clamp(3.6rem,min(13vw,17svh),10.5rem)] font-black leading-[0.84] tracking-[-0.065em] [text-shadow:0_2px_30px_#0005]">
               <span className="rise block" style={{ animationDelay: "80ms" }}>{t("x.h1a")}</span>
