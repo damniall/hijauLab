@@ -69,6 +69,22 @@ Original idea:
 Return one new idea that is clearly a result of the technique, not a copy.`;
 }
 
+export function translatePrompt(
+  idea: { title: string; concept: string; customer: string; revenue_model: string; impact: string },
+  to: Lang,
+) {
+  const target = to === "ms" ? "Bahasa Melayu (Malaysia)" : "clear, simple English";
+  return `Translate this business idea into ${target}.
+Keep the meaning exactly the same. Do not add, remove or change any facts, numbers, RM prices, quantities, place names or brand names.
+A short catchy business name may stay as it is if it is already a brand name.
+
+- Title: ${idea.title}
+- Concept: ${idea.concept}
+- Customer: ${idea.customer}
+- Revenue model: ${idea.revenue_model}
+- Impact: ${idea.impact}`;
+}
+
 export function reportSystem(lang: Lang) {
   return `${MALAYSIA_CONTEXT}
 You write short viability reports from real validation data. Use ONLY the numbers given; never invent statistics, survey results or market sizes.

@@ -78,6 +78,11 @@ export const remixInput = z.object({
   technique: z.enum(SCAMPER),
 });
 
+export const translateInput = z.object({
+  ideaId: z.uuid(),
+  to: z.enum(["en", "ms"]),
+});
+
 export const reportInput = z.object({
   conceptId: z.uuid(),
 });

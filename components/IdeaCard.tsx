@@ -2,7 +2,7 @@
 
 import type { DictKey } from "@/lib/i18n/dictionaries";
 
-import { Shuffle } from "lucide-react";
+import { Languages, Shuffle } from "lucide-react";
 import { StreamIcon } from "./StreamIcon";
 
 import Link from "next/link";
@@ -22,6 +22,24 @@ const SCAMPER_LABEL: Record<ScamperTechnique, DictKey> = {
   reverse: "scamper.reverse",
 };
 
+const SCAMPER_HINT: Record<ScamperTechnique, DictKey> = {
+  substitute: "scamper.substituteHint",
+  combine: "scamper.combineHint",
+  adapt: "scamper.adaptHint",
+  modify: "scamper.modifyHint",
+  put_to_other_use: "scamper.put_to_other_useHint",
+  eliminate: "scamper.eliminateHint",
+  reverse: "scamper.reverseHint",
+};
+
+const MALAY_WORDS = /\b(yang|dan|untuk|dengan|kepada|daripada|ini|pelajar|sisa|jualan|setiap|boleh|kos|secara)\b/gi;
+
+/** Rough guess at the language an idea is written in, to offer translation the other way. */
+function looksMalay(i: Idea) {
+  const text = [i.title, i.concept, i.customer, i.revenue_model].join(" ");
+  return (text.match(MALAY_WORDS)?.length ?? 0) >= 3;
+}
+
 type Props = {
   idea: Idea;
   streamSlug?: string;
@@ -33,13 +51,40 @@ type Props = {
   onStatus?: (idea: Idea) => void;
 };
 
-export function IdeaCard({ idea, streamSlug, rankable, onRemixed, onStatus }: Props) {
+export function IdeaCard({ idea: ideaProp, streamSlug, rankable, onRemixed, onStatus }: Props) {
   const { t } = useT();
   const [pending, start] = useTransition();
   const [editing, setEditing] = useState(false);
   const [remixing, setRemixing] = useState<ScamperTechnique | null>(null);
   const [showRemix, setShowRemix] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Translation and edits update the card at once, without waiting for the page to reload.
+  const [local, setLocal] = useState<(IdeaValues & { id: string }) | null>(null);
+  const idea: Idea = local && local.id === ideaProp.id ? { ...ideaProp, ...local } : ideaProp;
+  const [translating, setTranslating] = useState(false);
+  const toLang = looksMalay(idea) ? "en" : "ms";
+
+  async function translate() {
+    setTranslating(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/ai/translate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ideaId: idea.id, to: toLang }),
+      });
+      const body = (await res.json()) as { idea?: Idea; error?: string };
+      if (!res.ok || !body.idea) setError(body.error ?? t("common.error"));
+      else {
+        const { id, title, concept, customer, revenue_model, impact } = body.idea;
+        setLocal({ id, title, concept, customer, revenue_model, impact });
+      }
+    } catch {
+      setError(t("common.error"));
+    } finally {
+      setTranslating(false);
+    }
+  }
 
   function changeStatus(status: Idea["status"]) {
     start(async () => {
@@ -80,7 +125,10 @@ export function IdeaCard({ idea, streamSlug, rankable, onRemixed, onStatus }: Pr
           start(async () => {
             const res = await updateIdea(idea.id, values);
             if (res.error) setError(res.error);
-            else setEditing(false);
+            else {
+              setLocal({ id: idea.id, ...values });
+              setEditing(false);
+            }
           })
         }
         pending={pending}
@@ -150,21 +198,31 @@ export function IdeaCard({ idea, streamSlug, rankable, onRemixed, onStatus }: Pr
             <Shuffle className="h-3.5 w-3.5" aria-hidden="true" /> {t("gen.remix")}
           </button>
         )}
+        {idea.status !== "archived" && (
+          <button type="button" disabled={translating} onClick={translate} className="btn-ghost px-3 py-1.5 text-xs">
+            <Languages className="h-3.5 w-3.5" aria-hidden="true" />{" "}
+            {translating ? t("idea.translating") : toLang === "en" ? t("idea.translateToEn") : t("idea.translateToMs")}
+          </button>
+        )}
       </div>
 
       {showRemix && onRemixed && (
-        <div className="flex flex-wrap gap-1.5 rounded-lg bg-brand-light p-2" role="group" aria-label={t("gen.remix")}>
+        <div className="space-y-2 rounded-lg bg-brand-light p-2" role="group" aria-label={t("gen.remix")}>
+          <p className="text-xs text-brand-dark">{t("scamper.hint")}</p>
+          <div className="flex flex-wrap gap-1.5">
           {SCAMPER.map((tech) => (
             <button
               key={tech}
               type="button"
               disabled={remixing !== null}
               onClick={() => remix(tech)}
+              title={t(SCAMPER_HINT[tech])}
               className="rounded-full border border-brand bg-surface px-2.5 py-1 text-xs font-medium text-brand hover:bg-brand hover:text-on-brand disabled:opacity-60"
             >
-              {remixing === tech ? t("gen.remixing") : SCAMPER_LABEL[tech]}
+              {remixing === tech ? t("gen.remixing") : t(SCAMPER_LABEL[tech])}
             </button>
           ))}
+          </div>
         </div>
       )}
     </article>
