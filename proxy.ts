@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 // Pages that need a signed-in user. /validate/[id] stays public so a shared
 // link or QR code shows the card before asking people to log in.
-const PROTECTED = ["/dashboard", "/onboarding", "/generate", "/ideas", "/concepts", "/profile", "/admin"];
+const PROTECTED = ["/dashboard", "/onboarding", "/generate", "/ideas", "/concepts", "/profile", "/admin", "/updates"];
 
 function isProtected(pathname: string) {
   if (pathname === "/validate") return true;

@@ -39,13 +39,14 @@ export default async function SharedConceptPage({ params }: PageProps<"/validate
   const [{ data: streams }, voteRes, { data: comments }] = await Promise.all([
     supabase.from("waste_streams").select("*"),
     user
-      ? supabase.from("votes").select("id").eq("concept_id", id).eq("user_id", user.id).maybeSingle()
+      ? supabase.from("votes").select("id, would_buy").eq("concept_id", id).eq("user_id", user.id).maybeSingle()
       : Promise.resolve({ data: null }),
     supabase.from("comments").select("*").eq("concept_id", id).eq("hidden", false).order("created_at", { ascending: false }).limit(50),
   ]);
   const card = toDeckCard(concept, (streams ?? []) as WasteStream[], lang);
   const isOwner = user?.id === concept.owner_id;
-  const hasVoted = Boolean(voteRes.data);
+  const myVote = voteRes.data as { id: string; would_buy: boolean } | null;
+  const hasVoted = Boolean(myVote);
 
   return (
     <div className="mx-auto max-w-md space-y-6">
@@ -60,11 +61,16 @@ export default async function SharedConceptPage({ params }: PageProps<"/validate
         <>
           <ConceptCardView card={card} showCanvas />
           <p className="rounded-lg bg-brand-light p-3 text-center text-sm text-brand-dark">
-            {isOwner ? t("val.own") : t("val.voted")}
+            {isOwner ? t("val.own") : (
+              <>
+                <span className="block font-semibold">{myVote?.would_buy ? t("val.youVotedYes") : t("val.youVotedNo")}</span>
+                {t("val.voted")}
+              </>
+            )}
           </p>
           <div className="flex justify-center gap-2">
             {isOwner && <Link href={`/concepts/${id}`} className="btn-primary">{t("dash.title")}</Link>}
-            <Link href="/validate" className="btn-outline">{t("home.goValidate")}</Link>
+            <Link href="/validate#all-ideas" className="btn-outline">{t("val.seeAll")}</Link>
           </div>
         </>
       ) : (

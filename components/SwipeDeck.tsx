@@ -3,6 +3,7 @@
 import { BookOpen, Check, Hand, HelpCircle, ListChecks, PartyPopper, X } from "lucide-react";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { castVote } from "@/lib/actions/votes";
 import { ConceptCardView, type CardData } from "./ConceptCardView";
 import { SurveyDialog } from "./SurveyDialog";
@@ -10,6 +11,9 @@ import { useT } from "./LangProvider";
 import { format } from "@/lib/i18n/dictionaries";
 
 export type DeckCard = CardData & { id: string };
+
+/** Window event fired after a vote is saved: detail { id, wouldBuy }. */
+export const VOTED_EVENT = "hijaulab:voted";
 
 const HOWTO_KEY = "hijaulab-howto-seen";
 
@@ -107,6 +111,8 @@ export function SwipeDeck({ cards, userEmail }: { cards: DeckCard[]; userEmail: 
         return;
       }
       setPendingVote({ voteId: res.voteId, card, wouldBuy });
+      // Lets the "All ideas" list on the same page show the new vote at once.
+      window.dispatchEvent(new CustomEvent(VOTED_EVENT, { detail: { id: card.id, wouldBuy } }));
     },
     [card, pendingVote, t],
   );
@@ -139,6 +145,7 @@ export function SwipeDeck({ cards, userEmail }: { cards: DeckCard[]; userEmail: 
       <div className="card py-12 text-center">
         <PartyPopper className="mx-auto h-10 w-10 text-brand" aria-hidden="true" />
         <p className="mt-2 font-semibold">{t("val.empty")}</p>
+        <Link href="/validate#all-ideas" className="btn-outline mt-4 inline-flex">{t("val.seeAll")}</Link>
         {toast && <p role="status" className="mt-2 text-sm text-brand">{toast}</p>}
       </div>
     );

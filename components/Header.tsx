@@ -3,6 +3,7 @@ import Link from "next/link";
 import { HeaderNav } from "./HeaderNav";
 import { HeaderShell } from "./HeaderShell";
 import { MobileMenu } from "./MobileMenu";
+import { UpdatesBell } from "./UpdatesBell";
 import { BrandMark } from "./BrandMark";
 import { signOut, toggleLang } from "@/lib/actions/session";
 import type { Profile } from "@/lib/types";
@@ -57,7 +58,9 @@ export function Header({ profile, lang, t }: { profile: Profile | null; lang: La
       ]
     : publicLinks;
   // Phone and tablet dropdown: the same pages, plus the profile when signed in.
-  const menu = profile ? [...links, { href: "/profile", label: profile.name ?? t["nav.profile"] }] : links;
+  const menu = profile
+    ? [...links, ...(profile.onboarded ? [{ href: "/updates", label: t["nav.updates"] }] : []), { href: "/profile", label: profile.name ?? t["nav.profile"] }]
+    : links;
 
   return (
     <HeaderShell>
@@ -79,6 +82,7 @@ export function Header({ profile, lang, t }: { profile: Profile | null; lang: La
               {t["lang.switch"]}
             </button>
           </form>
+          {profile?.onboarded && <UpdatesBell />}
           {profile ? (
             <>
               <span className="nav-collapsible hidden lg:grid" style={{ "--i": links.length } as CSSProperties}>
