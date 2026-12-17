@@ -8,7 +8,7 @@ BIK 20803 Creativity and Innovation, Semester I 2026/2027, UTHM.
 SDG 9 (Target 9.b), supported by SDG 12 and SDG 8.
 
 - **Live app:** https://hijaulab.vercel.app
-- **Pitch video:** _add your YouTube link here_
+- **Pitch video:** https://youtu.be/FpYbEEGPC8o?si=Y3NR3OSZCxRz5N7I
 
 ## What you can do
 
